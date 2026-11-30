@@ -14,7 +14,7 @@ Die Bildliste ist der interne Nachweis (im Streitfall: woher stammt ein Bild, un
 | Bedingungen | Ergebnisse gehören der Nutzerin; OpenAI überträgt seine Rechte daran, soweit vorhanden. Herkunftsdaten (C2PA) und unsichtbares Wasserzeichen (SynthID) in der Originaldatei (Stand Handout 30.11.2026, OpenAI Terms of Use 16.01.2026). Kennzeichnung als KI-generiert im Shop ist Pflicht (KI-Verordnung Art. 50 Abs. 4) |
 | Anbieter | OpenAI (ChatGPT) |
 | Tarif | ChatGPT Plus |
-| Datum der Erzeugung | 25.11.2026 (laut Angabe der Shop-Betreiberin) |
+| Datum der Erzeugung | Produkt- und Kategoriebilder: 25.11.2026; Hero-Bilder (`startseite_hero_papier_notizbuch.webp`, `ueber_uns_notizbuch_fuellfederhalter.webp`): 24.11.2026 (laut Angabe der Shop-Betreiberin) |
 | Bedingungen zum Zeitpunkt der Erzeugung | OpenAI Nutzungsbedingungen für Europa, Stand 16.01.2026, als PDF gespeichert: `bilder-original/nachweise/Nutzungsbedingungen_fuer_Europa_OpenAI_2026-01-16.pdf` (lokal, nicht im Repository) |
 | **Prompts** | optional, nur wichtig, falls Schutz beansprucht werden soll; hier nicht erfasst |
 | Abgerufen am (Bedingungen) | 30.11.2026 laut Handout |
