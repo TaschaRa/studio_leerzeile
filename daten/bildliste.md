@@ -13,9 +13,9 @@ Die Bildliste ist der interne Nachweis (im Streitfall: woher stammt ein Bild, un
 | Lizenz | Nutzungsbedingungen von OpenAI zum Zeitpunkt der Erzeugung |
 | Bedingungen | Ergebnisse gehören der Nutzerin; OpenAI überträgt seine Rechte daran, soweit vorhanden. Herkunftsdaten (C2PA) und unsichtbares Wasserzeichen (SynthID) in der Originaldatei (Stand Handout 30.11.2026, OpenAI Terms of Use 16.01.2026). Kennzeichnung als KI-generiert im Shop ist Pflicht (KI-Verordnung Art. 50 Abs. 4) |
 | Anbieter | OpenAI (ChatGPT) |
-| **Tarif** | **bitte ergänzen** (Free / Plus / …) |
-| **Datum der Erzeugung** | **bitte ergänzen** (aus dem ChatGPT-Verlauf; Dateidatum der Hero-Bilder: 24.11.2026) |
-| **Bedingungen zum Zeitpunkt der Erzeugung** | **bitte als PDF speichern** (OpenAI Terms of Use, Stand des Erzeugungstages), z. B. in `bilder-original/nachweise/` |
+| Tarif | ChatGPT Plus |
+| Datum der Erzeugung | 25.11.2026 (laut Angabe der Shop-Betreiberin) |
+| Bedingungen zum Zeitpunkt der Erzeugung | OpenAI Nutzungsbedingungen für Europa, Stand 16.01.2026, als PDF gespeichert: `bilder-original/nachweise/Nutzungsbedingungen_fuer_Europa_OpenAI_2026-01-16.pdf` (lokal, nicht im Repository) |
 | **Prompts** | optional, nur wichtig, falls Schutz beansprucht werden soll; hier nicht erfasst |
 | Abgerufen am (Bedingungen) | 30.11.2026 laut Handout |
 | Erkennbare Personen, Marken, Kunstwerke | keine (Sichtprüfung 30.11.2026; Lesbarer Text nur die erfundenen Produktaufschriften „Daily Moments“, „Wochenplan“, „Focus“) |
@@ -57,6 +57,5 @@ Dateien liegen in `website/bilder/`. Alle höchstens 300 KB.
 
 ## Noch offen
 
-- Tarif, Datum der Erzeugung und Bedingungen als PDF ergänzen (siehe fett oben).
 - Herkunft von Logo und Favicon bestätigen.
 - Die Originale liegen in `bilder-original/` (nicht im Repository); nach dem Verschieben prüfen, dass `git status` sie nicht mehr anzeigt.
