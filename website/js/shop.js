@@ -44,8 +44,22 @@
   function produktSeiteLink(seite) { return BASIS + 'produkte/' + seite; }
   function kategorieLink(id) { return BASIS + 'kategorie.html?id=' + encodeURIComponent(id); }
   function warenkorbLink() { return BASIS + 'warenkorb.html'; }
-  /* Bild aus der Produktnummer: die zugeschnittenen Dateien */
-  function produktBild(produktId) { return BASIS + '../Bilder/produkte-zugeschnitten/' + produktId + '.png'; }
+  /* Bilddateien in website/bilder/: Produktnummer → [Dateiname ohne Endung, Breite, Höhe] (siehe daten/bildliste.md) */
+  var BILD = {
+    'ST-SCH-001': ['fuellfederhalter_signature', 892, 464],
+    'ST-SCH-002': ['kugelschreiber_pure', 867, 462],
+    'ST-SCH-003': ['rollerball_flow', 896, 414],
+    'ST-SCH-004': ['stifte_etui_essence', 867, 415],
+    'ST-NP-001': ['notizbuch_a5_gedankenraum', 897, 486],
+    'ST-NP-002': ['journal_daily_moments', 865, 486],
+    'ST-NP-003': ['wochenplaner_clear_week', 896, 416],
+    'ST-NP-004': ['schreibtischblock_focus', 866, 416],
+    'ST-OA-001': ['dokumentenmappe_classy', 805, 680],
+    'ST-OA-002': ['ringordner_structure', 801, 663],
+    'ST-SG-001': ['schreibset_first_words', 799, 682],
+    'ST-SG-002': ['geschenkbox_new_beginnings', 793, 662]
+  };
+  function produktBild(produktId) { var b = BILD[produktId]; return b ? BASIS + 'bilder/' + b[0] + '.webp' : ''; }
   function parameter(name) { return new URLSearchParams(window.location.search).get(name); }
 
   /* 4:3-Ausschnitt je Motiv, damit nichts Wichtiges abgeschnitten wird (siehe css: .ausschnitt-…) */
@@ -64,20 +78,20 @@
     'ST-SG-002': 'ausschnitt-unten'
   };
 
-  /* Alternativtexte der Kacheln (Kategorieseiten) beschreiben das gezeigte Beispielbild */
+  /* Alternativtexte der Kacheln: dieselben Texte wie in der Bildliste, auf den Produktseiten und im Katalog */
   var ALT = {
-    'ST-SCH-001': 'Weißer Füllfederhalter mit goldener Feder in Nahaufnahme',
-    'ST-SCH-002': 'Weißer Kugelschreiber mit goldenem Clip und goldener Spitze',
-    'ST-SCH-003': 'Weißer Rollerball mit goldfarbener Spitze auf hellem Papier',
-    'ST-SCH-004': 'Stifte-Etui aus terrakottafarbenem Leder mit goldenem Druckknopf',
-    'ST-NP-001': 'Notizbuch mit hellem Leineneinband und terrakottafarbenem Gummiband',
-    'ST-NP-002': 'Salbeigrünes Journal mit goldener Prägung „Daily Moments“',
-    'ST-NP-003': 'Wochenplaner-Block mit Spalten für Montag bis Sonntag und To-do-Bereich',
+    'ST-SCH-001': 'Füllfederhalter „Signature“ in Elfenbein mit goldfarbener Feder',
+    'ST-SCH-002': 'Kugelschreiber „Pure“ in Elfenbein mit goldfarbenem Clip und goldfarbener Spitze',
+    'ST-SCH-003': 'Rollerball „Flow“ in Elfenbein mit goldfarbener Schreibspitze',
+    'ST-SCH-004': 'Stifte-Etui „Essence“ in Terrakotta mit goldenem Druckknopf',
+    'ST-NP-001': 'Notizbuch A5 „Gedankenraum“ mit elfenbeinfarbenem Leineneinband und terrakottafarbenem Gummiband',
+    'ST-NP-002': 'Journal „Daily Moments“ in Salbeigrün mit goldfarbener Prägung',
+    'ST-NP-003': 'Wochenplaner „Clear Week“ mit Wochentagen und To-do-Bereich',
     'ST-NP-004': 'Schreibtischblock „Focus“ mit Feldern für Prioritäten, Termine und Notizen',
-    'ST-OA-001': 'Cremefarbene Dokumentenmappe mit goldenem Druckknopf',
-    'ST-OA-002': 'Salbeigrüner Ringordner mit Leinenbezug und Rückenetikett',
-    'ST-SG-001': 'Geschenkbox mit terrakottafarbenem Etui, weißem Stift und hellem Notizbuch',
-    'ST-SG-002': 'Geschenkbox mit weißem Füllfederhalter, terrakottafarbenem Journal und Karten-Set'
+    'ST-OA-001': 'Dokumentenmappe „Classy“ in Elfenbein mit Klappe und goldenem Druckknopf',
+    'ST-OA-002': 'Ringordner „Structure“ in Salbeigrün mit Leinenstruktur und Rückenetikett',
+    'ST-SG-001': 'Schreibset „First Words“: Etui in Terrakotta, goldfarbener Stift und Notizbuch in einer Geschenkbox',
+    'ST-SG-002': 'Geschenkbox „New Beginnings“ mit Füllfederhalter, terrakottafarbenem Journal und Kartenset'
   };
 
   /* ---------- Hilfsfunktionen ---------- */
@@ -103,10 +117,12 @@
   }
 
   function bildRahmen(produktId, alt) {
+    var b = BILD[produktId] || [];
     return el('div', { class: 'kachelbild-rahmen' }, [
       el('img', {
         class: 'kachelbild ' + (AUSSCHNITT[produktId] || 'ausschnitt-mitte'),
-        src: produktBild(produktId), alt: alt === undefined ? (ALT[produktId] || '') : alt, loading: 'lazy'
+        src: produktBild(produktId), width: String(b[1] || ''), height: String(b[2] || ''),
+        alt: alt === undefined ? (ALT[produktId] || '') : alt, loading: 'lazy'
       })
     ]);
   }

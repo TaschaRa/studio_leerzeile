@@ -21,3 +21,6 @@ desktop.ini
 node_modules/
 *.log
 ~$*
+
+# Originalbilder und Nachweise (Tag 46): nur die fertigen Bilder in website/bilder/ kommen ins Repository
+bilder-original/

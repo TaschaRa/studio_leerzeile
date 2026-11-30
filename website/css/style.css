@@ -165,10 +165,11 @@ html[data-sprache="einfach"] .start h1{font-size:var(--t-xl);}
 .produkt-info .prod-kategorie a{display:inline-block;padding:14px 0;margin:-14px 0;}
 
 /* ---------- Startbereich: randlos, Text im Bild ---------- */
-/* Pfad relativ zu dieser CSS-Datei: website/css/ → ../../Bilder */
+/* Pfad relativ zu dieser CSS-Datei: website/css/ → ../bilder */
 .start{
+  position:relative;
   min-height:clamp(360px,34vw,620px);
-  background-image:url("../../Bilder/studio_leerzeile_hero_02_weisser_fueller.png");
+  background-image:url("../bilder/startseite_hero_papier_notizbuch.webp");
   background-size:cover;
   background-position:right center;
   background-repeat:no-repeat;
@@ -199,11 +200,12 @@ section{padding:clamp(60px,9vw,130px) 0;}
 }
 
 /* Echte Bilder in Kacheln:
-   <div class="kachelbild-rahmen"><img class="kachelbild ausschnitt-…" src="../Bilder/produkte-zugeschnitten/…" alt="…"></div>
+   <div class="kachelbild-rahmen"><img class="kachelbild ausschnitt-…" src="bilder/…webp" alt="…"></div>
    Immer 4:3, randlos, füllt die Kachel (object-fit: cover).
    Die Bilddateien haben oben/links eine 1 px helle Kante; das Bild wird deshalb um 3 %
    vergrößert und der Rahmen schneidet das Überstehende ab – so ist kein heller Rand sichtbar. */
 .kachelbild-rahmen{
+  position:relative;
   aspect-ratio:4/3;overflow:hidden;background:var(--flaeche);
   transition:opacity .25s ease;
 }
@@ -213,6 +215,19 @@ section{padding:clamp(60px,9vw,130px) 0;}
   transform:scale(1.03);
 }
 .kat-karte:hover .kachelbild-rahmen,.prod-karte:hover .kachelbild-rahmen{opacity:.78;}
+/* Kennzeichnung KI-generierter Bilder: dezent im Bild unten rechts (KI-Verordnung Art. 50).
+   Salbeigrün #3D5C4B auf hellem Grund ≈ 7 : 1. In den kleinen Warenkorb-Vorschaubildern ausgeblendet
+   (dort zu klein; der Hinweis steht im Fuß, auf der Produktseite und im Bildnachweis). */
+.kachelbild-rahmen::after,.seitenbild::after,.start::after{
+  content:"KI-generiert";
+  position:absolute;right:8px;bottom:8px;
+  padding:2px 8px;border-radius:3px;
+  background:rgba(250,250,247,.88);color:var(--salbei);
+  font-size:var(--t-small);line-height:1.4;letter-spacing:.02em;
+  pointer-events:none;
+}
+.wk-bild .kachelbild-rahmen::after{display:none;}
+
 
 /* Ausschnitt pro Motiv, damit nichts Wichtiges abgeschnitten wird */
 .ausschnitt-mitte{object-position:50% 50%;}   /* breite Motive: Füller */
@@ -286,7 +301,7 @@ section{padding:clamp(60px,9vw,130px) 0;}
 .unterseite{padding:clamp(48px,7vw,110px) 0 clamp(60px,9vw,130px);}
 .seitenkopf{text-align:center;margin-bottom:clamp(32px,5vw,64px);}
 .seitenkopf h1{font-size:var(--t-xl);margin:0 auto;max-width:20ch;}
-.seitenbild{margin:0 0 clamp(36px,5vw,72px);}
+.seitenbild{position:relative;margin:0 0 clamp(36px,5vw,72px);}
 .seitenbild img{
   width:100%;aspect-ratio:3/1;object-fit:cover;object-position:left center;
   background:var(--flaeche);
@@ -556,4 +571,18 @@ section{padding:clamp(60px,9vw,130px) 0;}
   .wk-summen{max-width:none;margin-left:0;}
   .wk-aktionen{justify-content:flex-start;}
   .wk-aktionen .knopf{flex:1 1 100%;}
+}
+
+/* ---------- Seite „Bildnachweis“ ---------- */
+.nachweisliste{list-style:none;margin:0;padding:0;}
+.nachweisliste li{display:grid;grid-template-columns:96px 1fr;gap:16px 20px;align-items:start;
+  padding:18px 0;border-top:1px solid rgba(61,92,75,.25);}
+.nachweisliste li:last-child{border-bottom:1px solid rgba(61,92,75,.25);}
+.nachweisliste img{display:block;width:96px;height:72px;object-fit:cover;background:var(--flaeche);}
+.nachweisliste h3{margin:0 0 4px;font-size:1.0625rem;}
+.nachweisliste p{margin:0;color:var(--anthrazit);}
+.nachweisliste .nachweis-zeile{color:var(--salbei);}
+@media (max-width:560px){
+  .nachweisliste li{grid-template-columns:1fr;gap:10px;}
+  .nachweisliste img{width:120px;height:90px;}
 }

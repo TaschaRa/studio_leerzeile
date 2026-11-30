@@ -6,6 +6,7 @@ Demo-Shop **studio.leerzeile**: kleine Papeterie (Schreibwaren, Notizbücher, Or
 - `website/index.html` – Startseite (Inhalt und Struktur)
 - `website/ueber-uns.html` – Über uns
 - `website/impressum.html`, `website/datenschutz.html` – nur Platzhalter
+- `website/bildnachweis.html` – Seite „Bildnachweis“ (woher stammen die Bilder); Link im Fuß aller Seiten, Spalte „Rechtliches"
 - `website/kategorie.html?id=SCH|NP|OA|SG` – Produkte einer Kategorie
 - `website/produkte/<seitenname>.html` – 12 Produktseiten mit Farbwahl, **erzeugt** von `werkzeuge/produktseiten_erzeugen.js` aus `daten/import/produkte.json` (Seitenname = Slug klein, „-“ → „_“, z. B. `fuellfederhalter_signature.html`; der Slug in `produkte.json` bleibt unverändert). Nicht von Hand bearbeiten.
 - `website/warenkorb.html` – Warenkorb (nur im Browser gespeichert, keine Bestellung); Schaltfläche „Als Gast zur Kasse“
@@ -18,13 +19,15 @@ Demo-Shop **studio.leerzeile**: kleine Papeterie (Schreibwaren, Notizbücher, Or
 - `website/js/shop.js` – Shop: Warenkorb (localStorage), Produktseiten (liest data-Attribute), Startseite und Kategorieseiten (lesen den Katalog), Bild-Ausschnitte und Alternativtexte der Kacheln
 - `website/data/shopdaten.js` – Katalog als `window.STUDIO_CATALOG` (Kopie von `daten/import/shopdaten.js`, nicht von Hand bearbeiten). **Nur noch von Startseite und Kategorieseite geladen**; Produktseiten und Warenkorb brauchen ihn nicht.
 - `werkzeuge/produktseiten_erzeugen.js` – erzeugt die Produktseiten (`node werkzeuge/produktseiten_erzeugen.js` im Projektordner)
-- `daten/` – Lieferpaket: **`daten/import/produkte.json` ist die führende Datenquelle**; `shopdaten.js` ist daraus abgeleitet. Bilder aus `daten/assets` werden **nicht** benutzt.
+- `daten/` – Lieferpaket: **`daten/import/produkte.json` ist die führende Datenquelle**; `shopdaten.js` ist daraus abgeleitet. Die Bilder des Lieferpakets (früher `daten/assets`) liegen jetzt in `bilder-original/lieferpaket_assets/` (lokal, nicht im Repository); die Pfade `assets/…` in den Datendateien werden nicht benutzt.
 - **Keine Excel-Dateien im Projekt.** Produktdaten liegen in `daten/import/produkte.json`, ab dem 10.12. in einer Datenbank. (`*.xlsx`, `*.xls`, `*.xlsm` stehen in der `.gitignore`.)
 - `Logo/` – Logo-Dateien (im HTML eingebunden über `../Logo/…`)
 - `Logo/favicon/` – Favicon-Dateien (im `<head>` aller Seiten eingebunden)
-- `Bilder/` – Bilder (im HTML `../Bilder/…`, in der CSS-Datei `../../Bilder/…`)
-  - `Bilder/produkte-zugeschnitten/` – Produktbilder für die Seite, Dateiname = Artikelnummer (z. B. `ST-SCH-001.png`). **Diese verwenden, nicht `Bilder/produkte/`.**
-  - `Bilder/kategorien-zugeschnitten/` – Kategoriebilder `sch.png`, `np.png`, `oa.png`, `sg.png` für die Kategoriekacheln der Startseite.
+- `website/bilder/` – **die Bilder der Website** (fertig: WebP, höchstens 300 KB, im HTML `bilder/…`, auf Produktseiten `../bilder/…`, in der CSS-Datei `../bilder/…`). Nur diese Bilder verlinken.
+  - Produktbilder heißen wie die Produktseite (Slug, klein, `_`): `fuellfederhalter_signature.webp`; Kategoriebilder `kategorie_schreiben.webp` usw.; Hero-Bilder `startseite_hero_papier_notizbuch.webp`, `ueber_uns_notizbuch_fuellfederhalter.webp`.
+  - Welche Datei zu welcher Artikelnummer gehört, steht in `js/shop.js` (`BILD`) und beim Erzeugen der Produktseiten (Slug).
+- `bilder-original/` – heruntergeladene bzw. erzeugte **Originale** (PNG, zugeschnittene Zwischenstände, später Nachweise als PDF). **Nicht im Repository** (steht in der `.gitignore`), nie im HTML verlinken.
+- `daten/bildliste.md` – **Bildliste**: Herkunft, Bedingungen, Änderungen und Alternativtext je Bild (intern); die öffentliche Fassung ist `website/bildnachweis.html`.
 - `sicherung/index.html` – unveränderte Kopie des ersten Entwurfs
 - `sicherung/stand-2026-11-25-vor-import/` – Stand von `website/` und `CLAUDE.md` vor dem Produktimport
 - `Claude outputs/` – Farbvergleiche und Entwurfsbilder
@@ -32,7 +35,7 @@ Demo-Shop **studio.leerzeile**: kleine Papeterie (Schreibwaren, Notizbücher, Or
 - `werkzeuge/vorschau-server.js` – lokaler Vorschau-Server (Hilfswerkzeug für Claude, gehört nicht zur Website)
 - `.claude/launch.json` – startet den Vorschau-Server (`http://localhost:8080/website/index.html`)
 
-Die Ordner `Logo` und `Bilder` bleiben im Projektordner; Pfade nicht verändern.
+Der Ordner `Logo` bleibt im Projektordner; Pfade nicht verändern. Bilder für die Website liegen in `website/bilder/`, Originale in `bilder-original/`.
 
 **Dateinamen:** Neue Dateien klein, ohne Leerzeichen, mit Unterstrich statt Bindestrich (Wunsch des Dozenten), z. B. `produktseiten_erzeugen.js`. Bestehende Dateien bleiben unverändert.
 
@@ -59,7 +62,19 @@ Die Ordner `Logo` und `Bilder` bleiben im Projektordner; Pfade nicht verändern.
 - Kontrast mindestens WCAG AA. Fließtext mindestens 16 px.
 - Die Seite bleibt auch im dunklen Modus hell (`color-scheme: only light`): `<meta name="color-scheme" content="only light">` direkt nach dem viewport-Meta in jeder Seite (Produktseiten über `werkzeuge/produktseiten_erzeugen.js`), `color-scheme: light` in der `html`-Regel; **keine eigenen Dunkel-Farben** (kein `prefers-color-scheme: dark`).
 - Preise immer in Textfarbe `#161616`, nie in Terrakotta.
-- Produkt- und Kategoriebilder einheitlich 4:3 mit `object-fit: cover`, randlos: `<div class="kachelbild-rahmen"><img class="kachelbild ausschnitt-…">`. Der Rahmen vergrößert das Bild um 3 %, damit die helle 1-px-Kante der Dateien nicht sichtbar ist. Motiv darf nicht abgeschnitten werden – Ausschnitt per Klasse wählen (`ausschnitt-mitte`, `ausschnitt-leicht-links`, `ausschnitt-links`, `ausschnitt-notizbuch`, `ausschnitt-unten`; Zuordnung je Produkt in `js/shop.js`) und jeden Zuschnitt auf Desktop und Handy prüfen. Jedes Bild braucht einen passenden Alternativtext. Bilddateien selbst nicht verändern.
+- Produkt- und Kategoriebilder einheitlich 4:3 mit `object-fit: cover`, randlos: `<div class="kachelbild-rahmen"><img class="kachelbild ausschnitt-…">`. Der Rahmen vergrößert das Bild um 3 %, damit die helle 1-px-Kante der Dateien nicht sichtbar ist. Motiv darf nicht abgeschnitten werden – Ausschnitt per Klasse wählen (`ausschnitt-mitte`, `ausschnitt-leicht-links`, `ausschnitt-links`, `ausschnitt-notizbuch`, `ausschnitt-unten`; Zuordnung je Produkt in `js/shop.js`) und jeden Zuschnitt auf Desktop und Handy prüfen.
+
+## Bilder (Regeln seit Tag 46)
+- **Rechte zuerst:** Ein Bild kommt nur in den Shop, wenn Quelle, Urheber und Lizenz bekannt sind und die Lizenz kommerzielle Nutzung erlaubt. Erlaubt: eigene Fotos, Unsplash, Pexels, Pixabay (Regeln der Plattform beachten), CC0, CC BY, CC BY-SA, CC BY-ND (unverändert), KI-Bilder nach den Bedingungen des Anbieters. **Nicht:** Google-Bildersuche, fremde Websites und Social Media, Creative Commons mit NC, Unsplash+, Herstellerbilder ohne Erlaubnis.
+- **Entscheidungsweg (Handout Abschnitt 4) vor jedem neuen Bild:** Quelle bekannt? Kommerziell erlaubt? Bearbeitung erlaubt? Personen erkennbar (dann Einwilligung, sonst anderes Bild)? Fremde Marken, Logos, Kunstwerke zu sehen (dann anderes Bild)? Zeigt es die Ware so, wie sie ist? Bei Zweifel: Bild nicht nutzen.
+- **Bildliste und Nachweis:** Jedes Bild steht in `daten/bildliste.md` (Datei, Seiten, Quelle, Urheber, Lizenz, Bedingungen, Änderungen, Alternativtext, Abrufdatum; bei KI-Bildern zusätzlich Anbieter, Tarif, Datum der Erzeugung, damals gültige Bedingungen) **und** auf `website/bildnachweis.html`. Bilder unter CC BY brauchen den Nachweis (Titel, Urheber, Quelle, Lizenz mit Link, Hinweis auf Änderungen) auf der Seite im Shop. Neues oder geändertes Bild → beide Dateien im selben Schritt anpassen.
+- **KI-Bilder kennzeichnen:** Die Produktbilder wirken fotorealistisch, deshalb sichtbar kennzeichnen: kleiner Hinweis „KI-generiert“ im Bild (CSS `::after` an `.kachelbild-rahmen`, `.seitenbild`, `.start`), Hinweis im Fuß, Hinweis unter dem Bild der Produktseite, Seite „Bildnachweis“. Herkunftsdaten (C2PA) nie absichtlich entfernen; sie gehen beim Umwandeln in WebP verloren, der sichtbare Hinweis ersetzt sie nicht und wird nie entfernt. Ein Bild darf die Ware nicht anders zeigen, als sie ist (Hinweis „Farbe kann abweichen“).
+- **Format und Größe:** Fotos als WebP (Ersatz JPEG), Logos und Icons möglichst SVG oder PNG, Screenshots und Strichzeichnungen verlustfrei. Anzeigebreite etwa verdoppeln (Produktbilder rund 800–900 px breit, Startbild 1.600–2.000 px), **höchstens 300 KB je Bild**. Produktbilder einheitlich im Seitenverhältnis 4:3 bzw. 1:1 zuschneiden. Standortdaten (EXIF/GPS) aus eigenen Fotos entfernen.
+- **Dateinamen:** kurz, beschreibend, klein, ohne Leerzeichen und Umlaute, mit **Unterstrich** statt Bindestrich (Wunsch des Dozenten), z. B. `fuellfederhalter_signature.webp`. Nicht `IMG_4711` oder `bild1`.
+- **Einbauen:** `<img>` immer mit `width` und `height` (Platz reservieren, nichts springt) und `alt`. Bilder **unterhalb des ersten sichtbaren Bereichs** mit `loading="lazy"`, das große Bild oben (Startbild, Hauptbild der Produktseite) **nicht** verzögert laden.
+- **Alternativtext:** Bedeutung statt wörtlicher Beschreibung, knapp, das Wichtigste zuerst, **ohne** „Bild von“/„Foto von“, ohne Suchbegriffe-Liste. Reine Dekoration (Hintergrund, Zierlinie, Logo-Wiederholung im Fuß) bekommt `alt=""`. Ein Bild hat überall denselben Alternativtext (Quelle: `image_alt` in `produkte.json`, Kacheln in `js/shop.js`).
+- **Nur eigene Dateien:** Alle Bilder liegen im Projekt (`website/bilder/`), keine Bilder von fremden Servern.
+- **Erzeugen neuer Bilder:** Originale in `bilder-original/`, fertige Bilder daraus in `website/bilder/`; Originale und Nachweis-PDFs gehören nicht ins Repository.
 - Im Fußbereich jeder Seite der dezente Hinweis „Produktbilder KI-generiert · Beispielbilder; Farben können abweichen.“ (klein, Salbeigrün). Auf der Produktseite zusätzlich unter dem Bild: ein Bild für alle Farbvarianten – nie so tun, als zeige das Foto die gewählte Farbe.
 - Farbwahl: gewählte Farbe mit Ring in Textfarbe (kein Terrakotta), Farbfelder mindestens 44 px, Farbname immer auch als Text.
 - Desktop (ab 901 px): Kopfzeile bleibt beim Scrollen oben stehen (Demo-Hinweis scrollt weg); das Logo führt auf der Startseite nach oben, auf Unterseiten zur Startseite. Am Handy scrollt die Kopfzeile normal mit.
@@ -110,4 +125,4 @@ Die Ordner `Logo` und `Bilder` bleiben im Projektordner; Pfade nicht verändern.
 - Auf Deutsch antworten.
 - Vor Änderungen erst einen Plan zeigen; Änderungen danach kurz erklären.
 - Git und GitHub nur auf meine Ansage (Commit, Push, Branches).
-- Repository: `TaschaRa/studio_leerzeile` auf GitHub, **privat**, Branch `main`. Git-Identität nur für dieses Projekt: TaschaRa mit anonymer noreply-Adresse.
+- Repository: `TaschaRa/studio_leerzeile` auf GitHub, **öffentlich** (für GitHub Pages), Branch `main`. Git-Identität nur für dieses Projekt: TaschaRa mit anonymer noreply-Adresse.

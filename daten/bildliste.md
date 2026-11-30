@@ -1,0 +1,62 @@
+# Bildliste studio.leerzeile
+
+Stand: 30.11.2026 · Grundlage: Handout „Bilder auf Websites“ (Tag 46), Abschnitt 7.1 · Demo-Shop, alle Produkte erfunden.
+
+Die Bildliste ist der interne Nachweis (im Streitfall: woher stammt ein Bild, unter welchen Bedingungen wird es genutzt). Die öffentliche Fassung ist die Seite `website/bildnachweis.html`. Bei jeder Änderung an einem Bild beide aktualisieren.
+
+## Angaben, die für alle 18 Bilder gleich gelten
+
+| Angabe | Wert |
+|---|---|
+| Quelle | ChatGPT (OpenAI): Bild aus einer Beschreibung erzeugt (laut Angabe der Shop-Betreiberin, 30.11.2026) |
+| Urheber | kein menschlicher Urheber im Sinne von § 2 Abs. 2 UrhG; Schutz wird nicht beansprucht (Handout 2.8) |
+| Lizenz | Nutzungsbedingungen von OpenAI zum Zeitpunkt der Erzeugung |
+| Bedingungen | Ergebnisse gehören der Nutzerin; OpenAI überträgt seine Rechte daran, soweit vorhanden. Herkunftsdaten (C2PA) und unsichtbares Wasserzeichen (SynthID) in der Originaldatei (Stand Handout 30.11.2026, OpenAI Terms of Use 16.01.2026). Kennzeichnung als KI-generiert im Shop ist Pflicht (KI-Verordnung Art. 50 Abs. 4) |
+| Anbieter | OpenAI (ChatGPT) |
+| **Tarif** | **bitte ergänzen** (Free / Plus / …) |
+| **Datum der Erzeugung** | **bitte ergänzen** (aus dem ChatGPT-Verlauf; Dateidatum der Hero-Bilder: 24.11.2026) |
+| **Bedingungen zum Zeitpunkt der Erzeugung** | **bitte als PDF speichern** (OpenAI Terms of Use, Stand des Erzeugungstages), z. B. in `bilder-original/nachweise/` |
+| **Prompts** | optional, nur wichtig, falls Schutz beansprucht werden soll; hier nicht erfasst |
+| Abgerufen am (Bedingungen) | 30.11.2026 laut Handout |
+| Erkennbare Personen, Marken, Kunstwerke | keine (Sichtprüfung 30.11.2026; Lesbarer Text nur die erfundenen Produktaufschriften „Daily Moments“, „Wochenplan“, „Focus“) |
+| Irreführung (Handout Abschnitt 4, Frage 6) | Bilder zeigen Beispielvarianten; Hinweis auf jeder Produktseite („Die gewählte Farbe kann abweichen“, „Produktabbildung KI-generiert“) |
+| Kennzeichnung im Shop | Hinweis „KI-generiert“ im Bild (unten rechts), Fußzeile aller Seiten, Hinweis unter dem Bild auf der Produktseite, Seite „Bildnachweis“ |
+| Änderungen (alle) | zugeschnitten (Lieferpaket → `zugeschnitten`), als WebP gespeichert (Qualität 88), Hero-Bilder auf 1920 bzw. 1600 Pixel Breite verkleinert; **Herkunftsdaten der Originale gehen beim Umwandeln verloren** |
+
+## Die einzelnen Bilder
+
+Dateien liegen in `website/bilder/`. Alle höchstens 300 KB.
+
+| Datei | Zeigt | Verwendet auf | Original | Größe (px) | KB | Alternativtext |
+|---|---|---|---|---|---|---|
+| `fuellfederhalter_signature.webp` | Füllfederhalter „Signature“ | Produktseite, Produktkarte auf der Kategorieseite, Warenkorb, Produktkarte auf der Startseite | bilder-original/produkte-zugeschnitten/ST-SCH-001.png (Lieferpaket bilder-original/lieferpaket_assets/products/ST-SCH-001.png, zugeschnitten) | 892 × 464 | 15 | Füllfederhalter „Signature“ in Elfenbein mit goldfarbener Feder |
+| `kugelschreiber_pure.webp` | Kugelschreiber „Pure“ | Produktseite, Produktkarte auf der Kategorieseite, Warenkorb | bilder-original/produkte-zugeschnitten/ST-SCH-002.png (Lieferpaket bilder-original/lieferpaket_assets/products/ST-SCH-002.png, zugeschnitten) | 867 × 462 | 13 | Kugelschreiber „Pure“ in Elfenbein mit goldfarbenem Clip und goldfarbener Spitze |
+| `rollerball_flow.webp` | Rollerball „Flow“ | Produktseite, Produktkarte auf der Kategorieseite, Warenkorb | bilder-original/produkte-zugeschnitten/ST-SCH-003.png (Lieferpaket bilder-original/lieferpaket_assets/products/ST-SCH-003.png, zugeschnitten) | 896 × 414 | 12 | Rollerball „Flow“ in Elfenbein mit goldfarbener Schreibspitze |
+| `stifte_etui_essence.webp` | Stifte-Etui „Essence“ | Produktseite, Produktkarte auf der Kategorieseite, Warenkorb | bilder-original/produkte-zugeschnitten/ST-SCH-004.png (Lieferpaket bilder-original/lieferpaket_assets/products/ST-SCH-004.png, zugeschnitten) | 867 × 415 | 23 | Stifte-Etui „Essence“ in Terrakotta mit goldenem Druckknopf |
+| `notizbuch_a5_gedankenraum.webp` | Notizbuch A5 „Gedankenraum“ | Produktseite, Produktkarte auf der Kategorieseite, Warenkorb, Produktkarte auf der Startseite | bilder-original/produkte-zugeschnitten/ST-NP-001.png (Lieferpaket bilder-original/lieferpaket_assets/products/ST-NP-001.png, zugeschnitten) | 897 × 486 | 40 | Notizbuch A5 „Gedankenraum“ mit elfenbeinfarbenem Leineneinband und terrakottafarbenem Gummiband |
+| `journal_daily_moments.webp` | Journal „Daily Moments“ | Produktseite, Produktkarte auf der Kategorieseite, Warenkorb | bilder-original/produkte-zugeschnitten/ST-NP-002.png (Lieferpaket bilder-original/lieferpaket_assets/products/ST-NP-002.png, zugeschnitten) | 865 × 486 | 57 | Journal „Daily Moments“ in Salbeigrün mit goldfarbener Prägung |
+| `wochenplaner_clear_week.webp` | Wochenplaner „Clear Week“ | Produktseite, Produktkarte auf der Kategorieseite, Warenkorb | bilder-original/produkte-zugeschnitten/ST-NP-003.png (Lieferpaket bilder-original/lieferpaket_assets/products/ST-NP-003.png, zugeschnitten) | 896 × 416 | 13 | Wochenplaner „Clear Week“ mit Wochentagen und To-do-Bereich |
+| `schreibtischblock_focus.webp` | Schreibtischblock „Focus“ | Produktseite, Produktkarte auf der Kategorieseite, Warenkorb | bilder-original/produkte-zugeschnitten/ST-NP-004.png (Lieferpaket bilder-original/lieferpaket_assets/products/ST-NP-004.png, zugeschnitten) | 866 × 416 | 15 | Schreibtischblock „Focus“ mit Feldern für Prioritäten, Termine und Notizen |
+| `dokumentenmappe_classy.webp` | Dokumentenmappe „Classy“ | Produktseite, Produktkarte auf der Kategorieseite, Warenkorb, Produktkarte auf der Startseite | bilder-original/produkte-zugeschnitten/ST-OA-001.png (Lieferpaket bilder-original/lieferpaket_assets/products/ST-OA-001.png, zugeschnitten) | 805 × 680 | 34 | Dokumentenmappe „Classy“ in Elfenbein mit Klappe und goldenem Druckknopf |
+| `ringordner_structure.webp` | Ringordner „Structure“ | Produktseite, Produktkarte auf der Kategorieseite, Warenkorb | bilder-original/produkte-zugeschnitten/ST-OA-002.png (Lieferpaket bilder-original/lieferpaket_assets/products/ST-OA-002.png, zugeschnitten) | 801 × 663 | 36 | Ringordner „Structure“ in Salbeigrün mit Leinenstruktur und Rückenetikett |
+| `schreibset_first_words.webp` | Schreibset „First Words“ | Produktseite, Produktkarte auf der Kategorieseite, Warenkorb, Produktkarte auf der Startseite | bilder-original/produkte-zugeschnitten/ST-SG-001.png (Lieferpaket bilder-original/lieferpaket_assets/products/ST-SG-001.png, zugeschnitten) | 799 × 682 | 51 | Schreibset „First Words“: Etui in Terrakotta, goldfarbener Stift und Notizbuch in einer Geschenkbox |
+| `geschenkbox_new_beginnings.webp` | Geschenkbox „New Beginnings“ | Produktseite, Produktkarte auf der Kategorieseite, Warenkorb | bilder-original/produkte-zugeschnitten/ST-SG-002.png (Lieferpaket bilder-original/lieferpaket_assets/products/ST-SG-002.png, zugeschnitten) | 793 × 662 | 55 | Geschenkbox „New Beginnings“ mit Füllfederhalter, terrakottafarbenem Journal und Kartenset |
+| `kategorie_schreiben.webp` | Kategorie „Schreiben“ | Kategoriekachel auf der Startseite | bilder-original/kategorien-zugeschnitten/sch.png | 584 × 412 | 13 | Füllfederhalter mit goldfarbener Feder auf hellem Papier |
+| `kategorie_notieren_planen.webp` | Kategorie „Notieren & Planen“ | Kategoriekachel auf der Startseite | bilder-original/kategorien-zugeschnitten/np.png | 795 × 433 | 35 | Notizbuch mit elfenbeinfarbenem Einband und terrakottafarbenem Gummiband |
+| `kategorie_ordnen_aufbewahren.webp` | Kategorie „Ordnen & Aufbewahren“ | Kategoriekachel auf der Startseite | bilder-original/kategorien-zugeschnitten/oa.png | 715 × 605 | 28 | Dokumentenmappe in Elfenbein mit goldenem Druckknopf |
+| `kategorie_sets_geschenke.webp` | Kategorie „Sets & Geschenke“ | Kategoriekachel auf der Startseite | bilder-original/kategorien-zugeschnitten/sg.png | 709 × 607 | 45 | Geschenkbox mit Etui, Stift und Notizbuch |
+| `startseite_hero_papier_notizbuch.webp` | Startseite: Papier, Notizbuch und Füllfederhalter | Startseite, Hintergrund des Startbereichs (rein dekorativ, ohne Alternativtext) | bilder-original/studio_leerzeile_hero_02_weisser_fueller.png (2048 × 682) | 1920 × 639 | 31 | (Dekoration, kein Alternativtext) |
+| `ueber_uns_notizbuch_fuellfederhalter.webp` | Über uns: Notizbuch und Füllfederhalter | Seite „Über uns“ | bilder-original/studio_leerzeile_hero_01_weisser_fueller.png (2048 × 682) | 1600 × 533 | 10 | Notizbuch und Füllfederhalter auf Papierbögen in Salbeigrün, Creme und Terrakotta |
+
+## Logo und Favicon
+
+| Datei | Verwendet auf | Herkunft |
+|---|---|---|
+| `Logo/studio-leerzeile-logo-kurz-transparent.png` | Kopf und Fuß aller Seiten | Wort-Bild-Marke des Demo-Shops (erfunden). **Bitte bestätigen:** im Ordner `Logo/` liegt ein „ChatGPT-Bild 24. Nov. 2026“ als Original; falls das Logo daraus entstand, gelten dieselben Angaben wie oben |
+| `Logo/favicon/*` | Browser-Tab (alle Seiten) | von der Shop-Betreiberin ausgewählt (26.11.2026); **bitte Herkunft ergänzen** |
+
+## Noch offen
+
+- Tarif, Datum der Erzeugung und Bedingungen als PDF ergänzen (siehe fett oben).
+- Herkunft von Logo und Favicon bestätigen.
+- Die Originale liegen in `bilder-original/` (nicht im Repository); nach dem Verschieben prüfen, dass `git status` sie nicht mehr anzeigt.

@@ -26,11 +26,15 @@ const euroText = c => new Intl.NumberFormat('de-DE', { style: 'currency', curren
 const seitenName = slug => String(slug).toLowerCase().replace(/-/g, '_') + '.html';
 function fehler(text) { console.error('FEHLER: ' + text); process.exit(1); }
 
-// Breite/Höhe einer PNG-Datei aus dem Dateikopf lesen (für width/height am <img>)
-function pngGroesse(datei) {
+// Breite/Höhe einer WebP-Datei aus dem Dateikopf lesen (für width/height am <img>)
+function webpGroesse(datei) {
   const b = fs.readFileSync(datei);
-  if (b.toString('ascii', 1, 4) !== 'PNG') fehler(datei + ' ist keine PNG-Datei');
-  return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+  if (b.toString('ascii', 0, 4) !== 'RIFF' || b.toString('ascii', 8, 12) !== 'WEBP') fehler(datei + ' ist keine WebP-Datei');
+  const art = b.toString('ascii', 12, 16);
+  if (art === 'VP8 ') return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+  if (art === 'VP8L') { const v = b.readUInt32LE(21); return { w: (v & 0x3fff) + 1, h: ((v >> 14) & 0x3fff) + 1 }; }
+  if (art === 'VP8X') return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+  fehler(datei + ': unbekanntes WebP-Format ' + art);
 }
 
 // ---------- Vorlage: Kopf und Fuß aus impressum.html ----------
@@ -79,9 +83,12 @@ for (const p of KATALOG.products.filter(x => x.active)) {
     if (cent(v.price_gross_eur) !== preisCent) fehler(v.sku + ': Variantenpreis weicht vom Produktpreis ab');
     if (!v.sku.startsWith(p.id + '-')) fehler(v.sku + ': SKU passt nicht zu ' + p.id);
   }
-  const bilddatei = path.join(PROJEKT, 'Bilder', 'produkte-zugeschnitten', p.id + '.png');
+  const bildname = String(p.slug).toLowerCase().replace(/-/g, '_') + '.webp';   // wie der Seitenname, in website/bilder/
+  const bilddatei = path.join(WEB, 'bilder', bildname);
   if (!fs.existsSync(bilddatei)) fehler(p.id + ': Bild fehlt (' + bilddatei + ')');
-  const g = pngGroesse(bilddatei);
+  if (fs.statSync(bilddatei).size > 300 * 1000) fehler(bildname + ' ist größer als 300 KB');
+  if (!d.image_alt) fehler(p.id + ': image_alt (Alternativtext) fehlt in produkte.json');
+  const g = webpGroesse(bilddatei);
 
   const kat = katName(p.category_id);
   const erste = p.variants[0];
@@ -112,8 +119,8 @@ for (const p of KATALOG.products.filter(x => x.active)) {
            data-preis-cent="${preisCent}" data-seite="${esc(seite)}">
         <div class="produkt-bild">
           <div class="kachelbild-rahmen">
-            <img class="kachelbild" src="../../Bilder/produkte-zugeschnitten/${esc(p.id)}.png" width="${g.w}" height="${g.h}"
-                 alt="${esc(d.image_alt || p.name)}">
+            <img class="kachelbild" src="../bilder/${esc(bildname)}" width="${g.w}" height="${g.h}"
+                 alt="${esc(d.image_alt)}">
           </div>
           <p class="bild-hinweis">${esc(d.image_color_note || 'Beispielbild – die abgebildete Farbe kann von der gewählten Variante abweichen.')} Produktabbildung KI-generiert.</p>
         </div>
