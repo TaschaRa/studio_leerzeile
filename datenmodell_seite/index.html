@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<title>Datenmodell studio.leerzeile</title>
+<link rel="icon" href="../Logo/favicon/favicon.ico" sizes="any">
+<!-- Erzeugt von werkzeuge/datenmodell_seite_erzeugen.js aus datenmodell.md – nicht von Hand bearbeiten. -->
+<style>
+:root{
+  --hintergrund:#FAFAF7; --text:#161616; --terrakotta:#B8441F; --salbei:#3D5C4B; --flaeche:#E7ECE5; --weiss:#FFFFFF;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;}
+html{color-scheme:light;}
+body{margin:0;background:var(--hintergrund);color:var(--text);font-family:var(--sans);font-size:17px;line-height:1.6;}
+a{color:var(--terrakotta);text-underline-offset:3px;}
+a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--terrakotta);outline-offset:3px;}
+code{font-family:Consolas,"Cascadia Mono",Menlo,monospace;font-size:.92em;background:var(--flaeche);padding:.05em .3em;border-radius:3px;overflow-wrap:anywhere;}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.2;}
+h1{font-size:clamp(30px,4.5vw,48px);margin:.2em 0 .3em;}
+h2{font-size:clamp(25px,3vw,34px);margin:2.2em 0 .5em;padding-top:.6em;border-top:1px solid rgba(61,92,75,.3);}
+h3{font-size:clamp(21px,2.4vw,26px);margin:1.8em 0 .3em;}
+h3 code{font-size:.8em;}
+h4{font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--salbei);margin:1.2em 0 .3em;}
+.sprungmarke{position:absolute;left:-9999px;}
+.sprungmarke:focus{left:16px;top:8px;background:var(--weiss);padding:10px 14px;z-index:2;}
+.demohinweis{margin:0;background:var(--text);color:var(--weiss);text-align:center;font-size:14px;letter-spacing:.08em;text-transform:uppercase;padding:8px 16px;}
+.seite{max-width:1120px;margin:0 auto;padding:24px clamp(16px,4vw,40px) 64px;}
+.label{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--salbei);margin:24px 0 0;}
+.einleitung{max-width:62ch;}
+.klein{font-size:16px;color:var(--salbei);}
+.inhalt{background:var(--flaeche);padding:16px 20px;border-radius:6px;}
+.inhalt ul{margin:.3em 0 0;padding-left:1.2em;columns:2 16em;}
+.inhalt a{display:inline-block;min-height:44px;padding:10px 0;line-height:24px;}
+.untertitel{font-family:var(--sans);font-size:16px;color:var(--salbei);margin-left:.4em;}
+.zweck{font-size:18px;margin:.2em 0 .8em;}
+/* breite Inhalte: eigener Kasten, der seitlich wischbar ist – die Seite selbst scrollt nie seitlich */
+.diagramm-rahmen,.tabelle-rahmen{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid rgba(61,92,75,.3);border-radius:6px;background:var(--weiss);}
+.diagramm-rahmen svg.er{display:block;width:100%;min-width:900px;height:auto;}
+.hinweis-wischen{display:none;}
+@media (max-width:900px){.hinweis-wischen{display:block;}}
+svg .linie{stroke:var(--salbei);stroke-width:2;fill:none;}
+svg .linie circle{fill:var(--weiss);}
+svg .kasten rect{stroke:var(--salbei);stroke-width:1.5;}
+svg text{font-family:var(--sans);font-size:15px;fill:var(--text);}
+svg text.name{font-weight:600;font-size:16px;}
+svg text.extra,svg text.leise{font-size:13px;fill:var(--salbei);}
+svg text.beschriftung{font-size:14px;fill:var(--salbei);font-style:italic;}
+svg tspan.schl{font-weight:600;fill:var(--salbei);}
+table{border-collapse:collapse;width:100%;font-size:16px;}
+th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid rgba(61,92,75,.2);}
+thead th{background:var(--flaeche);font-weight:600;white-space:nowrap;}
+tbody th{font-weight:400;white-space:nowrap;}
+.tabelle-rahmen table{min-width:640px;}
+.legende{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;}
+.legende li{background:var(--weiss);border:1px solid rgba(61,92,75,.3);border-radius:6px;padding:12px 14px;}
+.legende .symbol{display:block;width:110px;height:30px;margin-bottom:6px;}
+.legende strong{display:block;}
+.legende .nicht-im-modell{color:var(--salbei);}
+blockquote{margin:1em 0;padding:12px 16px;border-left:3px solid var(--salbei);background:var(--weiss);}
+blockquote p{margin:0;}
+.fragen li{margin-bottom:.6em;}
+.sr-nur{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+footer{margin-top:48px;padding-top:16px;border-top:1px solid rgba(61,92,75,.3);font-size:16px;color:var(--salbei);}
+</style>
+</head>
+<body>
+<a class="sprungmarke" href="#inhalt">Direkt zum Inhalt</a>
+<p class="demohinweis">Demo-Shop: keine echten Bestellungen</p>
+<main class="seite" id="inhalt">
+  <p class="label">studio.leerzeile · Stand 01.12.2026</p>
+  <h1>Datenmodell studio.leerzeile</h1>
+  <p class="einleitung">Diese Seite erklärt die Datenbank des Demo-Shops <strong>studio.leerzeile</strong>, einer kleinen Papeterie: welche Tabellen es gibt, wie sie zusammenhängen und wer was darf. Sie ist für das Onboarding und für externe Entwicklerinnen und Entwickler gedacht. <strong>Alle Produkte, Preise, Personen und Adressen sind erfunden.</strong> Geld steht immer in Cent (brutto inkl. 19 % MwSt.), Zeitpunkte mit Zeitzone. Grundlage ist die Datei <code>datenmodell.md</code>.</p>
+
+  <nav class="inhalt" aria-label="Inhalt dieser Seite">
+    <strong>Inhalt</strong>
+    <ul>
+      <li><a href="#diagramm">ER-Diagramm</a></li>
+      <li><a href="#legende">Linienenden lesen</a></li>
+      <li><a href="#t-categories">Tabelle categories</a></li>
+      <li><a href="#t-products">Tabelle products</a></li>
+      <li><a href="#t-product_variants">Tabelle product_variants</a></li>
+      <li><a href="#t-profiles">Tabelle profiles</a></li>
+      <li><a href="#t-orders">Tabelle orders</a></li>
+      <li><a href="#t-order_items">Tabelle order_items</a></li>
+      <li><a href="#t-events">Tabelle events</a></li>
+      <li><a href="#rollen">Wer darf was</a></li>
+      <li><a href="#fragen">Entscheidungen und offene Fragen</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="diagramm">ER-Diagramm</h2>
+  <p>Jeder Kasten ist eine Tabelle; gezeigt werden Primärschlüssel (PK), Fremdschlüssel (FK) und eindeutige Spalten (UK). Alle Spalten stehen weiter unten bei der jeweiligen Tabelle. <code>login_konto</code> steht für das Konto beim Login-Dienst (keine eigene Tabelle des Shops). <code>events</code> hat bewusst keine Linie.</p>
+  <p class="klein hinweis-wischen">Das Diagramm ist breiter als der Bildschirm: im Kasten seitlich wischen.</p>
+  <div class="diagramm-rahmen" role="region" aria-label="ER-Diagramm, seitlich verschiebbar" tabindex="0">
+  <svg class="er" viewBox="0 0 1200 446" role="img" aria-labelledby="er-titel er-beschreibung" xmlns="http://www.w3.org/2000/svg">
+  <title id="er-titel">ER-Diagramm des Datenmodells (Krähenfuß-Notation)</title>
+  <desc id="er-beschreibung">Beziehungen: Eine Kategorie enthält null bis viele Produkte. Ein Produkt gehört zu genau einer Kategorie. Ein Produkt hat null bis viele Farbvarianten (heute immer drei). Eine Variante gehört zu genau einem Produkt. Ein Login-Konto hat genau ein Profil. Ein Profil gehört zu genau einem Login-Konto. Ein Profil gibt null bis viele Bestellungen auf. Eine Bestellung gehört zu genau einem Profil. Eine Bestellung besteht aus einer bis vielen Positionen. Eine Position gehört zu genau einer Bestellung. Eine Variante steht in null bis vielen Positionen. Eine Position nennt genau eine Variante. Eine Bestellung kann viele Varianten enthalten, und eine Variante kann in vielen Bestellungen vorkommen. Diese n:m-Beziehung wird durch `order_items` aufgelöst (mit Menge und Preis zum Kaufzeitpunkt). Die Tabelle events ist mit keiner anderen Tabelle verbunden.</desc>
+  <rect width="1200" height="446" fill="#FFFFFF"/>
+  <g class="linie">
+    <line x1="560" y1="51" x2="640" y2="51"/>
+    <line x1="570.0" y1="43.0" x2="570.0" y2="59.0"/><line x1="578.0" y1="43.0" x2="578.0" y2="59.0"/>
+    <polyline fill="none" points="640.0,60.0 624.0,51.0 640.0,42.0"/><line x1="640.0" y1="51.0" x2="624.0" y2="51.0"/><circle cx="611.0" cy="51.0" r="6" fill="#FFFFFF"/>
+  </g>
+  <text class="beschriftung" x="600" y="39" text-anchor="middle">enthält</text>
+  <g class="linie">
+    <line x1="870" y1="51" x2="950" y2="51"/>
+    <line x1="880.0" y1="43.0" x2="880.0" y2="59.0"/><line x1="888.0" y1="43.0" x2="888.0" y2="59.0"/>
+    <polyline fill="none" points="950.0,60.0 934.0,51.0 950.0,42.0"/><line x1="950.0" y1="51.0" x2="934.0" y2="51.0"/><circle cx="921.0" cy="51.0" r="6" fill="#FFFFFF"/>
+  </g>
+  <text class="beschriftung" x="910" y="39" text-anchor="middle">hat</text>
+  <g class="linie">
+    <line x1="250" y1="321" x2="330" y2="321"/>
+    <line x1="260.0" y1="313.0" x2="260.0" y2="329.0"/><line x1="268.0" y1="313.0" x2="268.0" y2="329.0"/>
+    <line x1="320.0" y1="329.0" x2="320.0" y2="313.0"/><line x1="312.0" y1="329.0" x2="312.0" y2="313.0"/>
+  </g>
+  <text class="beschriftung" x="290" y="309" text-anchor="middle">gehört zu</text>
+  <g class="linie">
+    <line x1="560" y1="321" x2="640" y2="321"/>
+    <line x1="570.0" y1="313.0" x2="570.0" y2="329.0"/><line x1="578.0" y1="313.0" x2="578.0" y2="329.0"/>
+    <polyline fill="none" points="640.0,330.0 624.0,321.0 640.0,312.0"/><line x1="640.0" y1="321.0" x2="624.0" y2="321.0"/><circle cx="611.0" cy="321.0" r="6" fill="#FFFFFF"/>
+  </g>
+  <text class="beschriftung" x="600" y="309" text-anchor="middle">gibt auf</text>
+  <g class="linie">
+    <line x1="870" y1="321" x2="950" y2="321"/>
+    <line x1="880.0" y1="313.0" x2="880.0" y2="329.0"/><line x1="888.0" y1="313.0" x2="888.0" y2="329.0"/>
+    <polyline fill="none" points="950.0,330.0 934.0,321.0 950.0,312.0"/><line x1="950.0" y1="321.0" x2="934.0" y2="321.0"/><line x1="927.0" y1="329.0" x2="927.0" y2="313.0"/>
+  </g>
+  <text class="beschriftung" x="910" y="309" text-anchor="middle">besteht aus</text>
+  <g class="linie">
+    <line x1="1065" y1="122" x2="1065" y2="300"/>
+    <line x1="1073.0" y1="132.0" x2="1057.0" y2="132.0"/><line x1="1073.0" y1="140.0" x2="1057.0" y2="140.0"/>
+    <polyline fill="none" points="1056.0,300.0 1065.0,284.0 1074.0,300.0"/><line x1="1065.0" y1="300.0" x2="1065.0" y2="284.0"/><circle cx="1065.0" cy="271.0" r="6" fill="#FFFFFF"/>
+  </g>
+  <text class="beschriftung" x="1077" y="216" text-anchor="start">steht in</text>
+  <g class="kasten">
+    <rect x="330" y="30" width="230" height="92" rx="6" fill="#FFFFFF"/>
+    <path d="M330 64 V36 Q330 30 336 30 H554 Q560 30 560 36 V64 Z" fill="#E7ECE5"/>
+    <text class="name" x="342" y="53">categories</text>
+    <text class="extra" x="548" y="53" text-anchor="end">6 Spalten</text>
+    <text x="342" y="84"><tspan class="schl">PK</tspan> id</text><text x="342" y="108"><tspan class="schl">UK</tspan> slug</text>
+  </g>
+  <g class="kasten">
+    <rect x="640" y="30" width="230" height="116" rx="6" fill="#FFFFFF"/>
+    <path d="M640 64 V36 Q640 30 646 30 H864 Q870 30 870 36 V64 Z" fill="#E7ECE5"/>
+    <text class="name" x="652" y="53">products</text>
+    <text class="extra" x="858" y="53" text-anchor="end">16 Spalten</text>
+    <text x="652" y="84"><tspan class="schl">PK</tspan> id</text><text x="652" y="108"><tspan class="schl">FK</tspan> category_id</text><text x="652" y="132"><tspan class="schl">UK</tspan> slug</text>
+  </g>
+  <g class="kasten">
+    <rect x="950" y="30" width="230" height="92" rx="6" fill="#FFFFFF"/>
+    <path d="M950 64 V36 Q950 30 956 30 H1174 Q1180 30 1180 36 V64 Z" fill="#E7ECE5"/>
+    <text class="name" x="962" y="53">product_variants</text>
+    <text class="extra" x="1168" y="53" text-anchor="end">6 Spalten</text>
+    <text x="962" y="84"><tspan class="schl">PK</tspan> sku</text><text x="962" y="108"><tspan class="schl">FK</tspan> product_id</text>
+  </g>
+  <g class="kasten">
+    <rect x="20" y="300" width="230" height="68" rx="6" fill="#FFFFFF"/>
+    <path d="M20 334 V306 Q20 300 26 300 H244 Q250 300 250 306 V334 Z" fill="#E7ECE5"/>
+    <text class="name" x="32" y="323">login_konto</text>
+    <text class="extra" x="238" y="323" text-anchor="end">beim Login-Dienst</text>
+    <text x="32" y="354"><tspan class="schl">PK</tspan> id</text>
+  </g>
+  <g class="kasten">
+    <rect x="330" y="300" width="230" height="68" rx="6" fill="#FFFFFF"/>
+    <path d="M330 334 V306 Q330 300 336 300 H554 Q560 300 560 306 V334 Z" fill="#E7ECE5"/>
+    <text class="name" x="342" y="323">profiles</text>
+    <text class="extra" x="548" y="323" text-anchor="end">8 Spalten</text>
+    <text x="342" y="354"><tspan class="schl">PK, FK</tspan> id</text>
+  </g>
+  <g class="kasten">
+    <rect x="640" y="300" width="230" height="92" rx="6" fill="#FFFFFF"/>
+    <path d="M640 334 V306 Q640 300 646 300 H864 Q870 300 870 306 V334 Z" fill="#E7ECE5"/>
+    <text class="name" x="652" y="323">orders</text>
+    <text class="extra" x="858" y="323" text-anchor="end">12 Spalten</text>
+    <text x="652" y="354"><tspan class="schl">PK</tspan> id</text><text x="652" y="378"><tspan class="schl">FK</tspan> customer_id</text>
+  </g>
+  <g class="kasten">
+    <rect x="950" y="300" width="230" height="116" rx="6" fill="#FFFFFF"/>
+    <path d="M950 334 V306 Q950 300 956 300 H1174 Q1180 300 1180 306 V334 Z" fill="#E7ECE5"/>
+    <text class="name" x="962" y="323">order_items</text>
+    <text class="extra" x="1168" y="323" text-anchor="end">5 Spalten</text>
+    <text x="962" y="354"><tspan class="schl">PK</tspan> id</text><text x="962" y="378"><tspan class="schl">FK</tspan> order_id</text><text x="962" y="402"><tspan class="schl">FK</tspan> sku</text>
+  </g>
+  <g class="kasten">
+    <rect x="20" y="30" width="230" height="68" rx="6" fill="#FFFFFF"/>
+    <path d="M20 64 V36 Q20 30 26 30 H244 Q250 30 250 36 V64 Z" fill="#E7ECE5"/>
+    <text class="name" x="32" y="53">events</text>
+    <text class="extra" x="238" y="53" text-anchor="end">ohne Beziehung</text>
+    <text x="32" y="84"><tspan class="schl">PK</tspan> id</text>
+  </g>
+</svg>
+  </div>
+  <h3 class="sr-nur">Beziehungen in Worten</h3>
+  <ul>
+    <li><strong>categories – products:</strong> Eine Kategorie enthält null bis viele Produkte. Ein Produkt gehört zu genau einer Kategorie.</li>
+    <li><strong>products – product_variants:</strong> Ein Produkt hat null bis viele Farbvarianten (heute immer drei). Eine Variante gehört zu genau einem Produkt.</li>
+    <li><strong>login_konto – profiles:</strong> Ein Login-Konto hat genau ein Profil. Ein Profil gehört zu genau einem Login-Konto.</li>
+    <li><strong>profiles – orders:</strong> Ein Profil gibt null bis viele Bestellungen auf. Eine Bestellung gehört zu genau einem Profil.</li>
+    <li><strong>orders – order_items:</strong> Eine Bestellung besteht aus einer bis vielen Positionen. Eine Position gehört zu genau einer Bestellung.</li>
+    <li><strong>product_variants – order_items:</strong> Eine Variante steht in null bis vielen Positionen. Eine Position nennt genau eine Variante.</li>
+    <li><strong>Bestellungen und Varianten (n:m):</strong> Eine Bestellung kann viele Varianten enthalten, und eine Variante kann in vielen Bestellungen vorkommen. Diese n:m-Beziehung wird durch <code>order_items</code> aufgelöst (mit Menge und Preis zum Kaufzeitpunkt).</li>
+  </ul>
+
+  <h2 id="legende">Linienenden lesen</h2>
+  <p>Ein Linienende sagt, wie viele Zeilen der Tabelle <strong>an diesem Ende</strong> zu einer Zeile der Tabelle am anderen Ende gehören. Der Strich bedeutet „mindestens eins“, der Kreis „auch keins“, der Krähenfuß „viele“.</p>
+  <ul class="legende">
+    <li><svg class="symbol" viewBox="0 0 110 30" aria-hidden="true" focusable="false"><g class="linie"><line x1="8" y1="15" x2="100" y2="15"/><line x1="90.0" y1="23.0" x2="90.0" y2="7.0"/><line x1="82.0" y1="23.0" x2="82.0" y2="7.0"/></g><rect x="100" y="3" width="8" height="24" fill="#E7ECE5" stroke="#3D5C4B"/></svg><strong>genau eins</strong><span>Ein Produkt gehört zu genau einer Kategorie.</span></li>
+    <li><svg class="symbol" viewBox="0 0 110 30" aria-hidden="true" focusable="false"><g class="linie"><line x1="8" y1="15" x2="100" y2="15"/><line x1="90.0" y1="23.0" x2="90.0" y2="7.0"/><circle cx="76.0" cy="15.0" r="6" fill="#FFFFFF"/></g><rect x="100" y="3" width="8" height="24" fill="#E7ECE5" stroke="#3D5C4B"/></svg><strong>keins oder eins</strong><span class="nicht-im-modell">Kommt im Datenmodell derzeit nicht vor. Beispiel, nicht im Modell: Eine Bestellung hätte keine oder eine Sendungsnummer.</span></li>
+    <li><svg class="symbol" viewBox="0 0 110 30" aria-hidden="true" focusable="false"><g class="linie"><line x1="8" y1="15" x2="100" y2="15"/><polyline fill="none" points="100.0,24.0 84.0,15.0 100.0,6.0"/><line x1="100.0" y1="15.0" x2="84.0" y2="15.0"/><line x1="77.0" y1="23.0" x2="77.0" y2="7.0"/></g><rect x="100" y="3" width="8" height="24" fill="#E7ECE5" stroke="#3D5C4B"/></svg><strong>eins oder viele</strong><span>Eine Bestellung besteht aus einer bis vielen Positionen.</span></li>
+    <li><svg class="symbol" viewBox="0 0 110 30" aria-hidden="true" focusable="false"><g class="linie"><line x1="8" y1="15" x2="100" y2="15"/><polyline fill="none" points="100.0,24.0 84.0,15.0 100.0,6.0"/><line x1="100.0" y1="15.0" x2="84.0" y2="15.0"/><circle cx="71.0" cy="15.0" r="6" fill="#FFFFFF"/></g><rect x="100" y="3" width="8" height="24" fill="#E7ECE5" stroke="#3D5C4B"/></svg><strong>keins oder viele</strong><span>Eine Kategorie enthält null bis viele Produkte.</span></li>
+  </ul>
+
+  <h2 id="tabellen">Die Tabellen</h2>
+  <p>Tabellen und Spalten sind klein geschrieben, Wörter mit Unterstrich. „Pflicht“ heißt: Das Feld darf nicht leer sein. Passwörter stehen in keiner Tabelle; die Anmeldung übernimmt der Login-Dienst.</p>
+
+  <section class="tabelle" id="t-categories" aria-labelledby="h-categories">
+    <h3 id="h-categories"><code>categories</code> <span class="untertitel">Kategorien</span></h3>
+    <p class="zweck">Die vier Sortimentsbereiche des Shops, mit Bild für die Kacheln der Startseite.</p>
+    <div class="tabelle-rahmen" role="region" aria-label="Spalten der Tabelle categories" tabindex="0">
+  <table>
+    <caption class="sr-nur">Spalten der Tabelle categories</caption>
+    <thead><tr><th scope="col">Spalte</th><th scope="col">Datentyp</th><th scope="col">Regel</th><th scope="col">Beispielwert</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>id</code></th><td>text</td><td>Primärschlüssel; Kürzel in Großbuchstaben</td><td>SCH</td></tr>
+      <tr><th scope="row"><code>name</code></th><td>text</td><td>Pflicht</td><td>Schreiben</td></tr>
+      <tr><th scope="row"><code>slug</code></th><td>text</td><td>Pflicht, eindeutig; klein, Bindestriche</td><td>schreiben</td></tr>
+      <tr><th scope="row"><code>description</code></th><td>text</td><td>optional</td><td>Füllfederhalter, Kugelschreiber, Rollerball und Stifte-Etuis</td></tr>
+      <tr><th scope="row"><code>image_path</code></th><td>text</td><td>Pflicht; Pfad unter <code>website/</code></td><td>bilder/kategorie_schreiben.webp</td></tr>
+      <tr><th scope="row"><code>image_alt</code></th><td>text</td><td>Pflicht; Alternativtext</td><td>Füllfederhalter mit goldfarbener Feder auf hellem Papier</td></tr>
+    </tbody>
+  </table>
+  </div>
+    
+    <h4>Beziehungen</h4>
+    <ul><li>Eine Kategorie enthält null bis viele Produkte. Ein Produkt gehört zu genau einer Kategorie.</li></ul>
+<p class="klein">Beim Löschen:</p><ul class="klein"><li><code>products.category_id</code> → <code>categories.id</code>: <strong>verhindern</strong> (<code>restrict</code>). Kein Produkt ohne Kategorie. Eine Kategorie mit Produkten kann nicht verschwinden.</li></ul>
+  </section>
+
+  <section class="tabelle" id="t-products" aria-labelledby="h-products">
+    <h3 id="h-products"><code>products</code> <span class="untertitel">Produkte</span></h3>
+    <p class="zweck">Ein Produkt mit Texten, Bruttopreis in Cent und Bild; die Artikelnummer ist der Schlüssel.</p>
+    <div class="tabelle-rahmen" role="region" aria-label="Spalten der Tabelle products" tabindex="0">
+  <table>
+    <caption class="sr-nur">Spalten der Tabelle products</caption>
+    <thead><tr><th scope="col">Spalte</th><th scope="col">Datentyp</th><th scope="col">Regel</th><th scope="col">Beispielwert</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>id</code></th><td>text</td><td>Primärschlüssel; Artikelnummer <code>ST-&lt;Kategorie&gt;-&lt;Nr.&gt;</code></td><td>ST-SCH-001</td></tr>
+      <tr><th scope="row"><code>category_id</code></th><td>text</td><td>Pflicht; Fremdschlüssel → <code>categories.id</code> (Löschen verhindert)</td><td>SCH</td></tr>
+      <tr><th scope="row"><code>slug</code></th><td>text</td><td>Pflicht, eindeutig</td><td>fuellfederhalter-signature</td></tr>
+      <tr><th scope="row"><code>name</code></th><td>text</td><td>Pflicht</td><td>Füllfederhalter „Signature“</td></tr>
+      <tr><th scope="row"><code>description_short</code></th><td>text</td><td>optional; Kurztext</td><td>Ein Füllfederhalter für Ideen, persönliche Notizen und besondere Schreibmomente.</td></tr>
+      <tr><th scope="row"><code>description</code></th><td>text</td><td>optional; Langtext</td><td>Manche Gedanken verdienen mehr als eine schnelle Notiz. …</td></tr>
+      <tr><th scope="row"><code>description_simple</code></th><td>text</td><td>optional; Kurztext in Einfacher Sprache (heute <code>description_einfach</code>)</td><td>Ein Füller zum Schreiben mit Tinte. Für Notizen, Briefe und neue Ideen.</td></tr>
+      <tr><th scope="row"><code>material</code></th><td>text</td><td>optional</td><td>Metall, lackiert</td></tr>
+      <tr><th scope="row"><code>specification</code></th><td>text</td><td>optional</td><td>Federstärke M</td></tr>
+      <tr><th scope="row"><code>price_cents</code></th><td>integer</td><td>Pflicht, ≥ 0; Bruttopreis in Cent</td><td>5990</td></tr>
+      <tr><th scope="row"><code>image_path</code></th><td>text</td><td>Pflicht</td><td>bilder/fuellfederhalter_signature.webp</td></tr>
+      <tr><th scope="row"><code>image_alt</code></th><td>text</td><td>Pflicht</td><td>Füllfederhalter „Signature“ in Elfenbein mit goldfarbener Feder</td></tr>
+      <tr><th scope="row"><code>details</code></th><td>jsonb</td><td>Standard <code>{}</code> (leer); technische Angaben</td><td><code>{&quot;technische_angaben&quot;:[{&quot;name&quot;:&quot;Gehäuse&quot;,&quot;value&quot;:&quot;Metall, lackiert&quot;},{&quot;name&quot;:&quot;Schreibspitze&quot;,&quot;value&quot;:&quot;Federstärke M&quot;}]}</code></td></tr>
+      <tr><th scope="row"><code>featured</code></th><td>boolean</td><td>Standard falsch; Bestseller auf der Startseite</td><td>true</td></tr>
+      <tr><th scope="row"><code>active</code></th><td>boolean</td><td>Standard wahr; falsch = nicht mehr im Shop (statt löschen)</td><td>true</td></tr>
+      <tr><th scope="row"><code>created_at</code></th><td>timestamptz</td><td>Standard jetzt</td><td>2026-11-25 12:00:00+01</td></tr>
+    </tbody>
+  </table>
+  </div>
+    
+    <h4>Beziehungen</h4>
+    <ul><li>Eine Kategorie enthält null bis viele Produkte. Ein Produkt gehört zu genau einer Kategorie.</li><li>Ein Produkt hat null bis viele Farbvarianten (heute immer drei). Eine Variante gehört zu genau einem Produkt.</li></ul>
+<p class="klein">Beim Löschen:</p><ul class="klein"><li><code>products.category_id</code> → <code>categories.id</code>: <strong>verhindern</strong> (<code>restrict</code>). Kein Produkt ohne Kategorie. Eine Kategorie mit Produkten kann nicht verschwinden.</li><li><code>product_variants.product_id</code> → <code>products.id</code>: <strong>verhindern</strong> (<code>restrict</code>). Varianten gehören zum Produkt; Produkte werden ohnehin nie gelöscht, nur <code>active = false</code>.</li></ul>
+  </section>
+
+  <section class="tabelle" id="t-product_variants" aria-labelledby="h-product_variants">
+    <h3 id="h-product_variants"><code>product_variants</code> <span class="untertitel">Farbvarianten</span></h3>
+    <p class="zweck">Die Farbvarianten eines Produkts mit eigener SKU und eigenem Demo-Bestand.</p>
+    <div class="tabelle-rahmen" role="region" aria-label="Spalten der Tabelle product_variants" tabindex="0">
+  <table>
+    <caption class="sr-nur">Spalten der Tabelle product_variants</caption>
+    <thead><tr><th scope="col">Spalte</th><th scope="col">Datentyp</th><th scope="col">Regel</th><th scope="col">Beispielwert</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>sku</code></th><td>text</td><td>Primärschlüssel; Artikelnummer + Farbkürzel</td><td>ST-SCH-001-IV</td></tr>
+      <tr><th scope="row"><code>product_id</code></th><td>text</td><td>Pflicht; Fremdschlüssel → <code>products.id</code> (Löschen verhindert)</td><td>ST-SCH-001</td></tr>
+      <tr><th scope="row"><code>color</code></th><td>text</td><td>Pflicht; je Produkt eindeutig (<code>unique (product_id, color)</code>)</td><td>Elfenbein</td></tr>
+      <tr><th scope="row"><code>color_hex</code></th><td>text</td><td>Pflicht; Format <code>#RRGGBB</code> (<code>^#[0-9A-Fa-f]{6}$</code>)</td><td>#F0E9DF</td></tr>
+      <tr><th scope="row"><code>stock</code></th><td>integer</td><td>Pflicht, ≥ 0; Demo-Bestand</td><td>18</td></tr>
+      <tr><th scope="row"><code>active</code></th><td>boolean</td><td>Standard wahr</td><td>true</td></tr>
+    </tbody>
+  </table>
+  </div>
+    <div class="notizen"><p>Die Variante hat <strong>keinen eigenen Preis</strong>: In <code>produkte.json</code> ist der Preis jeder Variante gleich dem Produktpreis (bei allen 36 geprüft).</p></div>
+    <h4>Beziehungen</h4>
+    <ul><li>Ein Produkt hat null bis viele Farbvarianten (heute immer drei). Eine Variante gehört zu genau einem Produkt.</li><li>Eine Variante steht in null bis vielen Positionen. Eine Position nennt genau eine Variante.</li></ul>
+<p class="klein">Beim Löschen:</p><ul class="klein"><li><code>product_variants.product_id</code> → <code>products.id</code>: <strong>verhindern</strong> (<code>restrict</code>). Varianten gehören zum Produkt; Produkte werden ohnehin nie gelöscht, nur <code>active = false</code>.</li><li><code>order_items.sku</code> → <code>product_variants.sku</code>: <strong>verhindern</strong> (<code>restrict</code>). Was einmal bestellt wurde, muss nachvollziehbar bleiben.</li></ul>
+  </section>
+
+  <section class="tabelle" id="t-profiles" aria-labelledby="h-profiles">
+    <h3 id="h-profiles"><code>profiles</code> <span class="untertitel">Kundenkonten (Profil zum Login)</span></h3>
+    <p class="zweck">Das Kundenprofil zum Login-Konto: Name, Anschrift und Rolle, aber kein Passwort.</p>
+    <div class="tabelle-rahmen" role="region" aria-label="Spalten der Tabelle profiles" tabindex="0">
+  <table>
+    <caption class="sr-nur">Spalten der Tabelle profiles</caption>
+    <thead><tr><th scope="col">Spalte</th><th scope="col">Datentyp</th><th scope="col">Regel</th><th scope="col">Beispielwert</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>id</code></th><td>uuid</td><td>Primärschlüssel; = Login-ID, 1:1 zum Konto beim Login-Dienst</td><td>00000000-0000-4000-8000-000000000001</td></tr>
+      <tr><th scope="row"><code>first_name</code></th><td>text</td><td>optional</td><td>Mia</td></tr>
+      <tr><th scope="row"><code>last_name</code></th><td>text</td><td>optional</td><td>Beispiel</td></tr>
+      <tr><th scope="row"><code>street</code></th><td>text</td><td>optional; Straße und Hausnummer</td><td>Musterweg 12</td></tr>
+      <tr><th scope="row"><code>city</code></th><td>text</td><td>Pflicht</td><td>Musterstadt</td></tr>
+      <tr><th scope="row"><code>postal_code</code></th><td>text</td><td>Pflicht; genau fünf Ziffern (<code>^[0-9]{5}$</code>)</td><td>12345</td></tr>
+      <tr><th scope="row"><code>role</code></th><td>text</td><td><code>kunde</code> oder <code>admin</code>, Standard <code>kunde</code></td><td>kunde</td></tr>
+      <tr><th scope="row"><code>created_at</code></th><td>timestamptz</td><td>Standard jetzt</td><td>2026-11-20 09:15:00+01</td></tr>
+    </tbody>
+  </table>
+  </div>
+    <div class="notizen"><p>Bewusst <strong>nicht</strong> gespeichert: Geburtsdatum, Telefon, Passwort. Die E-Mail-Adresse liegt beim Login-Dienst, nicht in <code>profiles</code>.</p></div>
+    <h4>Beziehungen</h4>
+    <ul><li>Ein Login-Konto hat genau ein Profil. Ein Profil gehört zu genau einem Login-Konto.</li><li>Ein Profil gibt null bis viele Bestellungen auf. Eine Bestellung gehört zu genau einem Profil.</li></ul>
+<p class="klein">Beim Löschen:</p><ul class="klein"><li><code>profiles.id</code> → <code>Konto beim Login-Dienst</code>: offen (siehe Abschnitt 7). 1:1-Verbindung. Wird ein Konto gelöscht, dürfen die Bestellungen nicht mit verschwinden.</li><li><code>orders.customer_id</code> → <code>profiles.id</code>: <strong>verhindern</strong> (<code>restrict</code>). Bestellungen müssen aufbewahrt werden (Belege). Ein Profil mit Bestellungen kann nicht einfach gelöscht werden.</li></ul>
+  </section>
+
+  <section class="tabelle" id="t-orders" aria-labelledby="h-orders">
+    <h3 id="h-orders"><code>orders</code> <span class="untertitel">Bestellungen</span></h3>
+    <p class="zweck">Eine Bestellung mit Summen und einer Kopie der Lieferadresse zum Kaufzeitpunkt.</p>
+    <div class="tabelle-rahmen" role="region" aria-label="Spalten der Tabelle orders" tabindex="0">
+  <table>
+    <caption class="sr-nur">Spalten der Tabelle orders</caption>
+    <thead><tr><th scope="col">Spalte</th><th scope="col">Datentyp</th><th scope="col">Regel</th><th scope="col">Beispielwert</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>id</code></th><td>bigint</td><td>Primärschlüssel; fortlaufend, beginnt bei 1001</td><td>1001</td></tr>
+      <tr><th scope="row"><code>customer_id</code></th><td>uuid</td><td>Pflicht; Fremdschlüssel → <code>profiles.id</code> (Löschen verhindert)</td><td>00000000-0000-4000-8000-000000000001</td></tr>
+      <tr><th scope="row"><code>status</code></th><td>text</td><td><code>eingegangen</code>, <code>versendet</code> oder <code>storniert</code>; Standard <code>eingegangen</code></td><td>versendet</td></tr>
+      <tr><th scope="row"><code>shipping_cents</code></th><td>integer</td><td>Pflicht, ≥ 0; 490 oder 0 (ab 5000 Cent Warenwert)</td><td>490</td></tr>
+      <tr><th scope="row"><code>total_cents</code></th><td>integer</td><td>Pflicht, ≥ 0; Warenwert + Versand</td><td>4270</td></tr>
+      <tr><th scope="row"><code>vat_cents</code></th><td>integer</td><td>Pflicht, ≥ 0; enthaltene MwSt. = round(total × 19 / 119)</td><td>682</td></tr>
+      <tr><th scope="row"><code>ship_first_name</code></th><td>text</td><td>optional; Kopie zum Kaufzeitpunkt</td><td>Mia</td></tr>
+      <tr><th scope="row"><code>ship_last_name</code></th><td>text</td><td>optional; Kopie zum Kaufzeitpunkt</td><td>Beispiel</td></tr>
+      <tr><th scope="row"><code>ship_street</code></th><td>text</td><td>optional; Kopie zum Kaufzeitpunkt</td><td>Musterweg 12</td></tr>
+      <tr><th scope="row"><code>ship_city</code></th><td>text</td><td>Pflicht; Kopie zum Kaufzeitpunkt</td><td>Musterstadt</td></tr>
+      <tr><th scope="row"><code>ship_postal_code</code></th><td>text</td><td>Pflicht; genau fünf Ziffern (<code>^[0-9]{5}$</code>); Kopie zum Kaufzeitpunkt</td><td>12345</td></tr>
+      <tr><th scope="row"><code>created_at</code></th><td>timestamptz</td><td>Standard jetzt</td><td>2026-11-28 10:05:00+01</td></tr>
+    </tbody>
+  </table>
+  </div>
+    
+    <h4>Beziehungen</h4>
+    <ul><li>Ein Profil gibt null bis viele Bestellungen auf. Eine Bestellung gehört zu genau einem Profil.</li><li>Eine Bestellung besteht aus einer bis vielen Positionen. Eine Position gehört zu genau einer Bestellung.</li></ul>
+<p class="klein">Beim Löschen:</p><ul class="klein"><li><code>orders.customer_id</code> → <code>profiles.id</code>: <strong>verhindern</strong> (<code>restrict</code>). Bestellungen müssen aufbewahrt werden (Belege). Ein Profil mit Bestellungen kann nicht einfach gelöscht werden.</li><li><code>order_items.order_id</code> → <code>orders.id</code>: <strong>mitlöschen</strong> (<code>cascade</code>). Eine Position ohne Bestellung hat keinen Sinn.</li></ul>
+  </section>
+
+  <section class="tabelle" id="t-order_items" aria-labelledby="h-order_items">
+    <h3 id="h-order_items"><code>order_items</code> <span class="untertitel">Bestellpositionen</span></h3>
+    <p class="zweck">Die Positionen einer Bestellung: welche Variante, wie oft, zu welchem Preis.</p>
+    <div class="tabelle-rahmen" role="region" aria-label="Spalten der Tabelle order_items" tabindex="0">
+  <table>
+    <caption class="sr-nur">Spalten der Tabelle order_items</caption>
+    <thead><tr><th scope="col">Spalte</th><th scope="col">Datentyp</th><th scope="col">Regel</th><th scope="col">Beispielwert</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>id</code></th><td>bigint</td><td>Primärschlüssel; fortlaufend</td><td>1</td></tr>
+      <tr><th scope="row"><code>order_id</code></th><td>bigint</td><td>Pflicht; Fremdschlüssel → <code>orders.id</code> (wird mitgelöscht)</td><td>1001</td></tr>
+      <tr><th scope="row"><code>sku</code></th><td>text</td><td>Pflicht; Fremdschlüssel → <code>product_variants.sku</code> (Löschen verhindert)</td><td>ST-NP-001-IV</td></tr>
+      <tr><th scope="row"><code>quantity</code></th><td>integer</td><td>Pflicht; 1 bis 10</td><td>2</td></tr>
+      <tr><th scope="row"><code>unit_price_cents</code></th><td>integer</td><td>Pflicht, ≥ 0; Stückpreis zum Kaufzeitpunkt</td><td>1890</td></tr>
+    </tbody>
+  </table>
+  </div>
+    <div class="notizen"><p>Zusätzlich eindeutig: <code>order_id</code> + <code>sku</code> (eine Variante steht je Bestellung nur einmal da, mit Menge).</p></div>
+    <h4>Beziehungen</h4>
+    <ul><li>Eine Bestellung besteht aus einer bis vielen Positionen. Eine Position gehört zu genau einer Bestellung.</li><li>Eine Variante steht in null bis vielen Positionen. Eine Position nennt genau eine Variante.</li><li>Eine Bestellung kann viele Varianten enthalten, und eine Variante kann in vielen Bestellungen vorkommen. Diese n:m-Beziehung wird durch <code>order_items</code> aufgelöst (mit Menge und Preis zum Kaufzeitpunkt).</li></ul>
+<p class="klein">Beim Löschen:</p><ul class="klein"><li><code>order_items.order_id</code> → <code>orders.id</code>: <strong>mitlöschen</strong> (<code>cascade</code>). Eine Position ohne Bestellung hat keinen Sinn.</li><li><code>order_items.sku</code> → <code>product_variants.sku</code>: <strong>verhindern</strong> (<code>restrict</code>). Was einmal bestellt wurde, muss nachvollziehbar bleiben.</li></ul>
+  </section>
+
+  <section class="tabelle" id="t-events" aria-labelledby="h-events">
+    <h3 id="h-events"><code>events</code> <span class="untertitel">Nutzungsereignisse (Vorschau für Donnerstag)</span></h3>
+    <p class="zweck">Anonyme Nutzungsereignisse für Auswertungen, ohne Bezug zu Personen.</p>
+    <div class="tabelle-rahmen" role="region" aria-label="Spalten der Tabelle events" tabindex="0">
+  <table>
+    <caption class="sr-nur">Spalten der Tabelle events</caption>
+    <thead><tr><th scope="col">Spalte</th><th scope="col">Datentyp</th><th scope="col">Regel</th><th scope="col">Beispielwert</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>id</code></th><td>bigint</td><td>Primärschlüssel; fortlaufend</td><td>1</td></tr>
+      <tr><th scope="row"><code>event</code></th><td>text</td><td>Pflicht; einer von sechs festen Namen: <code>page_view</code>, <code>view_item</code>, <code>add_to_cart</code>, <code>remove_from_cart</code>, <code>begin_checkout</code>, <code>purchase</code> (Vorschlag, wird Donnerstag festgelegt)</td><td>add_to_cart</td></tr>
+      <tr><th scope="row"><code>occurred_at</code></th><td>timestamptz</td><td>Standard jetzt</td><td>2026-11-29 16:21:07+01</td></tr>
+      <tr><th scope="row"><code>session_id</code></th><td>text</td><td>Pflicht; zufällige Sitzungskennung, keine Kunden-ID</td><td>s_7f3a9c</td></tr>
+      <tr><th scope="row"><code>page</code></th><td>text</td><td>optional; nur der Pfad, ohne Parameter</td><td>/website/produkte/fuellfederhalter_signature.html</td></tr>
+      <tr><th scope="row"><code>item_id</code></th><td>text</td><td>optional; SKU</td><td>ST-SCH-001-AN</td></tr>
+      <tr><th scope="row"><code>item_name</code></th><td>text</td><td>optional</td><td>Füllfederhalter „Signature“</td></tr>
+      <tr><th scope="row"><code>quantity</code></th><td>integer</td><td>optional</td><td>1</td></tr>
+      <tr><th scope="row"><code>value_cents</code></th><td>integer</td><td>optional, ≥ 0</td><td>5990</td></tr>
+      <tr><th scope="row"><code>transaction_id</code></th><td>text</td><td>optional; nur bei <code>purchase</code></td><td>–</td></tr>
+      <tr><th scope="row"><code>items</code></th><td>jsonb</td><td>optional; Positionen bei <code>purchase</code></td><td>–</td></tr>
+    </tbody>
+  </table>
+  </div>
+    <div class="notizen"><p><strong>Bewusst ohne Fremdschlüssel und ohne Kunden-ID:</strong> Ereignisse sollen keiner Person zugeordnet werden können.</p><p>Ereignisse werden <strong>nach 30 Tagen gelöscht</strong>.</p><p><strong>Ab Montag</strong> kommt eine Spalte für die A/B-Variante hinzu (Name und Werte dann hier eintragen).</p></div>
+    <h4>Beziehungen</h4>
+    <p>Keine Beziehungen zu anderen Tabellen.</p>
+  </section>
+
+  <h2 id="rollen">Wer darf was</h2>
+  <p>Nach Folie 45 der Tag-47-Präsentation („Wer darf was“), ergänzt um <code>categories</code> und <code>product_variants</code>.</p>
+  <div class="tabelle-rahmen" role="region" aria-label="Rollen-Matrix: Rechte je Tabelle" tabindex="0">
+  <table>
+    <caption class="sr-nur">Rollen-Matrix: Rechte je Tabelle</caption>
+    <thead><tr><th scope="col">Tabelle</th><th scope="col">Besucher ohne Login</th><th scope="col">Kunde</th><th scope="col">Admin</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>categories</code></th><td>aktive lesen (über aktive Produkte)</td><td>lesen</td><td>alle lesen, anlegen, ändern</td></tr>
+      <tr><th scope="row"><code>products</code></th><td>aktive lesen</td><td>aktive lesen</td><td>alle lesen, anlegen, ändern</td></tr>
+      <tr><th scope="row"><code>product_variants</code></th><td>nur aktive lesen</td><td>nur aktive lesen</td><td>alle lesen, anlegen, ändern (Bestand)</td></tr>
+      <tr><th scope="row"><code>profiles</code></th><td>–</td><td>eigenes lesen und ändern, ohne Rolle</td><td>alle lesen, Rolle ändern</td></tr>
+      <tr><th scope="row"><code>orders</code></th><td>–</td><td>eigene lesen und anlegen</td><td>alle lesen, Status ändern</td></tr>
+      <tr><th scope="row"><code>order_items</code></th><td>–</td><td>eigene lesen, mit der Bestellung anlegen</td><td>alle lesen</td></tr>
+      <tr><th scope="row"><code>events</code></th><td>anlegen, nur mit Einwilligung</td><td>anlegen, nur mit Einwilligung</td><td>lesen, nach 30 Tagen löschen</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <blockquote><p>Versteckt ist nicht geschützt: Der Schlüssel zur Datenbank steht öffentlich im Code der Seite. Schützen können nur Regeln in der Datenbank; die werden ab morgen eingerichtet.</p></blockquote>
+<p><strong>Entscheidung:</strong> Die Rolle ändert nur der Admin (Folie 41). Den ersten Admin legt die Betreiberin von Hand in der Datenbank an.</p>
+<p>Anmerkungen: <code>categories</code> hat keine Spalte <code>active</code>; „aktiv“ ergibt sich daraus, ob die Kategorie aktive Produkte hat. Löschen ist für Shop-Daten in keiner Rolle vorgesehen (Produkte und Varianten nur <code>active = false</code>).</p>
+
+  <h2 id="fragen">Entscheidungen und offene Fragen</h2>
+  <p><strong>Entschieden – Gastbestellung:</strong> Ein Konto ist Pflicht (<code>orders.customer_id</code> ist Pflicht). Die Gast-Kasse der Demo bleibt bis zum Login eine reine Demo ohne Speicherung.</p>
+  <h3>Offene Fragen</h3>
+  <ol class="fragen">
+    <li><strong>Bestand:</strong> Der Bestand (<code>product_variants.stock</code>) soll später <strong>per Regel in der Datenbank</strong> bei einer Bestellung sinken. Offen: Was passiert bei Storno (Bestand zurückbuchen?) und wenn der Bestand nicht reicht (Bestellung ablehnen)?</li>
+    <li><strong>Nie löschen:</strong> Produkte und Varianten werden nie gelöscht, nur <code>active = false</code>. Offen: Gilt das auch für Kategorien (bisher ohne <code>active</code>-Spalte)?</li>
+    <li><strong>Löschwunsch eines Kunden (Datenschutz):</strong> Bestellungen müssen aufbewahrt werden, deshalb verhindert <code>orders.customer_id</code> das Löschen des Profils. Offen: Profil stattdessen anonymisieren (Name und Adresse leeren) und Login-Konto löschen? Was passiert mit den Adresskopien in <code>orders</code> nach Ablauf der Aufbewahrungsfrist?</li>
+    <li><strong>Events:</strong> die sechs Ereignisnamen und die Einwilligung (wie wird sie abgefragt und gespeichert?) werden Donnerstag festgelegt; A/B-Spalte ab Montag.</li>
+  </ol>
+
+  <footer>
+    <p>Demo-Shop der KI-Manager-Weiterbildung – alle Produkte, Preise, Personen und Firmendaten sind erfunden. Erzeugt aus <code>datenmodell.md</code> (Stand 01.12.2026).</p>
+  </footer>
+</main>
+</body>
+</html>

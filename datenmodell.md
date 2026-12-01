@@ -1,0 +1,409 @@
+# Datenmodell studio.leerzeile
+
+Stand: 01.12.2026 · Demo-Shop der KI-Manager-Weiterbildung: **alle Produkte, Preise, Personen und Adressen sind erfunden.**
+Grundlage: das vereinbarte Datenmodell und `daten/import/produkte.json` (gleiche Artikelnummern). Diese Datei ist der Bauplan für die Datenbank; Änderungen am Datenmodell kommen **zuerst hierher**.
+
+**Konventionen**
+- Tabellen und Spalten klein, Wörter mit Unterstrich (`product_variants`, `price_cents`).
+- Geld immer in **Cent als `integer`**, Bruttopreise inkl. 19 % MwSt. (59,90 € → `5990`). Nie Kommazahlen für Geld.
+- Zeitpunkte als `timestamptz` (mit Zeitzone), Standard „jetzt“ (`now()`).
+- Postleitzahlen als `text` (führende Null bleibt erhalten), Regel: genau fünf Ziffern (`^[0-9]{5}$`).
+- **Keine Passwörter** in diesen Tabellen: Anmeldung und Passwörter verwaltet der Login-Dienst. `profiles` hängt nur über die Login-ID daran.
+- Pflicht = `not null`. „eindeutig“ = `unique`.
+
+## 1. Tabellen
+
+### categories – Kategorien
+| Spalte | Datentyp | Regel | Beispielwert |
+|---|---|---|---|
+| id | text | Primärschlüssel; Kürzel in Großbuchstaben | SCH |
+| name | text | Pflicht | Schreiben |
+| slug | text | Pflicht, eindeutig; klein, Bindestriche | schreiben |
+| description | text | optional | Füllfederhalter, Kugelschreiber, Rollerball und Stifte-Etuis |
+| image_path | text | Pflicht; Pfad unter `website/` | bilder/kategorie_schreiben.webp |
+| image_alt | text | Pflicht; Alternativtext | Füllfederhalter mit goldfarbener Feder auf hellem Papier |
+
+### products – Produkte
+| Spalte | Datentyp | Regel | Beispielwert |
+|---|---|---|---|
+| id | text | Primärschlüssel; Artikelnummer `ST-<Kategorie>-<Nr.>` | ST-SCH-001 |
+| category_id | text | Pflicht; Fremdschlüssel → `categories.id` (Löschen verhindert) | SCH |
+| slug | text | Pflicht, eindeutig | fuellfederhalter-signature |
+| name | text | Pflicht | Füllfederhalter „Signature“ |
+| description_short | text | optional; Kurztext | Ein Füllfederhalter für Ideen, persönliche Notizen und besondere Schreibmomente. |
+| description | text | optional; Langtext | Manche Gedanken verdienen mehr als eine schnelle Notiz. … |
+| description_simple | text | optional; Kurztext in Einfacher Sprache (heute `description_einfach`) | Ein Füller zum Schreiben mit Tinte. Für Notizen, Briefe und neue Ideen. |
+| material | text | optional | Metall, lackiert |
+| specification | text | optional | Federstärke M |
+| price_cents | integer | Pflicht, ≥ 0; Bruttopreis in Cent | 5990 |
+| image_path | text | Pflicht | bilder/fuellfederhalter_signature.webp |
+| image_alt | text | Pflicht | Füllfederhalter „Signature“ in Elfenbein mit goldfarbener Feder |
+| details | jsonb | Standard `{}` (leer); technische Angaben | `{"technische_angaben":[{"name":"Gehäuse","value":"Metall, lackiert"},{"name":"Schreibspitze","value":"Federstärke M"}]}` |
+| featured | boolean | Standard falsch; Bestseller auf der Startseite | true |
+| active | boolean | Standard wahr; falsch = nicht mehr im Shop (statt löschen) | true |
+| created_at | timestamptz | Standard jetzt | 2026-11-25 12:00:00+01 |
+
+### product_variants – Farbvarianten
+| Spalte | Datentyp | Regel | Beispielwert |
+|---|---|---|---|
+| sku | text | Primärschlüssel; Artikelnummer + Farbkürzel | ST-SCH-001-IV |
+| product_id | text | Pflicht; Fremdschlüssel → `products.id` (Löschen verhindert) | ST-SCH-001 |
+| color | text | Pflicht; je Produkt eindeutig (`unique (product_id, color)`) | Elfenbein |
+| color_hex | text | Pflicht; Format `#RRGGBB` (`^#[0-9A-Fa-f]{6}$`) | #F0E9DF |
+| stock | integer | Pflicht, ≥ 0; Demo-Bestand | 18 |
+| active | boolean | Standard wahr | true |
+
+Die Variante hat **keinen eigenen Preis**: In `produkte.json` ist der Preis jeder Variante gleich dem Produktpreis (bei allen 36 geprüft).
+
+### profiles – Kundenkonten (Profil zum Login)
+| Spalte | Datentyp | Regel | Beispielwert |
+|---|---|---|---|
+| id | uuid | Primärschlüssel; = Login-ID, 1:1 zum Konto beim Login-Dienst | 00000000-0000-4000-8000-000000000001 |
+| first_name | text | optional | Mia |
+| last_name | text | optional | Beispiel |
+| street | text | optional; Straße und Hausnummer | Musterweg 12 |
+| city | text | Pflicht | Musterstadt |
+| postal_code | text | Pflicht; genau fünf Ziffern (`^[0-9]{5}$`) | 12345 |
+| role | text | `kunde` oder `admin`, Standard `kunde` | kunde |
+| created_at | timestamptz | Standard jetzt | 2026-11-20 09:15:00+01 |
+
+Bewusst **nicht** gespeichert: Geburtsdatum, Telefon, Passwort. Die E-Mail-Adresse liegt beim Login-Dienst, nicht in `profiles`.
+
+### orders – Bestellungen
+| Spalte | Datentyp | Regel | Beispielwert |
+|---|---|---|---|
+| id | bigint | Primärschlüssel; fortlaufend, beginnt bei 1001 | 1001 |
+| customer_id | uuid | Pflicht; Fremdschlüssel → `profiles.id` (Löschen verhindert) | 00000000-0000-4000-8000-000000000001 |
+| status | text | `eingegangen`, `versendet` oder `storniert`; Standard `eingegangen` | versendet |
+| shipping_cents | integer | Pflicht, ≥ 0; 490 oder 0 (ab 5000 Cent Warenwert) | 490 |
+| total_cents | integer | Pflicht, ≥ 0; Warenwert + Versand | 4270 |
+| vat_cents | integer | Pflicht, ≥ 0; enthaltene MwSt. = round(total × 19 / 119) | 682 |
+| ship_first_name | text | optional; Kopie zum Kaufzeitpunkt | Mia |
+| ship_last_name | text | optional; Kopie zum Kaufzeitpunkt | Beispiel |
+| ship_street | text | optional; Kopie zum Kaufzeitpunkt | Musterweg 12 |
+| ship_city | text | Pflicht; Kopie zum Kaufzeitpunkt | Musterstadt |
+| ship_postal_code | text | Pflicht; genau fünf Ziffern (`^[0-9]{5}$`); Kopie zum Kaufzeitpunkt | 12345 |
+| created_at | timestamptz | Standard jetzt | 2026-11-28 10:05:00+01 |
+
+### order_items – Bestellpositionen
+| Spalte | Datentyp | Regel | Beispielwert |
+|---|---|---|---|
+| id | bigint | Primärschlüssel; fortlaufend | 1 |
+| order_id | bigint | Pflicht; Fremdschlüssel → `orders.id` (wird mitgelöscht) | 1001 |
+| sku | text | Pflicht; Fremdschlüssel → `product_variants.sku` (Löschen verhindert) | ST-NP-001-IV |
+| quantity | integer | Pflicht; 1 bis 10 | 2 |
+| unit_price_cents | integer | Pflicht, ≥ 0; Stückpreis zum Kaufzeitpunkt | 1890 |
+
+Zusätzlich eindeutig: `order_id` + `sku` (eine Variante steht je Bestellung nur einmal da, mit Menge).
+
+### events – Nutzungsereignisse (Vorschau für Donnerstag)
+| Spalte | Datentyp | Regel | Beispielwert |
+|---|---|---|---|
+| id | bigint | Primärschlüssel; fortlaufend | 1 |
+| event | text | Pflicht; einer von sechs festen Namen: `page_view`, `view_item`, `add_to_cart`, `remove_from_cart`, `begin_checkout`, `purchase` (Vorschlag, wird Donnerstag festgelegt) | add_to_cart |
+| occurred_at | timestamptz | Standard jetzt | 2026-11-29 16:21:07+01 |
+| session_id | text | Pflicht; zufällige Sitzungskennung, keine Kunden-ID | s_7f3a9c |
+| page | text | optional; nur der Pfad, ohne Parameter | /website/produkte/fuellfederhalter_signature.html |
+| item_id | text | optional; SKU | ST-SCH-001-AN |
+| item_name | text | optional | Füllfederhalter „Signature“ |
+| quantity | integer | optional | 1 |
+| value_cents | integer | optional, ≥ 0 | 5990 |
+| transaction_id | text | optional; nur bei `purchase` | – |
+| items | jsonb | optional; Positionen bei `purchase` | – |
+
+- **Bewusst ohne Fremdschlüssel und ohne Kunden-ID:** Ereignisse sollen keiner Person zugeordnet werden können.
+- Ereignisse werden **nach 30 Tagen gelöscht**.
+- **Ab Montag** kommt eine Spalte für die A/B-Variante hinzu (Name und Werte dann hier eintragen).
+
+## 2. Schlüssel
+
+### Primärschlüssel
+| Tabelle | Primärschlüssel | Art |
+|---|---|---|
+| categories | id | fachlich (Kürzel) |
+| products | id | fachlich (Artikelnummer) |
+| product_variants | sku | fachlich (Artikelnummer + Farbe) |
+| profiles | id | uuid vom Login-Dienst |
+| orders | id | fortlaufende Zahl ab 1001 |
+| order_items | id | fortlaufende Zahl |
+| events | id | fortlaufende Zahl |
+
+### Fremdschlüssel und Verhalten beim Löschen
+| Fremdschlüssel | zeigt auf | beim Löschen | Begründung |
+|---|---|---|---|
+| products.category_id | categories.id | **verhindern** (`restrict`) | Kein Produkt ohne Kategorie. Eine Kategorie mit Produkten kann nicht verschwinden. |
+| product_variants.product_id | products.id | **verhindern** (`restrict`) | Varianten gehören zum Produkt; Produkte werden ohnehin nie gelöscht, nur `active = false`. |
+| profiles.id | Konto beim Login-Dienst | offen (siehe Abschnitt 7) | 1:1-Verbindung. Wird ein Konto gelöscht, dürfen die Bestellungen nicht mit verschwinden. |
+| orders.customer_id | profiles.id | **verhindern** (`restrict`) | Bestellungen müssen aufbewahrt werden (Belege). Ein Profil mit Bestellungen kann nicht einfach gelöscht werden. |
+| order_items.order_id | orders.id | **mitlöschen** (`cascade`) | Eine Position ohne Bestellung hat keinen Sinn. |
+| order_items.sku | product_variants.sku | **verhindern** (`restrict`) | Was einmal bestellt wurde, muss nachvollziehbar bleiben. |
+
+**Leeren** (`set null`) wird bewusst nirgends genutzt: Alle Fremdschlüssel sind Pflichtfelder.
+`events` hat **keine** Fremdschlüssel (siehe oben).
+
+Weitere eindeutige Regeln: `categories.slug`, `products.slug`, `product_variants (product_id, color)`, `order_items (order_id, sku)`.
+
+## 3. ER-Diagramm
+
+```mermaid
+erDiagram
+    categories ||--o{ products : "enthält"
+    products ||--o{ product_variants : "hat"
+    login_konto ||--|| profiles : "gehört zu"
+    profiles ||--o{ orders : "gibt auf"
+    orders ||--|{ order_items : "besteht aus"
+    product_variants ||--o{ order_items : "steht in"
+
+    categories {
+        text id PK
+        text name
+        text slug UK
+        text description
+        text image_path
+        text image_alt
+    }
+    products {
+        text id PK
+        text category_id FK
+        text slug UK
+        text name
+        text description_short
+        text description
+        text description_simple
+        text material
+        text specification
+        integer price_cents
+        text image_path
+        text image_alt
+        jsonb details
+        boolean featured
+        boolean active
+        timestamptz created_at
+    }
+    product_variants {
+        text sku PK
+        text product_id FK
+        text color
+        text color_hex
+        integer stock
+        boolean active
+    }
+    login_konto {
+        uuid id PK
+    }
+    profiles {
+        uuid id PK, FK
+        text first_name
+        text last_name
+        text street
+        text city
+        text postal_code "Pflicht, genau fünf Ziffern"
+        text role
+        timestamptz created_at
+    }
+    orders {
+        bigint id PK
+        uuid customer_id FK
+        text status
+        integer shipping_cents
+        integer total_cents
+        integer vat_cents
+        text ship_first_name
+        text ship_last_name
+        text ship_street
+        text ship_city
+        text ship_postal_code "Pflicht, genau fünf Ziffern"
+        timestamptz created_at
+    }
+    order_items {
+        bigint id PK
+        bigint order_id FK
+        text sku FK
+        integer quantity
+        integer unit_price_cents
+    }
+    events {
+        bigint id PK
+        text event
+        timestamptz occurred_at
+        text session_id
+        text page
+        text item_id
+        text item_name
+        integer quantity
+        integer value_cents
+        text transaction_id
+        jsonb items
+    }
+```
+
+`login_konto` steht für das Konto beim Login-Dienst (keine eigene Tabelle des Shops). `events` hat bewusst keine Linie.
+
+**Lesung jeder Linie in beide Richtungen**
+- **categories – products:** Eine Kategorie enthält null bis viele Produkte. Ein Produkt gehört zu genau einer Kategorie.
+- **products – product_variants:** Ein Produkt hat null bis viele Farbvarianten (heute immer drei). Eine Variante gehört zu genau einem Produkt.
+- **login_konto – profiles:** Ein Login-Konto hat genau ein Profil. Ein Profil gehört zu genau einem Login-Konto.
+- **profiles – orders:** Ein Profil gibt null bis viele Bestellungen auf. Eine Bestellung gehört zu genau einem Profil.
+- **orders – order_items:** Eine Bestellung besteht aus einer bis vielen Positionen. Eine Position gehört zu genau einer Bestellung.
+- **product_variants – order_items:** Eine Variante steht in null bis vielen Positionen. Eine Position nennt genau eine Variante.
+- **Bestellungen und Varianten (n:m):** Eine Bestellung kann viele Varianten enthalten, und eine Variante kann in vielen Bestellungen vorkommen. Diese n:m-Beziehung wird durch `order_items` aufgelöst (mit Menge und Preis zum Kaufzeitpunkt).
+
+## 4. Rollen: Wer darf was
+
+Nach Folie 45 der Tag-47-Präsentation („Wer darf was“), ergänzt um `categories` und `product_variants`.
+
+| Tabelle | Besucher ohne Login | Kunde | Admin |
+|---|---|---|---|
+| categories | aktive lesen (über aktive Produkte) | lesen | alle lesen, anlegen, ändern |
+| products | aktive lesen | aktive lesen | alle lesen, anlegen, ändern |
+| product_variants | nur aktive lesen | nur aktive lesen | alle lesen, anlegen, ändern (Bestand) |
+| profiles | – | eigenes lesen und ändern, ohne Rolle | alle lesen, Rolle ändern |
+| orders | – | eigene lesen und anlegen | alle lesen, Status ändern |
+| order_items | – | eigene lesen, mit der Bestellung anlegen | alle lesen |
+| events | anlegen, nur mit Einwilligung | anlegen, nur mit Einwilligung | lesen, nach 30 Tagen löschen |
+
+> Versteckt ist nicht geschützt: Der Schlüssel zur Datenbank steht öffentlich im Code der Seite. Schützen können nur Regeln in der Datenbank; die werden ab morgen eingerichtet.
+
+**Entscheidung:** Die Rolle ändert nur der Admin (Folie 41). Den ersten Admin legt die Betreiberin von Hand in der Datenbank an.
+
+Anmerkungen: `categories` hat keine Spalte `active`; „aktiv“ ergibt sich daraus, ob die Kategorie aktive Produkte hat. Löschen ist für Shop-Daten in keiner Rolle vorgesehen (Produkte und Varianten nur `active = false`).
+
+## 5. Beispieldaten
+
+Kategorien, Produkte und Varianten stammen 1:1 aus `daten/import/produkte.json` (Preis in Cent = `round(price_gross_eur × 100)`). Bildpfade sind die heutigen Website-Bilder unter `website/bilder/`. Kunden, Admin und Bestellungen sind erfunden.
+
+### categories (4)
+| id | name | slug | description | image_path | image_alt |
+|---|---|---|---|---|---|
+| SCH | Schreiben | schreiben | Füllfederhalter, Kugelschreiber, Rollerball und Stifte-Etuis | bilder/kategorie_schreiben.webp | Füllfederhalter mit goldfarbener Feder auf hellem Papier |
+| NP | Notieren & Planen | notieren-planen | Notizbücher, Journals, Wochenplaner und Schreibtischblöcke | bilder/kategorie_notieren_planen.webp | Notizbuch mit elfenbeinfarbenem Einband und terrakottafarbenem Gummiband |
+| OA | Ordnen & Aufbewahren | ordnen-aufbewahren | Dokumentenmappen und Ringordner | bilder/kategorie_ordnen_aufbewahren.webp | Dokumentenmappe in Elfenbein mit goldenem Druckknopf |
+| SG | Sets & Geschenke | sets-geschenke | Kuratierte Schreib- und Geschenksets | bilder/kategorie_sets_geschenke.webp | Geschenkbox mit Etui, Stift und Notizbuch |
+
+### products (12)
+Texte (`description_short`, `description`, `description_simple`) werden unverändert aus `produkte.json` übernommen (`description_simple` ← `description_einfach`) und sind hier aus Platzgründen weggelassen. `details` enthält die technischen Angaben aus `detail_page.technical_details`.
+
+| id | category_id | slug | name | material | specification | price_cents | featured | active | image_path | image_alt |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ST-SCH-001 | SCH | fuellfederhalter-signature | Füllfederhalter „Signature“ | Metall, lackiert | Federstärke M | 5990 | true | true | bilder/fuellfederhalter_signature.webp | Füllfederhalter „Signature“ in Elfenbein mit goldfarbener Feder |
+| ST-SCH-002 | SCH | kugelschreiber-pure | Kugelschreiber „Pure“ | Metall | Drehmechanik | 2490 | false | true | bilder/kugelschreiber_pure.webp | Kugelschreiber „Pure“ in Elfenbein mit goldfarbenem Clip und goldfarbener Spitze |
+| ST-SCH-003 | SCH | rollerball-flow | Rollerball „Flow“ | Metall | Rollerball-Mine | 3490 | false | true | bilder/rollerball_flow.webp | Rollerball „Flow“ in Elfenbein mit goldfarbener Schreibspitze |
+| ST-SCH-004 | SCH | stifte-etui-essence | Stifte-Etui „Essence“ | Lederoptik | Für 1–2 Stifte | 1990 | false | true | bilder/stifte_etui_essence.webp | Stifte-Etui „Essence“ in Terrakotta mit goldenem Druckknopf |
+| ST-NP-001 | NP | notizbuch-a5-gedankenraum | Notizbuch A5 „Gedankenraum“ | Papier / Leinenrücken | A5 · 192 Seiten · punktiert | 1890 | true | true | bilder/notizbuch_a5_gedankenraum.webp | Notizbuch A5 „Gedankenraum“ mit elfenbeinfarbenem Leineneinband und terrakottafarbenem Gummiband |
+| ST-NP-002 | NP | journal-daily-moments | Journal „Daily Moments“ | Papier / Stoffcover | Undatiert | 2490 | false | true | bilder/journal_daily_moments.webp | Journal „Daily Moments“ in Salbeigrün mit goldfarbener Prägung |
+| ST-NP-003 | NP | wochenplaner-clear-week | Wochenplaner „Clear Week“ | Papier | 52 Blätter · abreißbar | 1690 | false | true | bilder/wochenplaner_clear_week.webp | Wochenplaner „Clear Week“ mit Wochentagen und To-do-Bereich |
+| ST-NP-004 | NP | schreibtischblock-focus | Schreibtischblock „Focus“ | Papier | Prioritäten · Termine · Notizen | 1290 | false | true | bilder/schreibtischblock_focus.webp | Schreibtischblock „Focus“ mit Feldern für Prioritäten, Termine und Notizen |
+| ST-OA-001 | OA | dokumentenmappe-classy | Dokumentenmappe „Classy“ | Lederoptik | A4 · 2 Innenfächer | 2990 | true | true | bilder/dokumentenmappe_classy.webp | Dokumentenmappe „Classy“ in Elfenbein mit Klappe und goldenem Druckknopf |
+| ST-OA-002 | OA | ringordner-structure | Ringordner „Structure“ | Leinenbezug / Metall | A4 · 2-Ring-Mechanik | 2290 | false | true | bilder/ringordner_structure.webp | Ringordner „Structure“ in Salbeigrün mit Leinenstruktur und Rückenetikett |
+| ST-SG-001 | SG | schreibset-first-words | Schreibset „First Words“ | Geschenkset / Materialmix | 3-teilig | 6990 | true | true | bilder/schreibset_first_words.webp | Schreibset „First Words“: Etui in Terrakotta, goldfarbener Stift und Notizbuch in einer Geschenkbox |
+| ST-SG-002 | SG | geschenkbox-new-beginnings | Geschenkbox „New Beginnings“ | Geschenkset / Materialmix | 3-teilig | 8990 | false | true | bilder/geschenkbox_new_beginnings.webp | Geschenkbox „New Beginnings“ mit Füllfederhalter, terrakottafarbenem Journal und Kartenset |
+
+### product_variants (36)
+| sku | product_id | color | color_hex | stock | active |
+|---|---|---|---|---|---|
+| ST-SCH-001-IV | ST-SCH-001 | Elfenbein | #F0E9DF | 18 | true |
+| ST-SCH-001-SG | ST-SCH-001 | Salbeigrün | #98A489 | 12 | true |
+| ST-SCH-001-AN | ST-SCH-001 | Anthrazit | #383A3A | 10 | true |
+| ST-SCH-002-IV | ST-SCH-002 | Elfenbein | #F0E9DF | 25 | true |
+| ST-SCH-002-TE | ST-SCH-002 | Terrakotta | #B95A37 | 18 | true |
+| ST-SCH-002-AN | ST-SCH-002 | Anthrazit | #383A3A | 14 | true |
+| ST-SCH-003-IV | ST-SCH-003 | Elfenbein | #F0E9DF | 16 | true |
+| ST-SCH-003-SG | ST-SCH-003 | Salbeigrün | #98A489 | 13 | true |
+| ST-SCH-003-TE | ST-SCH-003 | Terrakotta | #B95A37 | 12 | true |
+| ST-SCH-004-IV | ST-SCH-004 | Elfenbein | #F0E9DF | 22 | true |
+| ST-SCH-004-SG | ST-SCH-004 | Salbeigrün | #98A489 | 17 | true |
+| ST-SCH-004-TE | ST-SCH-004 | Terrakotta | #B95A37 | 20 | true |
+| ST-NP-001-IV | ST-NP-001 | Elfenbein | #F0E9DF | 36 | true |
+| ST-NP-001-SG | ST-NP-001 | Salbeigrün | #98A489 | 28 | true |
+| ST-NP-001-TE | ST-NP-001 | Terrakotta | #B95A37 | 24 | true |
+| ST-NP-002-IV | ST-NP-002 | Elfenbein | #F0E9DF | 22 | true |
+| ST-NP-002-SG | ST-NP-002 | Salbeigrün | #98A489 | 25 | true |
+| ST-NP-002-TE | ST-NP-002 | Terrakotta | #B95A37 | 17 | true |
+| ST-NP-003-IV | ST-NP-003 | Elfenbein | #F0E9DF | 30 | true |
+| ST-NP-003-SG | ST-NP-003 | Salbeigrün | #98A489 | 24 | true |
+| ST-NP-003-TE | ST-NP-003 | Terrakotta | #B95A37 | 20 | true |
+| ST-NP-004-IV | ST-NP-004 | Elfenbein | #F0E9DF | 30 | true |
+| ST-NP-004-SG | ST-NP-004 | Salbeigrün | #98A489 | 29 | true |
+| ST-NP-004-TE | ST-NP-004 | Terrakotta | #B95A37 | 25 | true |
+| ST-OA-001-IV | ST-OA-001 | Elfenbein | #F0E9DF | 18 | true |
+| ST-OA-001-SG | ST-OA-001 | Salbeigrün | #98A489 | 16 | true |
+| ST-OA-001-TE | ST-OA-001 | Terrakotta | #B95A37 | 13 | true |
+| ST-OA-002-IV | ST-OA-002 | Elfenbein | #F0E9DF | 23 | true |
+| ST-OA-002-SG | ST-OA-002 | Salbeigrün | #98A489 | 18 | true |
+| ST-OA-002-AN | ST-OA-002 | Anthrazit | #383A3A | 13 | true |
+| ST-SG-001-IV | ST-SG-001 | Elfenbein | #F0E9DF | 10 | true |
+| ST-SG-001-SG | ST-SG-001 | Salbeigrün | #98A489 | 8 | true |
+| ST-SG-001-TE | ST-SG-001 | Terrakotta | #B95A37 | 7 | true |
+| ST-SG-002-IV | ST-SG-002 | Elfenbein | #F0E9DF | 8 | true |
+| ST-SG-002-SG | ST-SG-002 | Salbeigrün | #98A489 | 7 | true |
+| ST-SG-002-TE | ST-SG-002 | Terrakotta | #B95A37 | 6 | true |
+
+### profiles (2 Kunden, 1 Admin)
+Die E-Mail-Adressen stehen nur zur Übersicht hier; gespeichert werden sie beim Login-Dienst (Konto), nicht in `profiles`. Alle Angaben erfunden, E-Mail-Adressen mit `example.org`.
+
+| id | first_name | last_name | street | city | postal_code | role | created_at | (E-Mail beim Login-Dienst) |
+|---|---|---|---|---|---|---|---|---|
+| 00000000-0000-4000-8000-000000000001 | Mia | Beispiel | Musterweg 12 | Musterstadt | 12345 | kunde | 2026-11-20 09:15:00+01 | mia.beispiel@example.org |
+| 00000000-0000-4000-8000-000000000002 | Jonas | Muster | Beispielallee 3 | Beispielhausen | 54321 | kunde | 2026-11-22 18:40:00+01 | jonas.muster@example.org |
+| 00000000-0000-4000-8000-000000000099 | Alex | Admin | Demogasse 1 | Musterstadt | 12345 | admin | 2026-11-18 08:00:00+01 | admin@example.org |
+
+### orders (3)
+| id | customer_id | status | shipping_cents | total_cents | vat_cents | ship_first_name | ship_last_name | ship_street | ship_city | ship_postal_code | created_at |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1001 | 00000000-0000-4000-8000-000000000001 | versendet | 490 | 4270 | 682 | Mia | Beispiel | Musterweg 12 | Musterstadt | 12345 | 2026-11-28 10:05:00+01 |
+| 1002 | 00000000-0000-4000-8000-000000000002 | eingegangen | 0 | 7680 | 1226 | Jonas | Muster | Beispielallee 3 | Beispielhausen | 54321 | 2026-11-29 16:30:00+01 |
+| 1003 | 00000000-0000-4000-8000-000000000001 | storniert | 490 | 5470 | 873 | Mia | Beispiel | Musterweg 12 | Musterstadt | 12345 | 2026-11-30 11:45:00+01 |
+
+### order_items (4)
+| id | order_id | sku | quantity | unit_price_cents | (Artikel) |
+|---|---|---|---|---|---|
+| 1 | 1001 | ST-NP-001-IV | 2 | 1890 | Notizbuch A5 „Gedankenraum“, Elfenbein |
+| 2 | 1002 | ST-SCH-001-AN | 1 | 5990 | Füllfederhalter „Signature“, Anthrazit |
+| 3 | 1002 | ST-NP-003-SG | 1 | 1690 | Wochenplaner „Clear Week“, Salbeigrün |
+| 4 | 1003 | ST-SCH-002-TE | 2 | 2490 | Kugelschreiber „Pure“, Terrakotta |
+
+### Nachrechnung der Summen
+Regeln: Versand 490 Cent (4,90 €), ab 5000 Cent (50,00 €) Warenwert 0 Cent. `total_cents` = Warenwert + Versand. `vat_cents` = total × 19 / 119, auf ganze Cent gerundet.
+
+**Bestellung 1001** (Mia Beispiel, versendet)
+- Warenwert: 2 × 1890 = **3780 Cent** (37,80 €)
+- Versand: 3780 < 5000 → **490 Cent**
+- total_cents: 3780 + 490 = **4270 Cent** (42,70 €)
+- vat_cents: 4270 × 19 / 119 = 681,76 → **682 Cent** (6,82 €)
+
+**Bestellung 1002** (Jonas Muster, eingegangen)
+- Warenwert: 1 × 5990 + 1 × 1690 = **7680 Cent** (76,80 €)
+- Versand: 7680 ≥ 5000 → **0 Cent**
+- total_cents: 7680 + 0 = **7680 Cent** (76,80 €)
+- vat_cents: 7680 × 19 / 119 = 1226,22 → **1226 Cent** (12,26 €)
+
+**Bestellung 1003** (Mia Beispiel, storniert)
+- Warenwert: 2 × 2490 = **4980 Cent** (49,80 €)
+- Versand: 4980 < 5000 → **490 Cent** (knapp unter der Grenze: 49,80 € kostet noch Versand)
+- total_cents: 4980 + 490 = **5470 Cent** (54,70 €)
+- vat_cents: 5470 × 19 / 119 = 873,36 → **873 Cent** (8,73 €)
+
+Gegenprobe: Der Warenkorb der Website (`summenBerechnen` in `website/js/shop.js`) rechnet MwSt. = Brutto − round(Brutto / 1,19). Für alle drei Bestellungen ergibt das dieselben Werte (682, 1226, 873 Cent). Beide Wege können nur bei einem Rest von genau einem halben Cent um 1 Cent auseinanderliegen.
+
+Die stornierte Bestellung 1003 behält ihre Summen; storniert ändert nur den `status`.
+
+## 6. Bewusste Ausnahmen von der Normalisierung
+
+Normalerweise steht jede Angabe nur einmal in der Datenbank. Diese Werte werden **absichtlich doppelt** (als Kopie zum Kaufzeitpunkt) gespeichert, weil sich die Quelle später ändern kann, die Bestellung aber gleich bleiben muss:
+
+| Spalte | Kopie von / ableitbar aus | Warum trotzdem gespeichert |
+|---|---|---|
+| order_items.unit_price_cents | products.price_cents | Preise ändern sich; die Bestellung zeigt den Preis, der beim Kauf galt. |
+| orders.shipping_cents | Versandregel (4,90 €, ab 50 € frei) | Die Versandregel kann sich ändern; bezahlt wurde der damalige Betrag. |
+| orders.total_cents | Summe der Positionen + Versand | Beleg muss unverändert bleiben, auch wenn sich Rechenregeln ändern; schnelles Lesen ohne Neuberechnung. |
+| orders.vat_cents | total_cents × 19 / 119 | Der Steuersatz kann sich ändern; maßgeblich ist der Satz zum Kaufzeitpunkt. |
+| orders.ship_first_name … ship_postal_code | profiles (Name, Adresse) | Zieht die Kundin um, bleibt die Lieferadresse der alten Bestellung richtig. |
+
+## 7. Offene Fragen
+
+**Entschieden – Gastbestellung:** Ein Konto ist Pflicht (`orders.customer_id` ist Pflicht). Die Gast-Kasse der Demo bleibt bis zum Login eine reine Demo ohne Speicherung.
+
+1. **Bestand:** Der Bestand (`product_variants.stock`) soll später **per Regel in der Datenbank** bei einer Bestellung sinken. Offen: Was passiert bei Storno (Bestand zurückbuchen?) und wenn der Bestand nicht reicht (Bestellung ablehnen)?
+2. **Nie löschen:** Produkte und Varianten werden nie gelöscht, nur `active = false`. Offen: Gilt das auch für Kategorien (bisher ohne `active`-Spalte)?
+3. **Löschwunsch eines Kunden (Datenschutz):** Bestellungen müssen aufbewahrt werden, deshalb verhindert `orders.customer_id` das Löschen des Profils. Offen: Profil stattdessen anonymisieren (Name und Adresse leeren) und Login-Konto löschen? Was passiert mit den Adresskopien in `orders` nach Ablauf der Aufbewahrungsfrist?
+4. **Events:** die sechs Ereignisnamen und die Einwilligung (wie wird sie abgefragt und gespeichert?) werden Donnerstag festgelegt; A/B-Spalte ab Montag.
