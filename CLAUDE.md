@@ -16,14 +16,17 @@ Demo-Shop **studio.leerzeile**: kleine Papeterie (Schreibwaren, Notizbücher, Or
   Änderungen an Kopf oder Fuß deshalb in allen Seiten in `website/` vornehmen und danach die Produktseiten neu erzeugen. `<body data-seite="…">` sagt shop.js, welche Seite es ist; Produktseiten haben zusätzlich `data-basis="../"`.)
 - `website/css/style.css` – Gestaltung (Farben, Schriften, Abstände, Handy-Ansicht)
 - `website/js/app.js` – Verhalten (Menü-Schaltfläche am Handy, feststehende Kopfzeile, Schalter „Einfache Sprache“)
-- `website/js/shop.js` – Shop: Warenkorb (localStorage), Produktseiten (liest data-Attribute), Startseite und Kategorieseiten (lesen den Katalog), Bild-Ausschnitte und Alternativtexte der Kacheln
+- `website/js/shop.js` – Shop: Warenkorb (localStorage), Produktseiten (liest data-Attribute), Startseite und Kategorieseiten (lesen den Katalog), Bild-Ausschnitte und Alternativtexte der Kacheln; auf Startseite und Produktseiten Name, Preis, Kurztext und technische Daten aus der Datenbank
+- `website/js/datenbank.js` – liest aktive Produkte aus der Supabase-Tabelle `products` (nur lesen, kein Login, nichts gespeichert, 6 s Wartezeit)
+- `website/js/supabase_config.js` – Project URL und **Publishable Key** von Supabase (öffentlich erlaubt). Ändert sich die URL: CSP in `index.html` anpassen und Produktseiten neu erzeugen (das Skript liest die URL dort).
+- `website/js/lib/supabase.js` – supabase-js **2.119.0** (UMD, unverändert aus dem npm-Paket, MIT), daneben `supabase_lizenz.txt` mit Lizenz, Quelle und Prüfsummen. Kein CDN. Neue Version nur nach Rückfrage laden und Prüfsumme prüfen.
 - `website/data/shopdaten.js` – Katalog als `window.STUDIO_CATALOG` (Kopie von `daten/import/shopdaten.js`, nicht von Hand bearbeiten). **Nur noch von Startseite und Kategorieseite geladen**; Produktseiten und Warenkorb brauchen ihn nicht.
 - `werkzeuge/produktseiten_erzeugen.js` – erzeugt die Produktseiten (`node werkzeuge/produktseiten_erzeugen.js` im Projektordner)
 - `datenmodell_seite/index.html` – Übersichtsseite zum Datenmodell (Onboarding, externe Entwickler), gehört nicht zur Website; **erzeugt** aus `datenmodell.md`, nicht von Hand bearbeiten
 - `supabase/schema.sql`, `supabase/seed.sql`, `supabase/admin.sql` – SQL für Supabase aus `datenmodell.md` (Tabellen, Rechte, Trigger; Startdaten aus `produkte.json`; Admin-Konto – E-Mail-Adresse nur im SQL Editor eintragen, nie in der Datei)
 - `werkzeuge/datenmodell_seite_erzeugen.js` – erzeugt diese Seite (`node werkzeuge/datenmodell_seite_erzeugen.js`); nach jeder Änderung an `datenmodell.md` neu ausführen
-- `daten/` – Lieferpaket: **`daten/import/produkte.json` ist die führende Datenquelle**; `shopdaten.js` ist daraus abgeleitet. Die Bilder des Lieferpakets (früher `daten/assets`) liegen jetzt in `bilder-original/lieferpaket_assets/` (lokal, nicht im Repository); die Pfade `assets/…` in den Datendateien werden nicht benutzt.
-- **Keine Excel-Dateien im Projekt.** Produktdaten liegen in `daten/import/produkte.json`, ab dem 10.12. in einer Datenbank. (`*.xlsx`, `*.xls`, `*.xlsm` stehen in der `.gitignore`.)
+- `daten/` – Lieferpaket: **Für Name, Preis, Kurztext und technische Daten führt die Datenbank** (Supabase, Tabelle `products`); `daten/import/produkte.json` bleibt Quelle für den Seed und den Rückfall im HTML; `shopdaten.js` ist daraus abgeleitet. Die Bilder des Lieferpakets (früher `daten/assets`) liegen jetzt in `bilder-original/lieferpaket_assets/` (lokal, nicht im Repository); die Pfade `assets/…` in den Datendateien werden nicht benutzt.
+- **Keine Excel-Dateien im Projekt.** Produktdaten liegen in der Supabase-Datenbank (Tabelle `products`, Startdaten aus `supabase/seed.sql`); `daten/import/produkte.json` bleibt Quelle für Seed, Produktseiten (Rückfall-HTML, Farben, Bestand) und `shopdaten.js`. (`*.xlsx`, `*.xls`, `*.xlsm` stehen in der `.gitignore`.)
 - `Logo/` – Logo-Dateien (im HTML eingebunden über `../Logo/…`)
 - `Logo/favicon/` – Favicon-Dateien (im `<head>` aller Seiten eingebunden)
 - `website/bilder/` – **die Bilder der Website** (fertig: WebP, höchstens 300 KB, im HTML `bilder/…`, auf Produktseiten `../bilder/…`, in der CSS-Datei `../bilder/…`). Nur diese Bilder verlinken.
@@ -61,7 +64,9 @@ Der Ordner `Logo` bleibt im Projektordner; Pfade nicht verändern. Bilder für d
   - Salbeigrün `#3D5C4B` – Labels, feine Linien, leise Texte
   - Zartes Salbei `#E7ECE5` – Flächen, Kacheln, Bildplatzhalter
 - Funktions-Buttons (z. B. „In den Warenkorb“, „Zur Kollektion“): gefüllt in Terrakotta mit weißer Schrift. Nebenaktionen: umrandet in Terrakotta.
-- Schriften: nur Systemschriften – Serife für Überschriften, Sans-Serif für Text und Bedienelemente. **Nichts von fremden Servern laden** (keine Schriften, Bilder, Skripte).
+- Schriften: nur Systemschriften – Serife für Überschriften, Sans-Serif für Text und Bedienelemente. **Nichts von fremden Servern laden** (keine Schriften, Bilder, Skripte). Einzige Ausnahme: Daten aus dem eigenen Supabase-Projekt (`connect-src`); die Skripte dafür liegen lokal.
+- **Content-Security-Policy** als `<meta http-equiv>` direkt nach dem color-scheme-Meta in jeder Seite: `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'`. Startseite und Produktseiten (über das Erzeugungsskript) erlauben in `connect-src` nur die Supabase-Adresse. Keine Inline-Skripte; `'unsafe-inline'` nur für Stile (Farbpunkte `style="--farbe:…"`).
+- Texte aus der Datenbank nur mit `textContent` einfügen, nie als HTML. Das HTML bleibt der Rückfall ohne JavaScript. Bis die Datenbank antwortet, ist „In den Warenkorb“ gesperrt; antwortet sie nicht, Hinweis (`role="status"`) und Button bleibt gesperrt; inaktive Produkte: Startseite blendet die Karte aus, Produktseite zeigt „derzeit nicht erhältlich“.
 - Kontrast mindestens WCAG AA. Fließtext mindestens 16 px.
 - Die Seite bleibt auch im dunklen Modus hell (`color-scheme: only light`): `<meta name="color-scheme" content="only light">` direkt nach dem viewport-Meta in jeder Seite (Produktseiten über `werkzeuge/produktseiten_erzeugen.js`), `color-scheme: light` in der `html`-Regel; **keine eigenen Dunkel-Farben** (kein `prefers-color-scheme: dark`).
 - Preise immer in Textfarbe `#161616`, nie in Terrakotta.
@@ -106,7 +111,7 @@ Der Ordner `Logo` bleibt im Projektordner; Pfade nicht verändern. Bilder für d
 - Geld immer in ganzen **Cent** rechnen (Warenwert, Versand, Gesamtsumme, MwSt.); Katalogpreise einmal mit `Math.round(preis * 100)` umwandeln, erst bei der Anzeige in Euro (de-DE, z. B. „114,80 €“). Einträge ohne vollständige Angaben (z. B. ältere Formate ohne `bestand`/`seite` oder mit `preis_brutto`) und unlesbare Einträge werden beim Lesen ohne Fehler verworfen.
 - Menge je Artikel 1 bis 10, nie über den (Demo-)Bestand; Buttons „−“/„+“ mit verständlichem `aria-label`, Tippflächen mindestens 44 px.
 - Rückmeldungen (Hinzufügen, Menge, Entfernen, Bestellung) als Statusmeldung mit `role="status"`, damit Screenreader sie vorlesen.
-- Warenkorb und Kasse rechnen mit **derselben** Funktion (`summenBerechnen`) auf denselben gespeicherten Artikeln; Preise stammen aus den erzeugten Produktseiten (aus `produkte.json`).
+- Warenkorb und Kasse rechnen mit **derselben** Funktion (`summenBerechnen`) auf denselben gespeicherten Artikeln; Preise stammen aus der Datenbank (`price_cents`, beim Hinzufügen auf Startseite oder Produktseite übernommen). Kategorieseiten nutzen noch die Katalogpreise aus `shopdaten.js`.
 - Im Warenkorb führt „Als Gast zur Kasse“ (gefüllt, Terrakotta) zu `kasse.html`; erst dort gibt es „Demo-Bestellung absenden“: nur Bestätigung (ohne die Eingaben zu wiederholen), Warenkorb leeren, Zähler 0.
 - Bei `pageshow` (z. B. Zurück-Taste) Zähler, Warenkorb und Kasse neu aus dem Speicher lesen.
 
@@ -121,7 +126,7 @@ Der Ordner `Logo` bleibt im Projektordner; Pfade nicht verändern. Bilder für d
 - Tippflächen mindestens 44 × 44 px für Schaltflächen, Schalter, Menü und Navigation (auch am Desktop; Navigationslinks über eine unsichtbare Fläche `::after`, damit das Aussehen bleibt). Links innerhalb von Fließtext sind ausgenommen.
 - Fokusmarkierung bei Tastaturbedienung immer sichtbar (2 px Terrakotta).
 - Kopf am Desktop: Logo · Navigation · Gruppe „Einfache Sprache“ + Warenkorb; zwischen 901 und 1380 px steht die Navigation zentriert in einer zweiten Zeile.
-- Passwörter und Schlüssel nur in `.env`, nie im Code oder im Chat.
+- Schlüssel: Der Supabase **Publishable Key** (`sb_publishable_…`) und die Project URL dürfen in die Website (`js/supabase_config.js`) und ins Repository – sie erlauben nur, was die Zeilenrechte zulassen. Der **Secret Key** (`sb_secret_…`, `service_role`) und Passwörter kommen **nie** in Code, Chat oder Repository; wird einer gebraucht, nur in `.env` (steht in der `.gitignore`).
 - Kundinnen und Kunden mit „Sie“ ansprechen; Ton warm, ruhig, hochwertig, kurz.
 
 ## Arbeitsweise

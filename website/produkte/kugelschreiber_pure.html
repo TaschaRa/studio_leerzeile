@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src https://mldvixrmzqmogxhpcklp.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Kugelschreiber „Pure“ – studio.leerzeile</title>
 <link rel="icon" href="../../Logo/favicon/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../../Logo/favicon/favicon-32.png">
@@ -109,8 +110,8 @@
           <dl class="eckdaten">
             <dt>Artikelnummer</dt><dd class="sku">ST-SCH-002-IV</dd>
             <dt>Verfügbarkeit</dt><dd class="bestand-text">25 Stück auf Lager (Demo-Bestand)</dd>
-            <dt>Gehäuse</dt><dd>Metall</dd>
-            <dt>Bedienung</dt><dd>Drehmechanik</dd>
+            <dt class="technik">Gehäuse</dt><dd class="technik">Metall</dd>
+            <dt class="technik">Bedienung</dt><dd class="technik">Drehmechanik</dd>
             <dt>Versand</dt><dd data-einfach="Der Versand kostet 4,90 €. Ab einem Warenwert von 50 € ist der Versand kostenlos.">4,90 €, ab 50 € Warenwert versandkostenfrei</dd>
             <dt>Lieferzeit</dt><dd data-einfach="Die Lieferung dauert 2 bis 4 Werktage.">2–4 Werktage</dd>
             <dt>Rückgabe</dt><dd data-einfach="Sie können Artikel 30 Tage lang zurückgeben. Diese Regel ist nur ein Beispiel für den Übungs-Shop. Ihre Rechte aus dem Gesetz gelten immer.">30 Tage freiwillige Rückgabe (fiktive Demo-Angabe); Ihre gesetzlichen Verbraucherrechte bleiben unberührt.</dd>
@@ -165,6 +166,9 @@
   </div>
 </footer>
 
+<script src="../js/lib/supabase.js"></script>
+<script src="../js/supabase_config.js"></script>
+<script src="../js/datenbank.js"></script>
 <script src="../js/shop.js"></script>
 </body>
 </html>

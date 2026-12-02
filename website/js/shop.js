@@ -1,10 +1,14 @@
 /* studio.leerzeile – Shop: Warenkorb, Produktseiten, Startseite und Kategorieseiten
-   - Warenkorb (warenkorb.html) und Produktseiten (produkte/*.html) brauchen KEIN shopdaten.js:
-     Die Produktseiten liefern Name, Farbe, SKU, Preis in Cent, Bestand und Seitenname als data-Attribute;
-     der Warenkorb speichert diese Angaben mit jedem Artikel.
-   - Startseite und Kategorieseiten lesen weiter data/shopdaten.js (window.STUDIO_CATALOG).
+   - Startseite und Produktseiten holen Name, Preis, Kurztext und technische Daten aus der Datenbank
+     (js/datenbank.js, Tabelle products, nur aktive Produkte). Das HTML bleibt als Rückfall ohne JavaScript.
+     Bis die Datenbank antwortet, ist "In den Warenkorb" gesperrt; antwortet sie nicht, erscheint ein Hinweis
+     und der Button bleibt gesperrt. Texte aus der Datenbank nur mit textContent, nie als HTML.
+   - Produktseiten liefern Farbe, SKU, Bestand und Seitenname als data-Attribute (erzeugt aus produkte.json);
+     Name und Preis in Cent werden mit den Werten aus der Datenbank überschrieben.
+     Der Warenkorb speichert diese Angaben mit jedem Artikel.
+   - Startseite (Farben, Bestand, Anzahl je Kategorie) und Kategorieseiten lesen weiter data/shopdaten.js.
    - Der Warenkorb liegt nur in diesem Browser (localStorage) – Demo, keine Bestellung, keine Zahlung.
-   Funktioniert auch beim direkten Öffnen der Datei (file:///), weil nichts per fetch() geladen wird. */
+   Lokale Dateien werden nie per fetch() geladen; die Seiten funktionieren auch per Doppelklick (file:///). */
 (function () {
   'use strict';
 
@@ -351,28 +355,75 @@
     });
   }
 
-  /* Startseite: Zahlen, Texte, Preise aus den Daten */
+  /* ---------- Datenbank (js/datenbank.js) ---------- */
+  var DB_FEHLER_TEXT = 'Die aktuellen Produktdaten konnten gerade nicht geladen werden. Darum ist „In den Warenkorb“ im Moment gesperrt. Bitte laden Sie die Seite später neu.';
+  var DB_FEHLER_EINFACH = 'Die Preise sind gerade nicht da. Sie können im Moment nichts in den Warenkorb legen. Bitte versuchen Sie es später noch einmal.';
+
+  /* fragt die Datenbank; ohne datenbank.js gilt die Abfrage als gescheitert */
+  function ausDatenbank(ids) {
+    if (!window.studioDatenbank) return Promise.reject(new Error('datenbank.js fehlt'));
+    return window.studioDatenbank.aktiveProdukte(ids);
+  }
+
+  /* leere Hinweiszeile (role="status"), wird erst bei Bedarf gefüllt – so lesen Screenreader sie vor */
+  function dbHinweisFeld() {
+    return el('p', { class: 'demo-box db-hinweis', role: 'status' });
+  }
+
+  function dbHinweisZeigen(feld, satz, satzEinfach) {
+    feld.textContent = satz;
+    if (satzEinfach) feld.setAttribute('data-einfach', satzEinfach);
+    else feld.removeAttribute('data-einfach');
+    feld.removeAttribute('data-normal');
+    spracheAnwenden(feld.parentNode);
+  }
+
+  /* Startseite: Anzahl je Kategorie aus dem Katalog; Name, Kurztext und Preis der Bestseller aus der Datenbank */
   function startseite() {
     document.querySelectorAll('[data-kategorie]').forEach(function (karte) {
       var span = karte.querySelector('.kat-anzahl');
       if (span) span.textContent = stueck(produkteVon(karte.getAttribute('data-kategorie')).length);
     });
 
-    document.querySelectorAll('[data-produkt]').forEach(function (karte) {
-      var p = produkt(karte.getAttribute('data-produkt'));
-      if (!p) return;
-      var name = karte.querySelector('.prod-name a');
-      var info = karte.querySelector('.prod-info');
-      var preis = karte.querySelector('.preis');
+    var karten = [].slice.call(document.querySelectorAll('[data-produkt]'));
+    if (!karten.length) return;
+    var hinweis = dbHinweisFeld();
+    var raster = karten[0].parentNode;
+    raster.parentNode.insertBefore(hinweis, raster);
+
+    /* bis die Datenbank antwortet: Buttons gesperrt (kein Preis aus dem HTML im Warenkorb) */
+    karten.forEach(function (karte) {
       var knopf = karte.querySelector('button.knopf');
-      if (name) name.textContent = p.name;
-      if (info) info.textContent = p.description_short;
-      if (preis) preis.textContent = euro(cent(p.price_gross_eur));
-      if (knopf) {
+      if (knopf) knopf.disabled = true;
+    });
+
+    var ids = karten.map(function (karte) { return karte.getAttribute('data-produkt'); });
+    ausDatenbank(ids).then(function (db) {
+      karten.forEach(function (karte) {
+        var id = karte.getAttribute('data-produkt');
+        var d = db[id];
+        var k = produkt(id);   /* Farben und Bestand aus dem Katalog */
+        if (!d) { karte.hidden = true; return; }   /* in der Datenbank nicht aktiv: ausblenden */
+        var name = karte.querySelector('.prod-name a');
+        var info = karte.querySelector('.prod-info');
+        var preis = karte.querySelector('.preis');
+        var knopf = karte.querySelector('button.knopf');
+        if (name) name.textContent = d.name;
+        if (info && d.kurztext) info.textContent = d.kurztext;
+        if (preis) preis.textContent = euro(d.preis_cent);
+        if (!knopf || !k) return;
         var status = el('p', { class: 'kauf-status', role: 'status' });
         knopf.insertAdjacentElement('afterend', status);
-        knopf.addEventListener('click', function () { rueckmeldung(status, hinzufuegen(artikelAusKatalog(p, p.variants[0]), 1)); });
-      }
+        knopf.disabled = false;
+        knopf.addEventListener('click', function () {
+          var artikel = artikelAusKatalog(k, k.variants[0]);
+          artikel.name = d.name;
+          artikel.preis_cent = d.preis_cent;
+          rueckmeldung(status, hinzufuegen(artikel, 1));
+        });
+      });
+    }).catch(function () {
+      dbHinweisZeigen(hinweis, DB_FEHLER_TEXT, DB_FEHLER_EINFACH);
     });
   }
 
@@ -394,7 +445,46 @@
   }
 
   /* ---------- Produktseiten (website/produkte/*.html, erzeugt aus produkte.json) ----------
-     Alle Angaben kommen aus den data-Attributen der Seite – kein Katalog nötig. */
+     Farbe, SKU, Bestand und Seitenname kommen aus den data-Attributen der Seite – kein Katalog nötig.
+     Name, Preis, Kurztext und technische Daten kommen aus der Datenbank (das HTML ist der Rückfall). */
+
+  /* Werte aus der Datenbank in die Seite übernehmen – nur als Text */
+  function produktSeiteAusDatenbank(produktEl, d) {
+    produktEl.setAttribute('data-name', d.name);
+    produktEl.setAttribute('data-preis-cent', String(d.preis_cent));
+    var h1 = produktEl.querySelector('h1');
+    var krume = document.querySelector('.brotkrumen [aria-current="page"]');
+    var preis = produktEl.querySelector('.preis');
+    if (h1) h1.textContent = d.name;
+    if (krume) krume.textContent = d.name;
+    if (preis) preis.textContent = euro(d.preis_cent);
+    document.title = d.name + ' – studio.leerzeile';
+
+    /* Kurztext: normale und einfache Fassung (Schalter "Einfache Sprache", js/app.js) */
+    var kurz = produktEl.querySelector('.produkt-kurztext');
+    if (kurz && d.kurztext) {
+      kurz.setAttribute('data-normal', d.kurztext);
+      if (d.kurztext_einfach) kurz.setAttribute('data-einfach', d.kurztext_einfach);
+      else kurz.removeAttribute('data-einfach');
+      kurz.textContent = d.kurztext;
+      spracheAnwenden(kurz.parentNode);
+    }
+
+    /* technische Daten: die erzeugten Zeilen (class="technik") durch die Angaben aus der Datenbank ersetzen */
+    var bestand = produktEl.querySelector('.eckdaten .bestand-text');
+    if (bestand && d.technik) {
+      produktEl.querySelectorAll('.eckdaten .technik').forEach(function (x) { x.remove(); });
+      var danach = bestand;
+      d.technik.forEach(function (t) {
+        var dt = el('dt', { class: 'technik', text: t.name });
+        var dd = el('dd', { class: 'technik', text: t.wert });
+        danach.insertAdjacentElement('afterend', dt);
+        dt.insertAdjacentElement('afterend', dd);
+        danach = dd;
+      });
+    }
+  }
+
   function produktSeite() {
     var produktEl = document.querySelector('[data-produkt-id]');
     if (!produktEl) return;
@@ -406,6 +496,13 @@
     var knopf = produktEl.querySelector('#in-den-warenkorb');
     var status = produktEl.querySelector('.kauf-status[role="status"]');
     if (!farben.length || !menge || !knopf || !status) return;
+
+    /* erst nach der Antwort der Datenbank darf etwas in den Warenkorb (Preis aus der Datenbank) */
+    var dbBereit = false;
+    var hinweis = dbHinweisFeld();
+    var kaufzeile = produktEl.querySelector('.kaufzeile');
+    if (kaufzeile) kaufzeile.parentNode.insertBefore(hinweis, kaufzeile);
+    else knopf.insertAdjacentElement('afterend', hinweis);
 
     function gewaehlt() { return finde(farben, 'checked', true) || farben[0]; }
 
@@ -430,7 +527,7 @@
       bestandFeld.textContent = bestand > 0 ? bestand + ' Stück auf Lager (Demo-Bestand)' : 'Derzeit nicht auf Lager';
       menge.max = String(Math.max(1, grenze(bestand)));
       if (+menge.value > grenze(bestand)) menge.value = String(Math.max(1, grenze(bestand)));
-      knopf.disabled = bestand < 1;
+      knopf.disabled = bestand < 1 || !dbBereit;
       status.textContent = '';
     }
 
@@ -445,6 +542,20 @@
     var wunsch = parameter('sku');
     farben.forEach(function (f) { if (wunsch && f.getAttribute('data-sku') === wunsch) f.checked = true; });
     varianteZeigen();
+
+    var id = produktEl.getAttribute('data-produkt-id');
+    ausDatenbank([id]).then(function (db) {
+      var d = db[id];
+      if (!d) {   /* in der Datenbank nicht aktiv: nicht kaufbar */
+        dbHinweisZeigen(hinweis, 'Dieses Produkt ist derzeit nicht erhältlich.', 'Diesen Artikel gibt es im Moment nicht.');
+        return;
+      }
+      produktSeiteAusDatenbank(produktEl, d);
+      dbBereit = true;
+      varianteZeigen();
+    }).catch(function () {
+      dbHinweisZeigen(hinweis, DB_FEHLER_TEXT, DB_FEHLER_EINFACH);
+    });
   }
 
   /* ---------- Warenkorbseite (ohne Katalog: alle Angaben stehen im Speicher) ---------- */
@@ -555,8 +666,8 @@
 
   /* ---------- Kasse (kasse.html): Gast-Bestellung als Demo ----------
      Datenbasis: dieselben gespeicherten Artikel wie im Warenkorb (warenkorbLesen) und dieselbe
-     Berechnung (summenBerechnen). Die Preise stammen aus den Produktseiten, die das Skript aus
-     daten/import/produkte.json erzeugt – shopdaten.js wird nicht gebraucht.
+     Berechnung (summenBerechnen). Die Preise stammen aus der Datenbank (beim Hinzufügen auf Startseite
+     oder Produktseite übernommen) – Kasse und Warenkorb fragen die Datenbank nicht, shopdaten.js wird nicht gebraucht.
      Datenschutz: KEIN <form>, kein Absenden, kein Netzwerk, kein Speichern der Eingaben.
      Felder gibt es nur mit JavaScript; Enter löst nichts aus. */
   var KASSE_FELDER = [

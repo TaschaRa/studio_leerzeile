@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src https://mldvixrmzqmogxhpcklp.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Stifte-Etui „Essence“ – studio.leerzeile</title>
 <link rel="icon" href="../../Logo/favicon/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../../Logo/favicon/favicon-32.png">
@@ -109,9 +110,9 @@
           <dl class="eckdaten">
             <dt>Artikelnummer</dt><dd class="sku">ST-SCH-004-IV</dd>
             <dt>Verfügbarkeit</dt><dd class="bestand-text">22 Stück auf Lager (Demo-Bestand)</dd>
-            <dt>Material</dt><dd>Lederoptik</dd>
-            <dt>Verschluss</dt><dd>Druckknopf</dd>
-            <dt>Kapazität</dt><dd>1–2 Schreibgeräte</dd>
+            <dt class="technik">Material</dt><dd class="technik">Lederoptik</dd>
+            <dt class="technik">Verschluss</dt><dd class="technik">Druckknopf</dd>
+            <dt class="technik">Kapazität</dt><dd class="technik">1–2 Schreibgeräte</dd>
             <dt>Versand</dt><dd data-einfach="Der Versand kostet 4,90 €. Ab einem Warenwert von 50 € ist der Versand kostenlos.">4,90 €, ab 50 € Warenwert versandkostenfrei</dd>
             <dt>Lieferzeit</dt><dd data-einfach="Die Lieferung dauert 2 bis 4 Werktage.">2–4 Werktage</dd>
             <dt>Rückgabe</dt><dd data-einfach="Sie können Artikel 30 Tage lang zurückgeben. Diese Regel ist nur ein Beispiel für den Übungs-Shop. Ihre Rechte aus dem Gesetz gelten immer.">30 Tage freiwillige Rückgabe (fiktive Demo-Angabe); Ihre gesetzlichen Verbraucherrechte bleiben unberührt.</dd>
@@ -166,6 +167,9 @@
   </div>
 </footer>
 
+<script src="../js/lib/supabase.js"></script>
+<script src="../js/supabase_config.js"></script>
+<script src="../js/datenbank.js"></script>
 <script src="../js/shop.js"></script>
 </body>
 </html>

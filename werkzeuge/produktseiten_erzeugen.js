@@ -65,6 +65,21 @@ fuss = fuss.replace(/<script src="\.\.\/data\/shopdaten\.js"><\/script>\r?\n/, '
 if (fuss.includes('shopdaten.js')) fehler('shopdaten.js im Fußbereich nicht entfernbar');
 if (!fuss.includes('<script src="../js/shop.js"></script>')) fehler('shop.js im Fußbereich nicht gefunden');
 
+// Datenbank: Name, Preis, Kurztext und technische Daten lädt js/shop.js aus Supabase (HTML = Rückfall).
+// Skripte nur lokal: supabase-js (js/lib), Zugang (js/supabase_config.js), Abfrage (js/datenbank.js)
+fuss = fuss.replace('<script src="../js/shop.js"></script>',
+  '<script src="../js/lib/supabase.js"></script>\n' +
+  '<script src="../js/supabase_config.js"></script>\n' +
+  '<script src="../js/datenbank.js"></script>\n' +
+  '<script src="../js/shop.js"></script>');
+
+// Content-Security-Policy: wie in impressum.html, aber Verbindungen zur eigenen Supabase-Adresse erlaubt
+const ZUGANG = fs.readFileSync(path.join(WEB, 'js', 'supabase_config.js'), 'utf8');
+const SUPABASE_URL = (ZUGANG.match(/url:\s*'(https:\/\/[a-z0-9]{10,40}\.supabase\.co)'/) || [])[1];
+if (!SUPABASE_URL) fehler('Project URL in website/js/supabase_config.js fehlt oder hat nicht die Form https://<projekt>.supabase.co');
+if (!kopf.includes("connect-src 'none'")) fehler("Content-Security-Policy mit connect-src 'none' in impressum.html nicht gefunden");
+kopf = kopf.replace("connect-src 'none'", 'connect-src ' + SUPABASE_URL);
+
 // ---------- Prüfen und erzeugen ----------
 if (!fs.existsSync(ZIEL)) fs.mkdirSync(ZIEL);
 const erzeugt = [];
@@ -101,7 +116,7 @@ for (const p of KATALOG.products.filter(x => x.active)) {
               </label>`).join('\n');
 
   const technik = (d.technical_details || []).map(t =>
-    `            <dt>${esc(t.name)}</dt><dd>${esc(t.value)}</dd>`).join('\n');
+    `            <dt class="technik">${esc(t.name)}</dt><dd class="technik">${esc(t.value)}</dd>`).join('\n');
 
   const main = `<main id="inhalt">
   <div class="unterseite">
