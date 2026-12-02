@@ -120,7 +120,7 @@ for (let i = s4 + 1; i < s4Ende; i++) {
 }
 
 /* ---------- 7. Offene Fragen ---------- */
-const [s7, s7Ende] = abschnitt(/^## 7\. Offene Fragen/);
+const [s7, s7Ende] = abschnitt(/^## \d+\. Offene Fragen/);
 const entschieden = [], fragen = [];
 for (let i = s7 + 1; i < s7Ende; i++) {
   const z = zeilen[i].trim();

@@ -1,6 +1,6 @@
 # Datenmodell studio.leerzeile
 
-Stand: 01.12.2026 · Demo-Shop der KI-Manager-Weiterbildung: **alle Produkte, Preise, Personen und Adressen sind erfunden.**
+Stand: 02.12.2026 · Demo-Shop der KI-Manager-Weiterbildung: **alle Produkte, Preise, Personen und Adressen sind erfunden.**
 Grundlage: das vereinbarte Datenmodell und `daten/import/produkte.json` (gleiche Artikelnummern). Diese Datei ist der Bauplan für die Datenbank; Änderungen am Datenmodell kommen **zuerst hierher**.
 
 **Konventionen**
@@ -38,10 +38,10 @@ Grundlage: das vereinbarte Datenmodell und `daten/import/produkte.json` (gleiche
 | price_cents | integer | Pflicht, ≥ 0; Bruttopreis in Cent | 5990 |
 | image_path | text | Pflicht | bilder/fuellfederhalter_signature.webp |
 | image_alt | text | Pflicht | Füllfederhalter „Signature“ in Elfenbein mit goldfarbener Feder |
-| details | jsonb | Standard `{}` (leer); technische Angaben | `{"technische_angaben":[{"name":"Gehäuse","value":"Metall, lackiert"},{"name":"Schreibspitze","value":"Federstärke M"}]}` |
-| featured | boolean | Standard falsch; Bestseller auf der Startseite | true |
-| active | boolean | Standard wahr; falsch = nicht mehr im Shop (statt löschen) | true |
-| created_at | timestamptz | Standard jetzt | 2026-11-25 12:00:00+01 |
+| details | jsonb | Pflicht; Standard `{}` (leer); technische Angaben | `{"technische_angaben":[{"name":"Gehäuse","value":"Metall, lackiert"},{"name":"Schreibspitze","value":"Federstärke M"}]}` |
+| featured | boolean | Pflicht; Standard falsch; Bestseller auf der Startseite | true |
+| active | boolean | Pflicht; Standard wahr; falsch = nicht mehr im Shop (statt löschen) | true |
+| created_at | timestamptz | Pflicht; Standard jetzt | 2026-11-25 12:00:00+01 |
 
 ### product_variants – Farbvarianten
 | Spalte | Datentyp | Regel | Beispielwert |
@@ -51,7 +51,7 @@ Grundlage: das vereinbarte Datenmodell und `daten/import/produkte.json` (gleiche
 | color | text | Pflicht; je Produkt eindeutig (`unique (product_id, color)`) | Elfenbein |
 | color_hex | text | Pflicht; Format `#RRGGBB` (`^#[0-9A-Fa-f]{6}$`) | #F0E9DF |
 | stock | integer | Pflicht, ≥ 0; Demo-Bestand | 18 |
-| active | boolean | Standard wahr | true |
+| active | boolean | Pflicht; Standard wahr | true |
 
 Die Variante hat **keinen eigenen Preis**: In `produkte.json` ist der Preis jeder Variante gleich dem Produktpreis (bei allen 36 geprüft).
 
@@ -62,19 +62,21 @@ Die Variante hat **keinen eigenen Preis**: In `produkte.json` ist der Preis jede
 | first_name | text | optional | Mia |
 | last_name | text | optional | Beispiel |
 | street | text | optional; Straße und Hausnummer | Musterweg 12 |
-| city | text | Pflicht | Musterstadt |
-| postal_code | text | Pflicht; genau fünf Ziffern (`^[0-9]{5}$`) | 12345 |
-| role | text | `kunde` oder `admin`, Standard `kunde` | kunde |
-| created_at | timestamptz | Standard jetzt | 2026-11-20 09:15:00+01 |
+| city | text | optional | Musterstadt |
+| postal_code | text | optional; wenn gesetzt, genau fünf Ziffern (`^[0-9]{5}$`) | 12345 |
+| role | text | Pflicht; `kunde` oder `admin`, Standard `kunde`; `admin` wird nur im SQL Editor vergeben | kunde |
+| created_at | timestamptz | Pflicht; Standard jetzt | 2026-11-20 09:15:00+01 |
 
 Bewusst **nicht** gespeichert: Geburtsdatum, Telefon, Passwort. Die E-Mail-Adresse liegt beim Login-Dienst, nicht in `profiles`.
+
+`city` und `postal_code` sind **optional**, damit das Anlegen des Profils beim Registrieren nie scheitert (siehe Abschnitt 7). Pflicht sind Ort und PLZ erst in der Bestellung (`orders.ship_city`, `orders.ship_postal_code`).
 
 ### orders – Bestellungen
 | Spalte | Datentyp | Regel | Beispielwert |
 |---|---|---|---|
 | id | bigint | Primärschlüssel; fortlaufend, beginnt bei 1001 | 1001 |
 | customer_id | uuid | Pflicht; Fremdschlüssel → `profiles.id` (Löschen verhindert) | 00000000-0000-4000-8000-000000000001 |
-| status | text | `eingegangen`, `versendet` oder `storniert`; Standard `eingegangen` | versendet |
+| status | text | Pflicht; `eingegangen`, `versendet` oder `storniert`; Standard `eingegangen` | versendet |
 | shipping_cents | integer | Pflicht, ≥ 0; 490 oder 0 (ab 5000 Cent Warenwert) | 490 |
 | total_cents | integer | Pflicht, ≥ 0; Warenwert + Versand | 4270 |
 | vat_cents | integer | Pflicht, ≥ 0; enthaltene MwSt. = round(total × 19 / 119) | 682 |
@@ -83,7 +85,7 @@ Bewusst **nicht** gespeichert: Geburtsdatum, Telefon, Passwort. Die E-Mail-Adres
 | ship_street | text | optional; Kopie zum Kaufzeitpunkt | Musterweg 12 |
 | ship_city | text | Pflicht; Kopie zum Kaufzeitpunkt | Musterstadt |
 | ship_postal_code | text | Pflicht; genau fünf Ziffern (`^[0-9]{5}$`); Kopie zum Kaufzeitpunkt | 12345 |
-| created_at | timestamptz | Standard jetzt | 2026-11-28 10:05:00+01 |
+| created_at | timestamptz | Pflicht; Standard jetzt | 2026-11-28 10:05:00+01 |
 
 ### order_items – Bestellpositionen
 | Spalte | Datentyp | Regel | Beispielwert |
@@ -133,12 +135,12 @@ Zusätzlich eindeutig: `order_id` + `sku` (eine Variante steht je Bestellung nur
 |---|---|---|---|
 | products.category_id | categories.id | **verhindern** (`restrict`) | Kein Produkt ohne Kategorie. Eine Kategorie mit Produkten kann nicht verschwinden. |
 | product_variants.product_id | products.id | **verhindern** (`restrict`) | Varianten gehören zum Produkt; Produkte werden ohnehin nie gelöscht, nur `active = false`. |
-| profiles.id | Konto beim Login-Dienst | offen (siehe Abschnitt 7) | 1:1-Verbindung. Wird ein Konto gelöscht, dürfen die Bestellungen nicht mit verschwinden. |
+| profiles.id | Konto beim Login-Dienst (`auth.users.id`) | **mitlöschen** (`cascade`) | 1:1-Verbindung. Wird ein Konto ohne Bestellungen gelöscht, verschwindet auch das Profil. Hat das Profil Bestellungen, verhindert `orders.customer_id` (`restrict`) das Löschen – die Bestellungen bleiben geschützt (siehe offene Frage „Löschwunsch“). |
 | orders.customer_id | profiles.id | **verhindern** (`restrict`) | Bestellungen müssen aufbewahrt werden (Belege). Ein Profil mit Bestellungen kann nicht einfach gelöscht werden. |
 | order_items.order_id | orders.id | **mitlöschen** (`cascade`) | Eine Position ohne Bestellung hat keinen Sinn. |
 | order_items.sku | product_variants.sku | **verhindern** (`restrict`) | Was einmal bestellt wurde, muss nachvollziehbar bleiben. |
 
-**Leeren** (`set null`) wird bewusst nirgends genutzt: Alle Fremdschlüssel sind Pflichtfelder.
+**Leeren** (`set null`) wird bewusst nirgends genutzt: Alle Fremdschlüssel sind Pflichtfelder. **Mitlöschen** gibt es nur zweimal: Positionen mit ihrer Bestellung und das Profil mit seinem Login-Konto.
 `events` hat **keine** Fremdschlüssel (siehe oben).
 
 Weitere eindeutige Regeln: `categories.slug`, `products.slug`, `product_variants (product_id, color)`, `order_items (order_id, sku)`.
@@ -197,7 +199,7 @@ erDiagram
         text last_name
         text street
         text city
-        text postal_code "Pflicht, genau fünf Ziffern"
+        text postal_code "optional, wenn gesetzt fünf Ziffern"
         text role
         timestamptz created_at
     }
@@ -250,23 +252,25 @@ erDiagram
 
 ## 4. Rollen: Wer darf was
 
-Nach Folie 45 der Tag-47-Präsentation („Wer darf was“), ergänzt um `categories` und `product_variants`.
+Nach Folie 45 der Tag-47-Präsentation („Wer darf was“), ergänzt um `categories` und `product_variants` und angepasst an die Umsetzung in Supabase (Stand heute). Besucher = Rolle `anon`, Kunde und Admin = angemeldet (`authenticated`).
 
 | Tabelle | Besucher ohne Login | Kunde | Admin |
 |---|---|---|---|
-| categories | aktive lesen (über aktive Produkte) | lesen | alle lesen, anlegen, ändern |
+| categories | lesen | lesen | alle lesen, anlegen, ändern |
 | products | aktive lesen | aktive lesen | alle lesen, anlegen, ändern |
-| product_variants | nur aktive lesen | nur aktive lesen | alle lesen, anlegen, ändern (Bestand) |
-| profiles | – | eigenes lesen und ändern, ohne Rolle | alle lesen, Rolle ändern |
-| orders | – | eigene lesen und anlegen | alle lesen, Status ändern |
-| order_items | – | eigene lesen, mit der Bestellung anlegen | alle lesen |
+| product_variants | nur aktive lesen, deren Produkt aktiv ist | nur aktive lesen, deren Produkt aktiv ist | alle lesen, anlegen, ändern (Bestand) |
+| profiles | – | eigenes lesen; ändern nur Vorname, Nachname, Straße, Ort und PLZ (nicht die Rolle) | alle lesen |
+| orders | – | eigene lesen (anlegen kommt später) | alle lesen |
+| order_items | – | eigene lesen (anlegen kommt später) | alle lesen |
 | events | anlegen, nur mit Einwilligung | anlegen, nur mit Einwilligung | lesen, nach 30 Tagen löschen |
 
 > Versteckt ist nicht geschützt: Der Schlüssel zur Datenbank steht öffentlich im Code der Seite. Schützen können nur Regeln in der Datenbank; die werden ab morgen eingerichtet.
 
-**Entscheidung:** Die Rolle ändert nur der Admin (Folie 41). Den ersten Admin legt die Betreiberin von Hand in der Datenbank an.
+**Entscheidung:** Die Rolle steht nur in `profiles` und wird von niemandem über die Website geändert, auch nicht vom Admin. Admin-Konten legt die Betreiberin im SQL Editor an (`supabase/admin.sql`).
 
-Anmerkungen: `categories` hat keine Spalte `active`; „aktiv“ ergibt sich daraus, ob die Kategorie aktive Produkte hat. Löschen ist für Shop-Daten in keiner Rolle vorgesehen (Produkte und Varianten nur `active = false`).
+**Entscheidung:** Bestellungen anlegen und den Status ändern kommen später (Bonus). Heute gibt es keine Schreibrechte auf `orders` und `order_items`.
+
+Anmerkungen: `categories` hat keine Spalte `active`; Kategorien sind immer lesbar. Löschen ist für Shop-Daten in keiner Rolle vorgesehen: Niemand löscht Produkte oder Varianten, sie werden nur auf `active = false` gesetzt. Ist ein Produkt ausgeblendet, sind auch seine Varianten (SKU, Farbe, Bestand) für Besucher und Kunden nicht mehr sichtbar; der Admin sieht weiterhin alles. `events` kommt am Donnerstag dazu.
 
 ## 5. Beispieldaten
 
@@ -399,7 +403,24 @@ Normalerweise steht jede Angabe nur einmal in der Datenbank. Diese Werte werden 
 | orders.vat_cents | total_cents × 19 / 119 | Der Steuersatz kann sich ändern; maßgeblich ist der Satz zum Kaufzeitpunkt. |
 | orders.ship_first_name … ship_postal_code | profiles (Name, Adresse) | Zieht die Kundin um, bleibt die Lieferadresse der alten Bestellung richtig. |
 
-## 7. Offene Fragen
+## 7. Umsetzung in Supabase
+
+Das SQL liegt im Ordner `supabase/` und wird im SQL Editor von Supabase ausgeführt, in dieser Reihenfolge:
+
+1. `supabase/schema.sql` – Tabellen, Schlüssel, Prüfregeln, Rechte, Trigger (ohne `events`, das kommt am Donnerstag)
+2. `supabase/seed.sql` – 4 Kategorien, 12 Produkte, 36 Varianten aus `daten/import/produkte.json`
+3. `supabase/admin.sql` – macht ein bestehendes Konto zum Admin (E-Mail-Adresse nur im SQL Editor eintragen, nie in der Datei)
+
+Beide ersten Dateien dürfen mehrfach laufen und löschen keine Daten. Der Seed legt nur fehlende Zeilen an; Änderungen des Admins bleiben erhalten. Er scheitert auch dann nicht, wenn der Admin vorher etwas von Hand angelegt hat (`on conflict do nothing` ohne Spaltenangabe). Im Seed stehen keine Kunden, Bestellungen oder Passwörter.
+
+**Wichtig:** Spätere Änderungen in `daten/import/produkte.json` (z. B. neue Preise, Texte oder Bestände) kommen **nicht** über den Seed in die Datenbank, weil er vorhandene Zeilen nie überschreibt. Solche Änderungen pflegt der Admin direkt in der Datenbank.
+
+- **Profil beim Registrieren:** Ein Trigger auf dem Login-Konto (`auth.users`) legt automatisch eine Zeile in `profiles` an. Vor- und Nachname kommen aus den Registrierungsangaben (`raw_user_meta_data`) unter den Schlüsseln **`first_name`** und **`last_name`**; die Registrierung im Shop nutzt später genau diese Schlüssel. Zu lange Namen kürzt der Trigger auf 100 Zeichen. Fehlt ein Name, bleibt das Feld leer – keine Registrierung scheitert am Trigger. Die Rolle ist immer `kunde`.
+- **Admin-Prüfung:** Die Funktion `is_admin()` sieht in `profiles` nach, ob die angemeldete Person die Rolle `admin` hat. Nur angemeldete Personen (`authenticated`) dürfen sie ausführen; alle Admin-Regeln gelten nur für `authenticated`. Besucher bekommen so 0 Zeilen statt einer Fehlermeldung.
+- **Zeilenrechte (RLS):** auf allen Tabellen eingeschaltet. Was nicht ausdrücklich erlaubt ist, ist verboten.
+- **Rechte per `grant`:** Neue Tabellen sind nicht automatisch freigegeben. Das SQL nimmt zuerst alle Rechte zurück und vergibt dann nur die aus Abschnitt 4. Auch auf den Zählern der Bestell- und Positionsnummern werden alle Rechte für Besucher und Angemeldete ausdrücklich zurückgenommen. Beim eigenen Profil dürfen nur die Spalten `first_name`, `last_name`, `street`, `city` und `postal_code` geändert werden; Ändern ist nur erlaubt, wenn die Zeile vorher **und** nachher die eigene ist. Ein Recht zum Löschen gibt es für niemanden.
+
+## 8. Offene Fragen
 
 **Entschieden – Gastbestellung:** Ein Konto ist Pflicht (`orders.customer_id` ist Pflicht). Die Gast-Kasse der Demo bleibt bis zum Login eine reine Demo ohne Speicherung.
 

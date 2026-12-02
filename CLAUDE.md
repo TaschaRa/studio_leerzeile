@@ -20,6 +20,7 @@ Demo-Shop **studio.leerzeile**: kleine Papeterie (Schreibwaren, Notizbücher, Or
 - `website/data/shopdaten.js` – Katalog als `window.STUDIO_CATALOG` (Kopie von `daten/import/shopdaten.js`, nicht von Hand bearbeiten). **Nur noch von Startseite und Kategorieseite geladen**; Produktseiten und Warenkorb brauchen ihn nicht.
 - `werkzeuge/produktseiten_erzeugen.js` – erzeugt die Produktseiten (`node werkzeuge/produktseiten_erzeugen.js` im Projektordner)
 - `datenmodell_seite/index.html` – Übersichtsseite zum Datenmodell (Onboarding, externe Entwickler), gehört nicht zur Website; **erzeugt** aus `datenmodell.md`, nicht von Hand bearbeiten
+- `supabase/schema.sql`, `supabase/seed.sql`, `supabase/admin.sql` – SQL für Supabase aus `datenmodell.md` (Tabellen, Rechte, Trigger; Startdaten aus `produkte.json`; Admin-Konto – E-Mail-Adresse nur im SQL Editor eintragen, nie in der Datei)
 - `werkzeuge/datenmodell_seite_erzeugen.js` – erzeugt diese Seite (`node werkzeuge/datenmodell_seite_erzeugen.js`); nach jeder Änderung an `datenmodell.md` neu ausführen
 - `daten/` – Lieferpaket: **`daten/import/produkte.json` ist die führende Datenquelle**; `shopdaten.js` ist daraus abgeleitet. Die Bilder des Lieferpakets (früher `daten/assets`) liegen jetzt in `bilder-original/lieferpaket_assets/` (lokal, nicht im Repository); die Pfade `assets/…` in den Datendateien werden nicht benutzt.
 - **Keine Excel-Dateien im Projekt.** Produktdaten liegen in `daten/import/produkte.json`, ab dem 10.12. in einer Datenbank. (`*.xlsx`, `*.xls`, `*.xlsm` stehen in der `.gitignore`.)
