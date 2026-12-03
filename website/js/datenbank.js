@@ -1,6 +1,11 @@
-/* studio.leerzeile – Produkte aus der Supabase-Datenbank lesen (nur lesen, nur aktive Produkte)
+/* studio.leerzeile – Verbindung zur Supabase-Datenbank: Produkte lesen (nur aktive) und Anmeldung
    Braucht vorher: js/lib/supabase.js (supabase-js 2.119.0, lokal) und js/supabase_config.js.
-   - Kein Login, nichts wird im Browser gespeichert (persistSession: false).
+   - Die Anmeldung bleibt gespeichert (persistSession: true): Supabase legt im localStorage den Eintrag
+     "sb-<projekt>-auth-token" an (Zugangsschlüssel ca. 1 Stunde gültig, Erneuerungsschlüssel, Nutzerdaten:
+     ID, E-Mail, Vor- und Nachname). Abmelden löscht ihn. Das Passwort wird nie gespeichert.
+     flowType 'pkce': Links aus Supabase-Mails (z. B. E-Mail ändern) bringen nur einen einmaligen Code mit,
+     keine Zugangsschlüssel in der Adresszeile; detectSessionInUrl löst den Code ein.
+   - Ohne Anmeldung wird nichts gespeichert.
    - Antwortet die Datenbank nicht innerhalb von WARTEZEIT_MS, gilt die Abfrage als gescheitert.
    - Die Werte werden geprüft; die Seiten fügen Texte nur mit textContent ein, nie als HTML.
    Benutzt von js/shop.js (Startseite und Produktseiten): window.studioDatenbank.aktiveProdukte(ids) */
@@ -22,7 +27,7 @@
   function client() {
     if (!verbindung) {
       verbindung = window.supabase.createClient(zugang.url, zugang.publishableKey, {
-        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' }
       });
     }
     return verbindung;
@@ -87,5 +92,8 @@
     });
   }
 
-  window.studioDatenbank = { aktiveProdukte: aktiveProdukte };
+  /* Verbindung für js/konto.js (Anmelden, Registrieren, Mein Konto); null, wenn nicht eingerichtet */
+  function verbindungHolen() { return eingerichtet() ? client() : null; }
+
+  window.studioDatenbank = { aktiveProdukte: aktiveProdukte, verbindung: verbindungHolen };
 })();

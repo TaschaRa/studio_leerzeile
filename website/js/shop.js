@@ -323,24 +323,55 @@
     return KATALOG.products.filter(function (p) { return p.active && p.category_id === katId; });
   }
 
-  /* Produktkachel (Kategorieseite) */
+  /* Produktkachel (Kategorieseite)
+     Zuerst aus dem Katalog (Rückfall), "In den Warenkorb" gesperrt. ausDb(d) übernimmt Name, Kurztext und
+     Preis aus der Datenbank und gibt den Button frei; der Warenkorb bekommt Name und Preis aus der Datenbank. */
   function produktKarte(p) {
     var erste = p.variants[0];
     var link = produktSeiteLink(seitenName(p.slug));
     var status = el('p', { class: 'kauf-status', role: 'status' });
     var knopf = el('button', { class: 'knopf', type: 'button', text: 'In den Warenkorb' });
-    knopf.addEventListener('click', function () { rueckmeldung(status, hinzufuegen(artikelAusKatalog(p, erste), 1)); });
+    knopf.disabled = true;   /* bis die Datenbank antwortet */
+    var nameLink = el('a', { href: link, text: p.name });
+    var info = el('p', { class: 'prod-info', text: p.description_short });
+    if (p.description_einfach) info.setAttribute('data-einfach', p.description_einfach);
+    var preis = el('p', { class: 'preis', text: euro(cent(p.price_gross_eur)) });
+    var dbDaten = null;
 
-    return el('article', { class: 'prod-karte' }, [
+    knopf.addEventListener('click', function () {
+      if (!dbDaten) return;
+      var artikel = artikelAusKatalog(p, erste);   /* Farbe, SKU, Bestand, Seite aus dem Katalog */
+      artikel.name = dbDaten.name;
+      artikel.preis_cent = dbDaten.preis_cent;
+      rueckmeldung(status, hinzufuegen(artikel, 1));
+    });
+
+    var karte = el('article', { class: 'prod-karte' }, [
       el('a', { class: 'bild-link', href: link }, [bildRahmen(p.id)]),
-      el('h2', { class: 'prod-name' }, [el('a', { href: link, text: p.name })]),
-      el('p', { class: 'prod-info', text: p.description_short }),
+      el('h2', { class: 'prod-name' }, [nameLink]),
+      info,
       el('p', { class: 'prod-farben', text: p.variants.length + ' Farben: ' + p.variants.map(function (v) { return v.color; }).join(', ') }),
-      el('p', { class: 'preis', text: euro(cent(p.price_gross_eur)) }),
+      preis,
       el('p', { class: 'preishinweis', text: 'inkl. MwSt., zzgl. Versand' }),
       knopf,
       status
     ]);
+
+    return {
+      karte: karte,
+      ausDb: function (d) {
+        dbDaten = d;
+        nameLink.textContent = d.name;
+        if (d.kurztext) {
+          info.removeAttribute('data-normal');
+          info.textContent = d.kurztext;
+          if (d.kurztext_einfach) info.setAttribute('data-einfach', d.kurztext_einfach);
+          else info.removeAttribute('data-einfach');
+        }
+        preis.textContent = euro(d.preis_cent);
+        knopf.disabled = false;
+      }
+    };
   }
 
   function nichtGefunden(titelEl, textEl, meldungText) {
@@ -378,12 +409,17 @@
     spracheAnwenden(feld.parentNode);
   }
 
-  /* Startseite: Anzahl je Kategorie aus dem Katalog; Name, Kurztext und Preis der Bestseller aus der Datenbank */
+  /* Startseite: Anzahl je Kategorie zuerst aus dem Katalog, nach der Antwort der Datenbank nur aktive Produkte
+     (wie die Kategorieseite); Name, Kurztext und Preis der Bestseller aus der Datenbank */
   function startseite() {
-    document.querySelectorAll('[data-kategorie]').forEach(function (karte) {
-      var span = karte.querySelector('.kat-anzahl');
-      if (span) span.textContent = stueck(produkteVon(karte.getAttribute('data-kategorie')).length);
-    });
+    var katKarten = [].slice.call(document.querySelectorAll('[data-kategorie]'));
+    function anzahlenZeigen(zaehlen) {
+      katKarten.forEach(function (karte) {
+        var span = karte.querySelector('.kat-anzahl');
+        if (span) span.textContent = stueck(zaehlen(karte.getAttribute('data-kategorie')));
+      });
+    }
+    anzahlenZeigen(function (katId) { return produkteVon(katId).length; });
 
     var karten = [].slice.call(document.querySelectorAll('[data-produkt]'));
     if (!karten.length) return;
@@ -397,8 +433,16 @@
       if (knopf) knopf.disabled = true;
     });
 
-    var ids = karten.map(function (karte) { return karte.getAttribute('data-produkt'); });
+    /* eine Abfrage für alle Katalogprodukte: Bestseller-Karten und Anzahl je Kategorie */
+    var ids = KATALOG.products.map(function (p) { return p.id; });
+    karten.forEach(function (karte) {
+      var id = karte.getAttribute('data-produkt');
+      if (ids.indexOf(id) < 0) ids.push(id);
+    });
     ausDatenbank(ids).then(function (db) {
+      anzahlenZeigen(function (katId) {
+        return KATALOG.products.filter(function (p) { return p.category_id === katId && db[p.id]; }).length;
+      });
       karten.forEach(function (karte) {
         var id = karte.getAttribute('data-produkt');
         var d = db[id];
@@ -427,7 +471,8 @@
     });
   }
 
-  /* Kategorieseite */
+  /* Kategorieseite: Karten aus dem Katalog (Bild, Farben, Bestand, Seitenname) als Rückfall;
+     Name, Kurztext und Preis aus der Datenbank, nur aktive Produkte. Ohne Antwort: Hinweis, Buttons gesperrt. */
   function kategorieSeite() {
     var titel = document.getElementById('seiten-titel');
     var textEl = document.getElementById('seiten-text');
@@ -438,10 +483,38 @@
     var produkte = produkteVon(k.id);
     document.title = k.name + ' – studio.leerzeile';
     titel.textContent = k.name;
-    /* geschützter Bindestrich (U+2011): kein Zeilenumbruch mitten in "Stifte-Etuis" */
-    textEl.textContent = k.description.replace(/-/g, '‑') + ' · ' + stueck(produkte.length);
-    produkte.forEach(function (p) { liste.appendChild(produktKarte(p)); });
+    function anzahlZeigen(n) {
+      /* geschützter Bindestrich (U+2011): kein Zeilenumbruch mitten in "Stifte-Etuis" */
+      textEl.textContent = k.description.replace(/-/g, '‑') + ' · ' + stueck(n);
+    }
+    anzahlZeigen(produkte.length);
+
+    var hinweis = dbHinweisFeld();
+    liste.parentNode.insertBefore(hinweis, liste);
+    var karten = produkte.map(function (p) {
+      var k2 = produktKarte(p);
+      liste.appendChild(k2.karte);
+      return { p: p, k: k2 };
+    });
+    spracheAnwenden(liste);
     navigationMarkieren(k.id);
+    if (!karten.length) return;
+
+    ausDatenbank(produkte.map(function (p) { return p.id; })).then(function (db) {
+      var sichtbar = 0;
+      karten.forEach(function (x) {
+        var d = db[x.p.id];
+        if (!d) { x.k.karte.remove(); return; }   /* in der Datenbank nicht aktiv: nicht zeigen */
+        x.k.ausDb(d);
+        sichtbar++;
+      });
+      anzahlZeigen(sichtbar);
+      if (!sichtbar) dbHinweisZeigen(hinweis, 'In dieser Kategorie sind derzeit keine Produkte erhältlich.',
+        'In diesem Bereich gibt es im Moment keine Artikel.');
+      spracheAnwenden(liste);
+    }).catch(function () {
+      dbHinweisZeigen(hinweis, DB_FEHLER_TEXT, DB_FEHLER_EINFACH);
+    });
   }
 
   /* ---------- Produktseiten (website/produkte/*.html, erzeugt aus produkte.json) ----------

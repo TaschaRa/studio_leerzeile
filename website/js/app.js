@@ -64,6 +64,27 @@ window.studioSprache = (function () {
   return { anwenden: anwenden, gewaehlt: gewaehlt };
 })();
 
+/* 5. Menüpunkt "Anmelden" / "Mein Konto"
+   Schaut nur nach, OB es im localStorage einen Anmelde-Eintrag von Supabase gibt (sb-<projekt>-auth-token).
+   Der Inhalt wird nicht gelesen, nichts wird gesendet – so brauchen Seiten wie die Kasse kein Netzwerk.
+   Ist die Anmeldung abgelaufen, merkt das die Seite "Mein Konto" und führt zur Anmeldung. */
+window.studioKontoMenue = function () {
+  var angemeldet = false;
+  try {
+    for (var i = 0; i < window.localStorage.length; i++) {
+      if (/^sb-[a-z0-9]+-auth-token$/.test(window.localStorage.key(i))) { angemeldet = true; break; }
+    }
+  } catch (e) { /* Speicher gesperrt: gilt als nicht angemeldet */ }
+  document.querySelectorAll('a.konto-link').forEach(function (a) {
+    var basis = (a.getAttribute('href') || '').replace(/[^\/]*$/, '');   /* "" oder "../" */
+    a.setAttribute('href', basis + (angemeldet ? 'konto.html' : 'anmelden.html'));
+    a.textContent = angemeldet ? 'Mein Konto' : 'Anmelden';
+  });
+};
+document.addEventListener('DOMContentLoaded', window.studioKontoMenue);
+window.addEventListener('pageshow', window.studioKontoMenue);
+window.addEventListener('storage', window.studioKontoMenue);   /* An- oder Abmelden in einem anderen Tab */
+
 document.addEventListener('DOMContentLoaded', function () {
   // 2. Kopfzeile (am Desktop feststehend): feine Linie beim Scrollen,
   //    Höhe merken, damit Sprungziele nicht hinter der Kopfzeile verschwinden
