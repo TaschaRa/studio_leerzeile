@@ -3,13 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<!-- CSP wie auf allen Seiten; diese Seite hat keine Skripte und baut keine Verbindungen auf (connect-src 'none') -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>studio.leerzeile – Demo-Shop</title>
+<!-- Vorschaukarte (Open Graph) für Teams und andere Dienste: Diese Adresse wird geteilt, deshalb steht der Block hier.
+     og:image ist nur ein Verweis – die Seite selbst lädt das Bild nicht. -->
+<meta name="description" content="Papier. Ideen. Lieblingsstücke. Schöne Dinge. Klare Gedanken. Mehr Raum für Ideen.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="studio.leerzeile">
+<meta property="og:title" content="studio.leerzeile">
+<meta property="og:description" content="Papier. Ideen. Lieblingsstücke. Schöne Dinge. Klare Gedanken. Mehr Raum für Ideen.">
+<meta property="og:url" content="https://taschara.github.io/studio_leerzeile/">
+<meta property="og:image" content="https://taschara.github.io/studio_leerzeile/website/bilder/link_vorschau.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo von studio.leerzeile mit der Unterzeile „papier. ideen. lieblingsstücke.“ auf hellem Grund">
+<meta name="twitter:card" content="summary_large_image">
 <!-- Weiterleitung ohne Skript: Die Startseite des Shops liegt in website/index.html (GitHub Pages zeigt sonst 404).
      Relativer Pfad – funktioniert lokal und unter https://taschara.github.io/studio_leerzeile/ -->
 <meta http-equiv="refresh" content="0; url=website/index.html">
 <link rel="canonical" href="website/index.html">
 <link rel="icon" href="Logo/favicon/favicon.ico" sizes="any">
 <style>
+  html{color-scheme:light;}
   body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
        background:#FAFAF7;color:#161616;font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
        font-size:17px;line-height:1.7;text-align:center;padding:24px;}

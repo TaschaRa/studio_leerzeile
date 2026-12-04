@@ -52,10 +52,24 @@ Dateien liegen in `website/bilder/`. Alle höchstens 300 KB.
 
 | Datei | Verwendet auf | Herkunft |
 |---|---|---|
-| `Logo/studio-leerzeile-logo-kurz-transparent.png` | Kopf und Fuß aller Seiten | Wort-Bild-Marke des Demo-Shops (erfunden). **Bitte bestätigen:** im Ordner `Logo/` liegt ein „ChatGPT-Bild 24. Nov. 2026“ als Original; falls das Logo daraus entstand, gelten dieselben Angaben wie oben |
-| `Logo/favicon/*` | Browser-Tab (alle Seiten) | von der Shop-Betreiberin ausgewählt (26.11.2026); **bitte Herkunft ergänzen** |
+| `Logo/studio-leerzeile-logo-kurz-transparent.png` (und die übrigen Logo-Dateien in `Logo/`) | Kopf und Fuß aller Seiten | Wort-Bild-Marke des Demo-Shops (erfunden). **KI-generiert** mit ChatGPT (OpenAI), Tarif ChatGPT Plus, erstellt am 25.11.2026 (laut Angabe der Shop-Betreiberin, bestätigt am 04.12.2026); sonst gelten die Angaben oben (Urheber, Lizenz, Bedingungen). Kein Hinweis „KI-generiert“ im Logo selbst nötig (kein fotorealistisches Bild); genannt auf der Seite „Bildnachweis“ |
+| `Logo/favicon/*` | Browser-Tab (alle Seiten) | aus dem Logo, **KI-generiert** mit ChatGPT (OpenAI), Tarif ChatGPT Plus, erstellt am 25.11.2026 (laut Angabe der Shop-Betreiberin, bestätigt am 04.12.2026) |
+
+## Vorschaubild für geteilte Links (Open Graph)
+
+| Angabe | Wert |
+|---|---|
+| Datei | `website/bilder/link_vorschau.png` |
+| Zeigt | Shop-Logo mit Unterzeile „papier. ideen. lieblingsstücke.“ auf hellem Grund (`#FAFAF7`), darunter „Demo-Shop · keine echten Bestellungen“ in Salbeigrün (`#3D5C4B`, Kontrast ca. 7 : 1) |
+| Verwendet | als `og:image` (Vorschaukarte z. B. in Teams) in `index.html` (Wurzel), `website/index.html`, `ueber-uns.html`, `faq.html`, `bildnachweis.html`; die Seiten selbst laden das Bild nicht; außerdem auf der Seite „Bildnachweis“ |
+| Herkunft | **aus dem KI-generierten Shop-Logo erzeugt, keine Produktfotos** (Logo: ChatGPT Plus, 25.11.2026, siehe oben) |
+| Original | `Logo/studio-leerzeile-logo-transparent.png` (1186 × 238) |
+| Änderungen | Logo auf 900 × 181 px verkleinert und mittig auf 1200 × 630 px gesetzt, Text in Segoe UI (Systemschrift, 28 px) ergänzt, als PNG gespeichert (PowerShell, System.Drawing), erstellt am 04.12.2026 |
+| Größe | 1200 × 630 px, 41 KB |
+| Alternativtext (`og:image:alt`) | Logo von studio.leerzeile mit der Unterzeile „papier. ideen. lieblingsstücke.“ auf hellem Grund |
+| Kennzeichnung | kein Hinweis „KI-generiert“ im Bild (Logo, kein fotorealistisches Bild); genannt auf der Seite „Bildnachweis“ |
+| Format | PNG statt WebP, weil Vorschaukarten (z. B. Teams) WebP nicht zuverlässig anzeigen |
 
 ## Noch offen
 
-- Herkunft von Logo und Favicon bestätigen.
 - Die Originale liegen in `bilder-original/` (nicht im Repository); nach dem Verschieben prüfen, dass `git status` sie nicht mehr anzeigt.

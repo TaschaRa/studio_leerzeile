@@ -3,6 +3,7 @@
 Demo-Shop **studio.leerzeile**: kleine Papeterie (Schreibwaren, Notizbücher, Ordnen, Geschenksets). Übungsprojekt; alle Produkte, Preise, Firmen- und Kundendaten sind erfunden. Konzept: `studio-leerzeile_Konzept-und-Anweisungen.md`.
 
 ## Dateiaufbau
+- `index.html` (Wurzel) – Einstieg für GitHub Pages: Weiterleitung ohne JavaScript (`<meta http-equiv="refresh">`) zu `website/index.html` plus Link „Weiter zum Shop“; CSP (`connect-src 'none'`, keine Skripte), `color-scheme`, Vorschaukarte (Open Graph)
 - `website/index.html` – Startseite (Inhalt und Struktur)
 - `website/ueber-uns.html` – Über uns
 - `website/impressum.html`, `website/datenschutz.html` – nur Platzhalter; `datenschutz.html` hat zusätzlich den Abschnitt „Statistik“ (`id="statistik"`, Ziel des Links im Banner)
@@ -36,7 +37,7 @@ Demo-Shop **studio.leerzeile**: kleine Papeterie (Schreibwaren, Notizbücher, Or
 - `Logo/` – Logo-Dateien (im HTML eingebunden über `../Logo/…`)
 - `Logo/favicon/` – Favicon-Dateien (im `<head>` aller Seiten eingebunden)
 - `website/bilder/` – **die Bilder der Website** (fertig: WebP, höchstens 300 KB, im HTML `bilder/…`, auf Produktseiten `../bilder/…`, in der CSS-Datei `../bilder/…`). Nur diese Bilder verlinken.
-  - Produktbilder heißen wie die Produktseite (Slug, klein, `_`): `fuellfederhalter_signature.webp`; Kategoriebilder `kategorie_schreiben.webp` usw.; Hero-Bilder `startseite_hero_papier_notizbuch.webp`, `ueber_uns_notizbuch_fuellfederhalter.webp`.
+  - Produktbilder heißen wie die Produktseite (Slug, klein, `_`): `fuellfederhalter_signature.webp`; Kategoriebilder `kategorie_schreiben.webp` usw.; Hero-Bilder `startseite_hero_papier_notizbuch.webp`, `ueber_uns_notizbuch_fuellfederhalter.webp`; Vorschaubild für geteilte Links `link_vorschau.png` (siehe „Vorschaukarte“).
   - Welche Datei zu welcher Artikelnummer gehört, steht in `js/shop.js` (`BILD`) und beim Erzeugen der Produktseiten (Slug).
 - `bilder-original/` – heruntergeladene bzw. erzeugte **Originale** (PNG, zugeschnittene Zwischenstände, später Nachweise als PDF). **Nicht im Repository** (steht in der `.gitignore`), nie im HTML verlinken.
 - `daten/bildliste.md` – **Bildliste**: Herkunft, Bedingungen, Änderungen und Alternativtext je Bild (intern); die öffentliche Fassung ist `website/bildnachweis.html`.
@@ -89,6 +90,7 @@ Der Ordner `Logo` bleibt im Projektordner; Pfade nicht verändern. Bilder für d
 - **Alternativtext:** Bedeutung statt wörtlicher Beschreibung, knapp, das Wichtigste zuerst, **ohne** „Bild von“/„Foto von“, ohne Suchbegriffe-Liste. Reine Dekoration (Hintergrund, Zierlinie, Logo-Wiederholung im Fuß) bekommt `alt=""`. Ein Bild hat überall denselben Alternativtext (Quelle: `image_alt` in `produkte.json`, Kacheln in `js/shop.js`).
 - **Nur eigene Dateien:** Alle Bilder liegen im Projekt (`website/bilder/`), keine Bilder von fremden Servern.
 - **Erzeugen neuer Bilder:** Originale in `bilder-original/`, fertige Bilder daraus in `website/bilder/`; Originale und Nachweis-PDFs gehören nicht ins Repository.
+- **Vorschaukarte (Open Graph, z. B. Teams):** Block mit `description`, `og:type` (website), `og:locale` (de_DE), `og:site_name`, `og:title`, `og:description`, `og:url`, `og:image` (+ `:type`, `:width`, `:height`, `:alt`) und `twitter:card` (summary_large_image) direkt nach dem `<title>` in der Wurzel-`index.html` (geteilte Adresse `https://taschara.github.io/studio_leerzeile/`), `website/index.html`, `ueber-uns.html`, `faq.html`, `bildnachweis.html` – je mit eigenem Titel, Text und `og:url`. Adressen absolut mit `https://taschara.github.io/studio_leerzeile/…`. **Nicht** in `impressum.html` (sonst übernimmt das Erzeugungsskript den Block in alle Produktseiten). Bild `website/bilder/link_vorschau.png`: 1200 × 630 px, PNG (Vorschaukarten zeigen WebP nicht zuverlässig), höchstens 300 KB, aus dem Logo erzeugt, keine Produktfotos, mit „Demo-Shop · keine echten Bestellungen“. `og:image` ist nur ein Verweis – CSP und Datenschutz ändern sich dadurch nicht.
 - Im Fußbereich jeder Seite der dezente Hinweis „Produktbilder KI-generiert · Beispielbilder; Farben können abweichen.“ (klein, Salbeigrün). Auf der Produktseite zusätzlich unter dem Bild: ein Bild für alle Farbvarianten – nie so tun, als zeige das Foto die gewählte Farbe.
 - Farbwahl: gewählte Farbe mit Ring in Textfarbe (kein Terrakotta), Farbfelder mindestens 44 px, Farbname immer auch als Text.
 - Desktop (ab 901 px): Kopfzeile bleibt beim Scrollen oben stehen (Demo-Hinweis scrollt weg); das Logo führt auf der Startseite nach oben, auf Unterseiten zur Startseite. Am Handy scrollt die Kopfzeile normal mit.
