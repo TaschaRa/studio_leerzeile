@@ -315,7 +315,7 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid rgba(61,92,75,.3);f
     </tbody>
   </table>
   </div>
-    <div class="notizen"><p>Bewusst <strong>nicht</strong> gespeichert: Geburtsdatum, Telefon, Passwort. Die E-Mail-Adresse liegt beim Login-Dienst, nicht in <code>profiles</code>.</p><p><code>city</code> und <code>postal_code</code> sind <strong>optional</strong>, damit das Anlegen des Profils beim Registrieren nie scheitert (siehe Abschnitt 7). Pflicht sind Ort und PLZ erst in der Bestellung (<code>orders.ship_city</code>, <code>orders.ship_postal_code</code>).</p></div>
+    <div class="notizen"><p>Bewusst <strong>nicht</strong> gespeichert: Geburtsdatum, Telefon, Passwort. Die E-Mail-Adresse liegt beim Login-Dienst, nicht in <code>profiles</code>.</p><p><code>city</code> und <code>postal_code</code> sind <strong>optional</strong>, damit das Anlegen des Profils beim Registrieren nie scheitert (siehe Abschnitt 7). Pflicht sind Ort und PLZ erst in der Bestellung (<code>orders.ship_city</code>, <code>orders.ship_postal_code</code>).</p><p>Die Kundin pflegt <code>street</code>, <code>postal_code</code> und <code>city</code> selbst unter „Mein Konto“ (Liefer- und Rechnungsadresse): alle drei oder keine. Die Website begrenzt Straße und Ort auf 100 Zeichen; in der Datenbank gibt es dafür keine Regel (nur die PLZ-Regel oben).</p></div>
     <h4>Beziehungen</h4>
     <ul><li>Ein Login-Konto hat genau ein Profil. Ein Profil gehört zu genau einem Login-Konto.</li><li>Ein Profil gibt null bis viele Bestellungen auf. Eine Bestellung gehört zu genau einem Profil.</li></ul>
 <p class="klein">Beim Löschen:</p><ul class="klein"><li><code>profiles.id</code> → <code>Konto beim Login-Dienst (`auth.users.id`)</code>: <strong>mitlöschen</strong> (<code>cascade</code>). 1:1-Verbindung. Wird ein Konto ohne Bestellungen gelöscht, verschwindet auch das Profil. Hat das Profil Bestellungen, verhindert <code>orders.customer_id</code> (<code>restrict</code>) das Löschen – die Bestellungen bleiben geschützt (siehe offene Frage „Löschwunsch“).</li><li><code>orders.customer_id</code> → <code>profiles.id</code>: <strong>verhindern</strong> (<code>restrict</code>). Bestellungen müssen aufbewahrt werden (Belege). Ein Profil mit Bestellungen kann nicht einfach gelöscht werden.</li></ul>
@@ -373,7 +373,7 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid rgba(61,92,75,.3);f
   </section>
 
   <section class="tabelle" id="t-events" aria-labelledby="h-events">
-    <h3 id="h-events"><code>events</code> <span class="untertitel">Nutzungsereignisse (Vorschau für Donnerstag)</span></h3>
+    <h3 id="h-events"><code>events</code> <span class="untertitel">Nutzungsereignisse (Statistik)</span></h3>
     <p class="zweck">Anonyme Nutzungsereignisse für Auswertungen, ohne Bezug zu Personen.</p>
     <div class="tabelle-rahmen" role="region" aria-label="Spalten der Tabelle events" tabindex="0">
   <table>
@@ -381,20 +381,19 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid rgba(61,92,75,.3);f
     <thead><tr><th scope="col">Spalte</th><th scope="col">Datentyp</th><th scope="col">Regel</th><th scope="col">Beispielwert</th></tr></thead>
     <tbody>
       <tr><th scope="row"><code>id</code></th><td>bigint</td><td>Primärschlüssel; fortlaufend</td><td>1</td></tr>
-      <tr><th scope="row"><code>event</code></th><td>text</td><td>Pflicht; einer von sechs festen Namen: <code>page_view</code>, <code>view_item</code>, <code>add_to_cart</code>, <code>remove_from_cart</code>, <code>begin_checkout</code>, <code>purchase</code> (Vorschlag, wird Donnerstag festgelegt)</td><td>add_to_cart</td></tr>
-      <tr><th scope="row"><code>occurred_at</code></th><td>timestamptz</td><td>Standard jetzt</td><td>2026-11-29 16:21:07+01</td></tr>
-      <tr><th scope="row"><code>session_id</code></th><td>text</td><td>Pflicht; zufällige Sitzungskennung, keine Kunden-ID</td><td>s_7f3a9c</td></tr>
-      <tr><th scope="row"><code>page</code></th><td>text</td><td>optional; nur der Pfad, ohne Parameter</td><td>/website/produkte/fuellfederhalter_signature.html</td></tr>
-      <tr><th scope="row"><code>item_id</code></th><td>text</td><td>optional; SKU</td><td>ST-SCH-001-AN</td></tr>
-      <tr><th scope="row"><code>item_name</code></th><td>text</td><td>optional</td><td>Füllfederhalter „Signature“</td></tr>
-      <tr><th scope="row"><code>quantity</code></th><td>integer</td><td>optional</td><td>1</td></tr>
-      <tr><th scope="row"><code>value_cents</code></th><td>integer</td><td>optional, ≥ 0</td><td>5990</td></tr>
-      <tr><th scope="row"><code>transaction_id</code></th><td>text</td><td>optional; nur bei <code>purchase</code></td><td>–</td></tr>
-      <tr><th scope="row"><code>items</code></th><td>jsonb</td><td>optional; Positionen bei <code>purchase</code></td><td>–</td></tr>
+      <tr><th scope="row"><code>event</code></th><td>text</td><td>Pflicht; einer von sechs festen Namen: <code>page_view</code>, <code>view_item</code>, <code>add_to_cart</code>, <code>remove_from_cart</code>, <code>view_cart</code>, <code>purchase</code></td><td>add_to_cart</td></tr>
+      <tr><th scope="row"><code>occurred_at</code></th><td>timestamptz</td><td>Pflicht; setzt die Datenbank (Standard jetzt), nie der Browser</td><td>2026-12-04 16:21:07+01</td></tr>
+      <tr><th scope="row"><code>session_id</code></th><td>uuid</td><td>Pflicht; zufällige Sitzungskennung aus dem Browser-Tab, keine Kunden-ID</td><td>3f6c2a1e-8b4d-4c9e-9a7f-2d1b5e8c4a90</td></tr>
+      <tr><th scope="row"><code>page</code></th><td>text</td><td>optional; nur der Pfad ab <code>/website/</code>, ohne <code>?</code> und <code>#</code>, höchstens 200 Zeichen</td><td>/website/produkte/fuellfederhalter_signature.html</td></tr>
+      <tr><th scope="row"><code>item_id</code></th><td>text</td><td>optional; Produkt-ID (Form wie <code>products.id</code>)</td><td>ST-SCH-001</td></tr>
+      <tr><th scope="row"><code>item_variant</code></th><td>text</td><td>optional; SKU, beginnt mit <code>item_id</code> + <code>-</code></td><td>ST-SCH-001-AN</td></tr>
+      <tr><th scope="row"><code>quantity</code></th><td>integer</td><td>optional; 1 bis 10</td><td>1</td></tr>
+      <tr><th scope="row"><code>value_cents</code></th><td>integer</td><td>optional; 0 bis 1.000.000</td><td>5990</td></tr>
+      <tr><th scope="row"><code>transaction_id</code></th><td>text</td><td>optional; nur bei <code>purchase</code>, Form <code>demo-&lt;uuid&gt;</code></td><td>demo-9c1e…</td></tr>
     </tbody>
   </table>
   </div>
-    <div class="notizen"><p><strong>Bewusst ohne Fremdschlüssel und ohne Kunden-ID:</strong> Ereignisse sollen keiner Person zugeordnet werden können.</p><p>Ereignisse werden <strong>nach 30 Tagen gelöscht</strong>.</p><p><strong>Ab Montag</strong> kommt eine Spalte für die A/B-Variante hinzu (Name und Werte dann hier eintragen).</p></div>
+    <div class="notizen"><p>Festgelegt am 2026-12-04, Einzelheiten in <code>implementierungsplan.md</code>. Eine Zeile = ein Ereignis aus dem Browser, nur mit Einwilligung.</p><p><strong>Felder je Ereignis</strong> (alle anderen Felder bleiben leer):</p><p>  <code>page_view</code> – <code>page</code>;</p><p>  <code>view_item</code> – <code>page</code>, <code>item_id</code>;</p><p>  <code>add_to_cart</code> und <code>remove_from_cart</code> – <code>item_id</code>, <code>item_variant</code>, <code>quantity</code> (bei <code>remove_from_cart</code> die entfernte Stückzahl), <code>value_cents</code>;</p><p>  <code>view_cart</code> – <code>page</code>, <code>value_cents</code> (Warenwert);</p><p>  <code>purchase</code> – eine Zeile je Artikel mit <code>item_id</code>, <code>item_variant</code>, <code>quantity</code>, <code>value_cents</code> und derselben <code>transaction_id</code> für alle Zeilen einer Bestellung.</p><p><strong>Bewusst ohne Fremdschlüssel und ohne Kunden-ID:</strong> Ereignisse sollen keiner Person zugeordnet werden können. <code>item_id</code> zeigt nicht per Fremdschlüssel auf <code>products</code>, damit ein Ereignis nie am Produkt hängt (Produkte werden ohnehin nie gelöscht).</p><p><strong>Nie gespeichert:</strong> Namen, E-Mail, IP-Adresse, Konto-ID, Eingaben aus Feldern, Parameter der Adresse, Herkunftsseite (<code>referrer</code>), Produktname (kommt aus <code>products</code>).</p><p><strong>Einwilligung</strong> liegt nur im Browser (<code>localStorage</code>), nie in der Datenbank. Ohne Einwilligung kommt keine Zeile an.</p><p>Ereignisse werden <strong>nach 30 Tagen gelöscht</strong> (täglicher Zeitauftrag); der Admin kann zusätzlich alle löschen.</p><p><strong>Ab Montag</strong> kommt eine Spalte für die A/B-Variante hinzu (Name und Werte dann hier eintragen).</p></div>
     <h4>Beziehungen</h4>
     <p>Keine Beziehungen zu anderen Tabellen.</p>
   </section>
@@ -412,14 +411,15 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid rgba(61,92,75,.3);f
       <tr><th scope="row"><code>profiles</code></th><td>–</td><td>eigenes lesen; ändern nur Vorname, Nachname, Straße, Ort und PLZ (nicht die Rolle)</td><td>alle lesen</td></tr>
       <tr><th scope="row"><code>orders</code></th><td>–</td><td>eigene lesen (anlegen kommt später)</td><td>alle lesen</td></tr>
       <tr><th scope="row"><code>order_items</code></th><td>–</td><td>eigene lesen (anlegen kommt später)</td><td>alle lesen</td></tr>
-      <tr><th scope="row"><code>events</code></th><td>anlegen, nur mit Einwilligung</td><td>anlegen, nur mit Einwilligung</td><td>lesen, nach 30 Tagen löschen</td></tr>
+      <tr><th scope="row"><code>events</code></th><td>anlegen, nur mit Einwilligung</td><td>anlegen, nur mit Einwilligung</td><td>lesen und löschen; legt selbst nichts an (sendet keine Ereignisse)</td></tr>
     </tbody>
   </table>
   </div>
   <blockquote><p>Versteckt ist nicht geschützt: Der Schlüssel zur Datenbank steht öffentlich im Code der Seite. Schützen können nur Regeln in der Datenbank; die werden ab morgen eingerichtet.</p></blockquote>
 <p><strong>Entscheidung:</strong> Die Rolle steht nur in <code>profiles</code> und wird von niemandem über die Website geändert, auch nicht vom Admin. Admin-Konten legt die Betreiberin im SQL Editor an (<code>supabase/admin.sql</code>).</p>
 <p><strong>Entscheidung:</strong> Bestellungen anlegen und den Status ändern kommen später (Bonus). Heute gibt es keine Schreibrechte auf <code>orders</code> und <code>order_items</code>.</p>
-<p>Anmerkungen: <code>categories</code> hat keine Spalte <code>active</code>; Kategorien sind immer lesbar. Löschen ist für Shop-Daten in keiner Rolle vorgesehen: Niemand löscht Produkte oder Varianten, sie werden nur auf <code>active = false</code> gesetzt. Ist ein Produkt ausgeblendet, sind auch seine Varianten (SKU, Farbe, Bestand) für Besucher und Kunden nicht mehr sichtbar; der Admin sieht weiterhin alles. <code>events</code> kommt am Donnerstag dazu.</p>
+<p>Anmerkungen: <code>categories</code> hat keine Spalte <code>active</code>; Kategorien sind immer lesbar. Löschen ist für Shop-Daten in keiner Rolle vorgesehen: Niemand löscht Produkte oder Varianten, sie werden nur auf <code>active = false</code> gesetzt. Ist ein Produkt ausgeblendet, sind auch seine Varianten (SKU, Farbe, Bestand) für Besucher und Kunden nicht mehr sichtbar; der Admin sieht weiterhin alles.</p>
+<p>**Entscheidung (Statistik, <code>events</code>):** Besucher und Kunden dürfen nur anlegen, nie lesen, ändern oder löschen. Der Admin darf lesen und löschen (z. B. Testdaten), aber nicht anlegen: Wer als Admin angemeldet ist, sendet keine Ereignisse. Ändern darf niemand. Zusätzlich löscht ein täglicher Zeitauftrag alles, was älter als 30 Tage ist. <code>events</code> ist die einzige Tabelle, in der gelöscht wird.</p>
 
   <h2 id="fragen">Entscheidungen und offene Fragen</h2>
   <p><strong>Entschieden – Gastbestellung:</strong> Ein Konto ist Pflicht (<code>orders.customer_id</code> ist Pflicht). Die Gast-Kasse der Demo bleibt bis zum Login eine reine Demo ohne Speicherung.</p>
@@ -428,7 +428,7 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid rgba(61,92,75,.3);f
     <li><strong>Bestand:</strong> Der Bestand (<code>product_variants.stock</code>) soll später <strong>per Regel in der Datenbank</strong> bei einer Bestellung sinken. Offen: Was passiert bei Storno (Bestand zurückbuchen?) und wenn der Bestand nicht reicht (Bestellung ablehnen)?</li>
     <li><strong>Nie löschen:</strong> Produkte und Varianten werden nie gelöscht, nur <code>active = false</code>. Offen: Gilt das auch für Kategorien (bisher ohne <code>active</code>-Spalte)?</li>
     <li><strong>Löschwunsch eines Kunden (Datenschutz):</strong> Bestellungen müssen aufbewahrt werden, deshalb verhindert <code>orders.customer_id</code> das Löschen des Profils. Offen: Profil stattdessen anonymisieren (Name und Adresse leeren) und Login-Konto löschen? Was passiert mit den Adresskopien in <code>orders</code> nach Ablauf der Aufbewahrungsfrist?</li>
-    <li><strong>Events:</strong> die sechs Ereignisnamen und die Einwilligung (wie wird sie abgefragt und gespeichert?) werden Donnerstag festgelegt; A/B-Spalte ab Montag.</li>
+    <li><strong>Events – A/B-Spalte:</strong> kommt ab Montag. (Entschieden am 2026-12-04: die sechs Ereignisnamen und die Einwilligung im Browser, siehe <code>events</code> und <code>implementierungsplan.md</code>.)</li>
   </ol>
 
   <footer>

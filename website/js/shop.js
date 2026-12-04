@@ -200,6 +200,12 @@
     zaehlerAktualisieren(liste);
   }
 
+  /* Statistik (js/statistik.js): sendet nur mit Einwilligung, nie Eingaben oder Personendaten.
+     Fehlt statistik.js (z. B. admin.html), passiert nichts. */
+  function statistik(ereignisse) {
+    if (window.studioStatistik) window.studioStatistik.senden(ereignisse);
+  }
+
   /* legt Menge hinzu, höchstens 10 Stück je Artikel und nie mehr als der (Demo-)Lagerbestand.
      artikel = { sku, produkt_id, name, farbe, preis_cent, bestand, seite } */
   function hinzufuegen(artikel, menge) {
@@ -220,6 +226,10 @@
       a.menge = neu;
       liste.push(a);
       warenkorbSpeichern(liste);
+    }
+    if (neu > vorher) {   /* nur, wenn wirklich etwas dazukam */
+      statistik([{ event: 'add_to_cart', item_id: a.produkt_id, item_variant: a.sku,
+        quantity: neu - vorher, value_cents: a.preis_cent * (neu - vorher) }]);
     }
     return { gewuenscht: menge, hinzu: Math.max(0, neu - vorher), menge: neu, max: max, bestand: a.bestand, farbe: a.farbe };
   }
@@ -697,8 +707,20 @@
           plus.disabled = menge >= max;
         }
 
+        /* Statistik: weniger Stück (− oder Eingabe) bzw. Entfernen = remove_from_cart mit der entfernten Stückzahl */
+        var imKorb = pos.menge;
+        function wenigerMelden(neu) {
+          var weg = imKorb - neu;
+          if (weg > 0) {
+            statistik([{ event: 'remove_from_cart', item_id: pos.produkt_id, item_variant: pos.sku,
+              quantity: weg, value_cents: pos.preis_cent * weg }]);
+          }
+          imKorb = neu;
+        }
+
         function mengeAendern(gewuenscht) {
           var neu = mengeSetzen(pos.sku, gewuenscht);
+          wenigerMelden(neu);
           mengenfeld.value = String(neu);
           zeilensumme.textContent = euro(pos.preis_cent * neu);
           knoepfeAnpassen(neu);
@@ -715,6 +737,7 @@
 
         entfernenKnopf.addEventListener('click', function () {
           entfernen(pos.sku);
+          wenigerMelden(0);
           meldung(wer + ' wurde entfernt.');
           if (!warenkorbLesen().length) { zeichnen(); titel.focus(); return; }
           var naechster = li.nextElementSibling || li.previousElementSibling;
@@ -735,13 +758,18 @@
 
     warenkorbNeuZeichnen = function () { meldung(''); zeichnen(); };
     zeichnen();
+
+    /* Statistik: Warenkorb angesehen – einmal je geladener Seite, nur wenn er nicht leer ist */
+    var start = warenkorbLesen();
+    if (start.length) statistik([{ event: 'view_cart', value_cents: summenBerechnen(start).warenwert }]);
   }
 
   /* ---------- Kasse (kasse.html): Gast-Bestellung als Demo ----------
      Datenbasis: dieselben gespeicherten Artikel wie im Warenkorb (warenkorbLesen) und dieselbe
      Berechnung (summenBerechnen). Die Preise stammen aus der Datenbank (beim Hinzufügen auf Startseite
      oder Produktseite übernommen) – Kasse und Warenkorb fragen die Datenbank nicht, shopdaten.js wird nicht gebraucht.
-     Datenschutz: KEIN <form>, kein Absenden, kein Netzwerk, kein Speichern der Eingaben.
+     Datenschutz: KEIN <form>, kein Absenden, kein Speichern der Eingaben; Netzwerk nur für Statistik-Ereignisse
+     mit Einwilligung (js/statistik.js), nie mit Eingaben.
      Felder gibt es nur mit JavaScript; Enter löst nichts aus. */
   var KASSE_FELDER = [
     { id: 'kasse-name', label: 'Name', wert: 'Max Mustermann',
@@ -848,7 +876,17 @@
 
       knopf.addEventListener('click', function () {
         if (!pruefen()) return;
-        /* Demo: nichts wird gesendet oder gespeichert – Eingaben sofort verwerfen */
+        /* Statistik: eine Zeile je Artikel mit gemeinsamer Bestellnummer – nur Artikel aus dem Warenkorb,
+           nie die Eingaben aus den Feldern */
+        var artikel = warenkorbLesen();
+        var nummer = window.studioStatistik && window.studioStatistik.bestellnummer();
+        if (nummer && artikel.length) {
+          statistik(artikel.map(function (pos) {
+            return { event: 'purchase', item_id: pos.produkt_id, item_variant: pos.sku,
+              quantity: pos.menge, value_cents: pos.preis_cent * pos.menge, transaction_id: nummer };
+          }));
+        }
+        /* Demo: die Eingaben werden weder gesendet noch gespeichert – sofort verwerfen */
         felderLeeren();
         warenkorbSpeichern([]);   /* Warenkorb leeren, Zähler → 0 */
         ziel.textContent = '';
@@ -869,8 +907,8 @@
 
       return el('section', { class: 'kasse-angaben', 'aria-labelledby': 'kasse-titel-angaben' }, [
         el('h2', { id: 'kasse-titel-angaben', text: 'Ihre Angaben (Beispieldaten)', 'data-einfach': 'Ihre Daten (nur Beispiele)' }),
-        el('p', { class: 'demo-box kasse-hinweis', text: 'Demo: Bitte nur erfundene Angaben verwenden. Es wird nichts gespeichert und nichts gesendet.',
-          'data-einfach': 'Das ist nur eine Übung. Bitte geben Sie keine echten Daten ein. Wir speichern nichts. Wir schicken nichts weg.' }),
+        el('p', { class: 'demo-box kasse-hinweis', text: 'Demo: Bitte nur erfundene Angaben verwenden. Ihre Angaben werden nicht gespeichert und nicht gesendet.',
+          'data-einfach': 'Das ist nur eine Übung. Bitte geben Sie keine echten Daten ein. Wir speichern Ihre Angaben nicht. Wir schicken Ihre Angaben nicht weg.' }),
         el('p', { class: 'kasse-einleitung', text: 'Sie können die Demo-Kasse ohne Kundenkonto und ohne Anmeldung ausprobieren.',
           'data-einfach': 'Sie können die Demo-Kasse ohne Anmeldung ausprobieren. Sie brauchen kein Konto.' }),
         fehlerBox

@@ -284,6 +284,36 @@ section{padding:clamp(60px,9vw,130px) 0;}
 .fuss li{margin-bottom:0;font-size:16px;}
 .fuss li a{display:inline-flex;align-items:center;min-height:44px;color:var(--anthrazit);text-decoration:none;}
 .fuss li a:hover{color:var(--terrakotta);text-decoration:underline;text-underline-offset:4px;}
+/* Fußlink „Datenschutz-Einstellungen“ (Schaltfläche, sieht aus wie die Links daneben; nur mit JavaScript sichtbar) */
+.fuss li[hidden],.datenschutz-einstellungen[hidden]{display:none;}
+.datenschutz-einstellungen{
+  display:inline-flex;align-items:center;min-height:44px;padding:0;
+  background:none;border:0;cursor:pointer;
+  font:inherit;color:var(--anthrazit);text-align:left;
+}
+.datenschutz-einstellungen:hover{color:var(--terrakotta);text-decoration:underline;text-underline-offset:4px;}
+
+/* Statistik-Banner (js/statistik.js): bleibt unten im Blick, verdeckt am Seitenende nichts (sticky statt fixed) */
+.statistik-banner{
+  position:sticky;bottom:0;z-index:50;
+  background:var(--weiss);border-top:1px solid var(--salbei);
+  box-shadow:0 -6px 24px rgba(22,22,22,.08);
+}
+.statistik-banner-innen{max-width:1240px;margin:0 auto;padding:18px var(--rand) 20px;}
+.statistik-banner h2{font-family:var(--serif);font-size:20px;font-weight:normal;margin:0 0 6px;}
+.statistik-banner h2:focus{outline:none;}
+.statistik-banner h2:focus-visible{outline:2px solid var(--terrakotta);outline-offset:4px;}
+.statistik-banner p{font-size:16px;line-height:1.5;margin:0 0 10px;max-width:78ch;}
+.statistik-banner .statistik-banner-wahl{color:var(--salbei);}
+.statistik-banner p .textlink{display:inline;min-height:0;}   /* Link im Fließtext: keine 44-px-Zeile */
+.statistik-banner-knoepfe{display:flex;flex-wrap:wrap;gap:12px;}
+.statistik-banner-knoepfe .knopf{min-height:44px;min-width:150px;padding:12px 24px;}
+.statistik-banner.oben{position:static;border-top:0;border-bottom:1px solid var(--salbei);box-shadow:none;}
+@media (max-width:600px){
+  .statistik-banner-innen{padding:14px var(--rand) 16px;}
+  .statistik-banner p{font-size:16px;line-height:1.45;}
+  .statistik-banner-knoepfe .knopf{flex:1 1 0;min-width:0;padding:12px 10px;}
+}
 
 .riesenmarke{margin:clamp(40px,6vw,72px) var(--rand) 0;display:flex;justify-content:center;}
 .riesenmarke img{width:clamp(160px,18vw,240px);}
@@ -309,6 +339,9 @@ section{padding:clamp(60px,9vw,130px) 0;}
 }
 .textspalte{max-width:58ch;margin:0 auto;}
 .textspalte p{margin:0 0 1.2em;}
+.textspalte h2{font-family:var(--serif);font-weight:normal;font-size:clamp(22px,2.4vw,28px);margin:2em 0 .6em;}
+.textliste{margin:0 0 1.2em;padding-left:1.2em;}
+.textliste li{margin-bottom:.6em;}
 .unterseite .ende{text-align:center;margin:clamp(32px,4vw,48px) 0 0;}
 /* Textlink mit ausreichend großer Tippfläche */
 .textlink{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px;}
@@ -491,6 +524,7 @@ section{padding:clamp(60px,9vw,130px) 0;}
 .konto-abschnitt h2{font-size:26px;margin:0 0 16px;}
 .konto-daten{margin:0 0 16px;padding-top:16px;}
 .konto-daten dd{margin:0;overflow-wrap:anywhere;}
+.konto-form .wk-status{text-align:left;max-width:none;margin:8px 0 0;}
 /* Admin-Seite (admin.html): Karten untereinander, kein seitliches Scrollen */
 .admin-bereich{max-width:760px;}
 .admin-liste{list-style:none;margin:0;padding:0;display:grid;gap:20px;}
@@ -507,6 +541,58 @@ section{padding:clamp(60px,9vw,130px) 0;}
 .admin-kunde .konto-daten{margin:0;}
 .admin-kein-zugriff{font-family:var(--serif);font-size:26px;text-align:center;margin:24px 0;}
 @media (max-width:600px){ .admin-felder{grid-template-columns:minmax(0,1fr);} }
+
+/* Reiter der Admin-Seite: Produkte · Kundenkonten · Statistik (gewählt = Linie in Textfarbe, kein Terrakotta) */
+.admin-reiter{display:flex;flex-wrap:wrap;gap:0 8px;border-bottom:1px solid var(--salbei);margin:0 0 28px;}
+.admin-reiter-knopf{
+  min-height:44px;padding:10px 14px;margin-bottom:-1px;
+  background:none;border:0;border-bottom:3px solid transparent;cursor:pointer;
+  font-family:var(--sans);font-size:16px;color:var(--salbei);
+}
+.admin-reiter-knopf:hover{color:var(--anthrazit);}
+.admin-reiter-knopf[aria-selected="true"]{color:var(--anthrazit);border-bottom-color:var(--anthrazit);}
+.admin-reiter-knopf:focus-visible{outline:2px solid var(--terrakotta);outline-offset:-2px;}
+.admin-tafel:focus{outline:none;}
+.admin-tafel:focus-visible{outline:2px solid var(--terrakotta);outline-offset:4px;}
+.admin-tafel[hidden]{display:none;}
+
+/* Statistik-Reiter */
+.statistik-titel{font-size:22px;margin:0 0 8px;}
+.statistik-kennzahlen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 16px;}
+.statistik-kennzahlen div{background:var(--flaeche);padding:14px 16px;min-width:0;}
+.statistik-kennzahlen dt{font-size:16px;color:var(--salbei);margin:0 0 4px;}
+.statistik-kennzahlen dd{margin:0;font-family:var(--serif);font-size:26px;overflow-wrap:anywhere;}
+.statistik-kennzahlen .statistik-wenig{display:block;font-family:var(--sans);font-size:16px;}
+.statistik-kennzahlen .statistik-anteil{display:block;font-family:var(--sans);font-size:16px;}
+.statistik-wenig{color:var(--salbei);}
+.statistik-erklaerung{margin:0;padding-left:1.2em;font-size:16px;}
+.statistik-erklaerung li{margin-bottom:4px;}
+.statistik-trichter{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:stufe;}
+.statistik-trichter li{display:grid;gap:4px;font-size:16px;}
+.statistik-stufe{font-weight:600;}
+.statistik-balken-spur{display:block;height:10px;background:var(--flaeche);}
+.statistik-balken{display:block;height:100%;background:var(--salbei);}
+.statistik-produkt{font-size:20px;margin:0 0 4px;overflow-wrap:anywhere;}
+.statistik-tabelle{overflow-x:auto;max-width:100%;}
+.statistik-tabelle:focus-visible{outline:2px solid var(--terrakotta);outline-offset:2px;}
+.statistik-tabelle table{border-collapse:collapse;width:100%;font-size:16px;}
+.statistik-tabelle th,.statistik-tabelle td{padding:8px 10px;border-bottom:1px solid var(--flaeche);text-align:right;white-space:nowrap;}
+.statistik-tabelle th:first-child{text-align:left;}
+.statistik-tabelle thead th{color:var(--salbei);font-weight:normal;border-bottom-color:var(--salbei);}
+.statistik-tabelle tbody th{font-weight:normal;}
+.statistik-knoepfe{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 16px;}
+.statistik-knoepfe .knopf{min-height:44px;}
+.statistik-rueckfrage{border:2px solid var(--anthrazit);background:var(--weiss);padding:16px 18px;margin:0 0 16px;}
+.statistik-rueckfrage[hidden],.statistik-knoepfe .knopf[hidden]{display:none;}
+.statistik-frage{font-size:16px;margin:0 0 12px;}
+.statistik-frage:focus{outline:none;}
+.statistik-frage:focus-visible{outline:2px solid var(--terrakotta);outline-offset:4px;}
+.admin-tafel .wk-status{text-align:left;max-width:none;margin:0 0 12px;}
+.admin-tafel .wk-status:empty{min-height:0;margin:0;}
+@media (max-width:600px){
+  .statistik-kennzahlen{grid-template-columns:minmax(0,1fr);}
+  .admin-reiter-knopf{padding:10px 10px;}
+}
 .kasse-aktion{margin:8px 0 0;}
 .kasse-aktion .knopf{min-height:48px;}
 

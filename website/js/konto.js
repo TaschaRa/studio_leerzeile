@@ -30,6 +30,12 @@
     allgemein: 'Das hat leider nicht geklappt. Bitte versuchen Sie es noch einmal.'
   };
 
+  /* Admin-Merker (gesetzt von js/admin.js) löschen: beim Abmelden und bei jeder neuen Anmeldung –
+     sonst würde ein später angemeldetes Kundenkonto in diesem Browser keine Statistik senden */
+  function adminMerkerLoeschen() {
+    try { window.localStorage.removeItem('studio-leerzeile-admin'); } catch (e) { /* Speicher gesperrt */ }
+  }
+
   /* ---------- Hilfen ---------- */
   function el(tag, attribute, kinder) {
     var e = document.createElement(tag);
@@ -84,6 +90,7 @@
       });
       if (f.typ === 'email') eingabe.setAttribute('inputmode', 'email');
       if (f.max) eingabe.setAttribute('maxlength', String(f.max));
+      if (f.inputmode) eingabe.setAttribute('inputmode', f.inputmode);
       var fehlerText = el('p', { class: 'feld-fehler', id: fehlerId, hidden: '' });
       var box = el('div', { class: 'kasse-feld' }, [
         el('label', { for: f.id, text: f.label }),
@@ -190,6 +197,7 @@
     ], 'Anmelden', function (w) {
       return db.auth.signInWithPassword({ email: w['anmelden-email'], password: w['anmelden-passwort'] }).then(function (antwort) {
         if (antwort.error || !antwort.data || !antwort.data.session) return fehlerSatz(antwort.error || { status: 400 }, 'anmelden');
+        adminMerkerLoeschen();
         window.location.href = 'konto.html';
         return '';
       });
@@ -220,7 +228,7 @@
         options: { data: { first_name: w['reg-vorname'], last_name: w['reg-nachname'] } }   /* → Trigger legt das Profil an */
       }).then(function (antwort) {
         if (antwort.error) return fehlerSatz(antwort.error, 'registrieren');
-        if (antwort.data && antwort.data.session) { window.location.href = 'konto.html'; return ''; }
+        if (antwort.data && antwort.data.session) { adminMerkerLoeschen(); window.location.href = 'konto.html'; return ''; }
         return TEXT.registrierenNicht;   /* keine Anmeldung erhalten – neutral bleiben */
       });
     });
@@ -271,9 +279,76 @@
       });
     });
 
+    /* ---------- Liefer- und Rechnungsadresse (profiles: street, postal_code, city) ----------
+       Nur in der Datenbank, nie im Browser-Speicher. Alle drei Felder oder keines (leer = Adresse löschen).
+       autocomplete="off": der Browser soll keine echte Adresse einsetzen (Übungs-Shop). */
+    var adresseStand = null;   /* letzter bestätigter Stand aus der Datenbank */
+    var adresse;
+    function adresseWerte() {
+      return adresse.teile.map(function (x) { return x.eingabe.value.trim(); });
+    }
+    function adresseLeer() { return adresseWerte().every(function (v) { return !v; }); }
+    function textFeldPruefen(was) {
+      return function (v) {
+        if (adresseLeer()) return '';
+        if (!v) return 'Bitte geben Sie ' + was + ' ein.';
+        if (v.length < 2) return 'Bitte geben Sie mindestens 2 Zeichen ein.';
+        return v.length > 100 ? 'Bitte geben Sie höchstens 100 Zeichen ein.' : '';
+      };
+    }
+    var adresseStatus = el('p', { class: 'wk-status', role: 'status' });
+
+    adresse = formular([
+      { id: 'konto-strasse', label: 'Straße und Hausnummer', max: 100, pruefen: textFeldPruefen('die Straße und Hausnummer') },
+      { id: 'konto-plz', label: 'Postleitzahl', max: 5, inputmode: 'numeric',
+        pruefen: function (v) {
+          if (adresseLeer()) return '';
+          if (!v) return 'Bitte geben Sie die Postleitzahl ein.';
+          return /^[0-9]{5}$/.test(v) ? '' : 'Die Postleitzahl hat genau 5 Ziffern, zum Beispiel 12345.';
+        } },
+      { id: 'konto-ort', label: 'Ort', max: 100, pruefen: textFeldPruefen('den Ort') }
+    ], 'Adresse speichern', function (w) {
+      adresseStatus.textContent = '';
+      var leer = !w['konto-strasse'] && !w['konto-plz'] && !w['konto-ort'];
+      var neu = leer ? { street: null, postal_code: null, city: null }
+        : { street: w['konto-strasse'], postal_code: w['konto-plz'], city: w['konto-ort'] };
+      function gleich(a, b) { return a && b && a.street === b.street && a.postal_code === b.postal_code && a.city === b.city; }
+      if (gleich(neu, adresseStand)) { adresseStatus.textContent = 'Keine Änderung – es wurde nichts gespeichert.'; return ''; }
+      var nichtGespeichert = 'Die Adresse wurde nicht gespeichert. Bitte versuchen Sie es noch einmal.';
+
+      /* 1. ändern – es muss genau eine Zeile (die eigene) zurückkommen; 2. neu lesen und vergleichen */
+      return db.from('profiles').update(neu).eq('id', nutzer.id).select('id').then(function (r) {
+        if (r.error || !Array.isArray(r.data) || r.data.length !== 1 || r.data[0].id !== nutzer.id) return nichtGespeichert;
+        return db.from('profiles').select('street,postal_code,city').eq('id', nutzer.id).then(function (r2) {
+          var z = !r2.error && Array.isArray(r2.data) && r2.data.length === 1 ? r2.data[0] : null;
+          var stand = z ? { street: z.street || null, postal_code: z.postal_code || null, city: z.city || null } : null;
+          if (!gleich(stand, neu)) return nichtGespeichert;
+          adresseStand = stand;
+          adresseStatus.textContent = leer ? 'Ihre Adresse wurde gelöscht.' : 'Ihre Adresse wurde gespeichert.';
+          return '';
+        });
+      });
+    });
+    var adresseKnopf = adresse.form.querySelector('button[type="submit"]');
+    adresseKnopf.disabled = true;   /* erst nach dem Laden der gespeicherten Adresse */
+    adresse.form.insertBefore(el('p', { class: 'demo-box konto-hinweis',
+      text: 'Übungs-Shop: Bitte tragen Sie nur eine erfundene Adresse ein.',
+      'data-einfach': 'Das ist ein Übungs-Shop. Bitte schreiben Sie keine echte Adresse. Denken Sie sich eine Adresse aus.' }),
+      adresse.form.children[1]);
+    adresse.form.appendChild(adresseStatus);
+
+    function adresseFuellen(d) {
+      adresseStand = { street: (d && d.street) || null, postal_code: (d && d.postal_code) || null, city: (d && d.city) || null };
+      adresse.teile[0].eingabe.value = adresseStand.street || '';
+      adresse.teile[1].eingabe.value = adresseStand.postal_code || '';
+      adresse.teile[2].eingabe.value = adresseStand.city || '';
+      adresseKnopf.disabled = false;
+    }
+
     var abmelden = el('button', { class: 'knopf hell', type: 'button', text: 'Abmelden' });
     abmelden.addEventListener('click', function () {
       abmelden.disabled = true;
+      adminMerkerLoeschen();
       db.auth.signOut({ scope: 'local' }).then(function () {
         menueAktualisieren();
         nichtAngemeldet('Sie sind abgemeldet.');
@@ -286,6 +361,10 @@
       el('h2', { id: 'konto-titel-daten', text: 'Ihre Angaben' }),
       el('dl', { class: 'eckdaten konto-daten' }, [el('dt', { text: 'Name' }), nameFeld, el('dt', { text: 'E-Mail' }), emailFeld]),
       wartetFeld
+    ]));
+    bereich.appendChild(el('section', { class: 'konto-abschnitt', 'aria-labelledby': 'konto-titel-adresse' }, [
+      el('h2', { id: 'konto-titel-adresse', text: 'Liefer- und Rechnungsadresse' }),
+      adresse.form
     ]));
     bereich.appendChild(el('section', { class: 'konto-abschnitt', 'aria-labelledby': 'konto-titel-email' }, [
       el('h2', { id: 'konto-titel-email', text: 'E-Mail-Adresse ändern' }),
@@ -308,10 +387,12 @@
       var u = antwort.data.user;
       emailFeld.textContent = u.email || '–';
       wartetZeigen(u);
-      return db.from('profiles').select('first_name,last_name').eq('id', u.id).maybeSingle().then(function (p) {
+      return db.from('profiles').select('first_name,last_name,street,postal_code,city').eq('id', u.id).maybeSingle().then(function (p) {
         var d = p && !p.error && p.data;
         var name = d ? [d.first_name, d.last_name].filter(function (x) { return typeof x === 'string' && x.trim(); }).join(' ') : '';
         nameFeld.textContent = name || '–';
+        if (d) adresseFuellen(d);
+        else adresseStatus.textContent = 'Ihre Adresse konnte gerade nicht geladen werden. Bitte laden Sie die Seite später neu.';
       });
     }).catch(function () {
       nameFeld.textContent = '–';

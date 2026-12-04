@@ -65,20 +65,24 @@ fuss = fuss.replace(/<script src="\.\.\/data\/shopdaten\.js"><\/script>\r?\n/, '
 if (fuss.includes('shopdaten.js')) fehler('shopdaten.js im Fußbereich nicht entfernbar');
 if (!fuss.includes('<script src="../js/shop.js"></script>')) fehler('shop.js im Fußbereich nicht gefunden');
 
-// Datenbank: Name, Preis, Kurztext und technische Daten lädt js/shop.js aus Supabase (HTML = Rückfall).
-// Skripte nur lokal: supabase-js (js/lib), Zugang (js/supabase_config.js), Abfrage (js/datenbank.js)
-fuss = fuss.replace('<script src="../js/shop.js"></script>',
-  '<script src="../js/lib/supabase.js"></script>\n' +
-  '<script src="../js/supabase_config.js"></script>\n' +
-  '<script src="../js/datenbank.js"></script>\n' +
-  '<script src="../js/shop.js"></script>');
+// Datenbank und Statistik: Die Skripte (nur lokal) übernimmt der Fuß aus impressum.html –
+// supabase-js (js/lib), Zugang (js/supabase_config.js), Abfrage (js/datenbank.js), Statistik (js/statistik.js), shop.js.
+// Name, Preis, Kurztext und technische Daten lädt js/shop.js aus Supabase (HTML = Rückfall).
+const SKRIPTE = ['../js/lib/supabase.js', '../js/supabase_config.js', '../js/datenbank.js', '../js/statistik.js', '../js/shop.js'];
+let skriptPos = -1;
+for (const s of SKRIPTE) {
+  const pos = fuss.indexOf('<script src="' + s + '"></script>');
+  if (pos <= skriptPos) fehler(s + ' fehlt im Fußbereich von impressum.html oder steht an der falschen Stelle');
+  skriptPos = pos;
+}
+if (!fuss.includes('class="datenschutz-einstellungen"')) fehler('Fußlink „Datenschutz-Einstellungen“ fehlt in impressum.html');
 
-// Content-Security-Policy: wie in impressum.html, aber Verbindungen zur eigenen Supabase-Adresse erlaubt
+// Content-Security-Policy: wie in impressum.html – Verbindungen nur zur eigenen Supabase-Adresse
 const ZUGANG = fs.readFileSync(path.join(WEB, 'js', 'supabase_config.js'), 'utf8');
 const SUPABASE_URL = (ZUGANG.match(/url:\s*'(https:\/\/[a-z0-9]{10,40}\.supabase\.co)'/) || [])[1];
 if (!SUPABASE_URL) fehler('Project URL in website/js/supabase_config.js fehlt oder hat nicht die Form https://<projekt>.supabase.co');
-if (!kopf.includes("connect-src 'none'")) fehler("Content-Security-Policy mit connect-src 'none' in impressum.html nicht gefunden");
-kopf = kopf.replace("connect-src 'none'", 'connect-src ' + SUPABASE_URL);
+if (kopf.includes("connect-src 'none'")) kopf = kopf.replace("connect-src 'none'", 'connect-src ' + SUPABASE_URL);
+if (!kopf.includes('connect-src ' + SUPABASE_URL + ';')) fehler('Content-Security-Policy in impressum.html erlaubt nicht die Supabase-Adresse aus supabase_config.js');
 
 // ---------- Prüfen und erzeugen ----------
 if (!fs.existsSync(ZIEL)) fs.mkdirSync(ZIEL);

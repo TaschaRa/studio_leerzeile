@@ -8,7 +8,8 @@
    - Ohne Anmeldung wird nichts gespeichert.
    - Antwortet die Datenbank nicht innerhalb von WARTEZEIT_MS, gilt die Abfrage als gescheitert.
    - Die Werte werden geprüft; die Seiten fügen Texte nur mit textContent ein, nie als HTML.
-   Benutzt von js/shop.js (Startseite und Produktseiten): window.studioDatenbank.aktiveProdukte(ids) */
+   Benutzt von js/shop.js (Startseite, Kategorie- und Produktseiten): window.studioDatenbank.aktiveProdukte(ids),
+   von js/konto.js und js/admin.js: verbindung(), von js/statistik.js: ereignisse(zeilen) */
 (function () {
   'use strict';
 
@@ -95,5 +96,21 @@
   /* Verbindung für js/konto.js (Anmelden, Registrieren, Mein Konto); null, wenn nicht eingerichtet */
   function verbindungHolen() { return eingerichtet() ? client() : null; }
 
-  window.studioDatenbank = { aktiveProdukte: aktiveProdukte, verbindung: verbindungHolen };
+  /* Statistik (js/statistik.js prüft vorher Einwilligung und jedes Feld): Zeilen in events anlegen.
+     Ohne Rückgabe (kein .select() – Besucher dürfen events nicht lesen), kein erneuter Versuch;
+     Fehler werden still ignoriert. Liefert ein Promise mit true (angekommen) oder false. */
+  function ereignisse(zeilen) {
+    if (!eingerichtet() || !Array.isArray(zeilen) || !zeilen.length) return Promise.resolve(false);
+    var steuerung = new AbortController();
+    var uhr = setTimeout(function () { steuerung.abort(); }, WARTEZEIT_MS);
+    return Promise.resolve(client().from('events').insert(zeilen).abortSignal(steuerung.signal)).then(function (antwort) {
+      clearTimeout(uhr);
+      return !!antwort && !antwort.error;
+    }, function () {
+      clearTimeout(uhr);
+      return false;
+    });
+  }
+
+  window.studioDatenbank = { aktiveProdukte: aktiveProdukte, verbindung: verbindungHolen, ereignisse: ereignisse };
 })();

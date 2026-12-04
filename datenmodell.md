@@ -71,6 +71,8 @@ Bewusst **nicht** gespeichert: Geburtsdatum, Telefon, Passwort. Die E-Mail-Adres
 
 `city` und `postal_code` sind **optional**, damit das Anlegen des Profils beim Registrieren nie scheitert (siehe Abschnitt 7). Pflicht sind Ort und PLZ erst in der Bestellung (`orders.ship_city`, `orders.ship_postal_code`).
 
+Die Kundin pflegt `street`, `postal_code` und `city` selbst unter „Mein Konto“ (Liefer- und Rechnungsadresse): alle drei oder keine. Die Website begrenzt Straße und Ort auf 100 Zeichen; in der Datenbank gibt es dafür keine Regel (nur die PLZ-Regel oben).
+
 ### orders – Bestellungen
 | Spalte | Datentyp | Regel | Beispielwert |
 |---|---|---|---|
@@ -98,23 +100,32 @@ Bewusst **nicht** gespeichert: Geburtsdatum, Telefon, Passwort. Die E-Mail-Adres
 
 Zusätzlich eindeutig: `order_id` + `sku` (eine Variante steht je Bestellung nur einmal da, mit Menge).
 
-### events – Nutzungsereignisse (Vorschau für Donnerstag)
+### events – Nutzungsereignisse (Statistik)
+Festgelegt am 2026-12-04, Einzelheiten in `implementierungsplan.md`. Eine Zeile = ein Ereignis aus dem Browser, nur mit Einwilligung.
+
 | Spalte | Datentyp | Regel | Beispielwert |
 |---|---|---|---|
 | id | bigint | Primärschlüssel; fortlaufend | 1 |
-| event | text | Pflicht; einer von sechs festen Namen: `page_view`, `view_item`, `add_to_cart`, `remove_from_cart`, `begin_checkout`, `purchase` (Vorschlag, wird Donnerstag festgelegt) | add_to_cart |
-| occurred_at | timestamptz | Standard jetzt | 2026-11-29 16:21:07+01 |
-| session_id | text | Pflicht; zufällige Sitzungskennung, keine Kunden-ID | s_7f3a9c |
-| page | text | optional; nur der Pfad, ohne Parameter | /website/produkte/fuellfederhalter_signature.html |
-| item_id | text | optional; SKU | ST-SCH-001-AN |
-| item_name | text | optional | Füllfederhalter „Signature“ |
-| quantity | integer | optional | 1 |
-| value_cents | integer | optional, ≥ 0 | 5990 |
-| transaction_id | text | optional; nur bei `purchase` | – |
-| items | jsonb | optional; Positionen bei `purchase` | – |
+| event | text | Pflicht; einer von sechs festen Namen: `page_view`, `view_item`, `add_to_cart`, `remove_from_cart`, `view_cart`, `purchase` | add_to_cart |
+| occurred_at | timestamptz | Pflicht; setzt die Datenbank (Standard jetzt), nie der Browser | 2026-12-04 16:21:07+01 |
+| session_id | uuid | Pflicht; zufällige Sitzungskennung aus dem Browser-Tab, keine Kunden-ID | 3f6c2a1e-8b4d-4c9e-9a7f-2d1b5e8c4a90 |
+| page | text | optional; nur der Pfad ab `/website/`, ohne `?` und `#`, höchstens 200 Zeichen | /website/produkte/fuellfederhalter_signature.html |
+| item_id | text | optional; Produkt-ID (Form wie `products.id`) | ST-SCH-001 |
+| item_variant | text | optional; SKU, beginnt mit `item_id` + `-` | ST-SCH-001-AN |
+| quantity | integer | optional; 1 bis 10 | 1 |
+| value_cents | integer | optional; 0 bis 1.000.000 | 5990 |
+| transaction_id | text | optional; nur bei `purchase`, Form `demo-<uuid>` | demo-9c1e…  |
 
-- **Bewusst ohne Fremdschlüssel und ohne Kunden-ID:** Ereignisse sollen keiner Person zugeordnet werden können.
-- Ereignisse werden **nach 30 Tagen gelöscht**.
+- **Felder je Ereignis** (alle anderen Felder bleiben leer):
+  `page_view` – `page`;
+  `view_item` – `page`, `item_id`;
+  `add_to_cart` und `remove_from_cart` – `item_id`, `item_variant`, `quantity` (bei `remove_from_cart` die entfernte Stückzahl), `value_cents`;
+  `view_cart` – `page`, `value_cents` (Warenwert);
+  `purchase` – eine Zeile je Artikel mit `item_id`, `item_variant`, `quantity`, `value_cents` und derselben `transaction_id` für alle Zeilen einer Bestellung.
+- **Bewusst ohne Fremdschlüssel und ohne Kunden-ID:** Ereignisse sollen keiner Person zugeordnet werden können. `item_id` zeigt nicht per Fremdschlüssel auf `products`, damit ein Ereignis nie am Produkt hängt (Produkte werden ohnehin nie gelöscht).
+- **Nie gespeichert:** Namen, E-Mail, IP-Adresse, Konto-ID, Eingaben aus Feldern, Parameter der Adresse, Herkunftsseite (`referrer`), Produktname (kommt aus `products`).
+- **Einwilligung** liegt nur im Browser (`localStorage`), nie in der Datenbank. Ohne Einwilligung kommt keine Zeile an.
+- Ereignisse werden **nach 30 Tagen gelöscht** (täglicher Zeitauftrag); der Admin kann zusätzlich alle löschen.
 - **Ab Montag** kommt eine Spalte für die A/B-Variante hinzu (Name und Werte dann hier eintragen).
 
 ## 2. Schlüssel
@@ -228,14 +239,13 @@ erDiagram
         bigint id PK
         text event
         timestamptz occurred_at
-        text session_id
+        uuid session_id
         text page
         text item_id
-        text item_name
+        text item_variant
         integer quantity
         integer value_cents
         text transaction_id
-        jsonb items
     }
 ```
 
@@ -262,7 +272,7 @@ Nach Folie 45 der Tag-47-Präsentation („Wer darf was“), ergänzt um `catego
 | profiles | – | eigenes lesen; ändern nur Vorname, Nachname, Straße, Ort und PLZ (nicht die Rolle) | alle lesen |
 | orders | – | eigene lesen (anlegen kommt später) | alle lesen |
 | order_items | – | eigene lesen (anlegen kommt später) | alle lesen |
-| events | anlegen, nur mit Einwilligung | anlegen, nur mit Einwilligung | lesen, nach 30 Tagen löschen |
+| events | anlegen, nur mit Einwilligung | anlegen, nur mit Einwilligung | lesen und löschen; legt selbst nichts an (sendet keine Ereignisse) |
 
 > Versteckt ist nicht geschützt: Der Schlüssel zur Datenbank steht öffentlich im Code der Seite. Schützen können nur Regeln in der Datenbank; die werden ab morgen eingerichtet.
 
@@ -270,7 +280,9 @@ Nach Folie 45 der Tag-47-Präsentation („Wer darf was“), ergänzt um `catego
 
 **Entscheidung:** Bestellungen anlegen und den Status ändern kommen später (Bonus). Heute gibt es keine Schreibrechte auf `orders` und `order_items`.
 
-Anmerkungen: `categories` hat keine Spalte `active`; Kategorien sind immer lesbar. Löschen ist für Shop-Daten in keiner Rolle vorgesehen: Niemand löscht Produkte oder Varianten, sie werden nur auf `active = false` gesetzt. Ist ein Produkt ausgeblendet, sind auch seine Varianten (SKU, Farbe, Bestand) für Besucher und Kunden nicht mehr sichtbar; der Admin sieht weiterhin alles. `events` kommt am Donnerstag dazu.
+Anmerkungen: `categories` hat keine Spalte `active`; Kategorien sind immer lesbar. Löschen ist für Shop-Daten in keiner Rolle vorgesehen: Niemand löscht Produkte oder Varianten, sie werden nur auf `active = false` gesetzt. Ist ein Produkt ausgeblendet, sind auch seine Varianten (SKU, Farbe, Bestand) für Besucher und Kunden nicht mehr sichtbar; der Admin sieht weiterhin alles.
+
+**Entscheidung (Statistik, `events`):** Besucher und Kunden dürfen nur anlegen, nie lesen, ändern oder löschen. Der Admin darf lesen und löschen (z. B. Testdaten), aber nicht anlegen: Wer als Admin angemeldet ist, sendet keine Ereignisse. Ändern darf niemand. Zusätzlich löscht ein täglicher Zeitauftrag alles, was älter als 30 Tage ist. `events` ist die einzige Tabelle, in der gelöscht wird.
 
 ## 5. Beispieldaten
 
@@ -407,18 +419,20 @@ Normalerweise steht jede Angabe nur einmal in der Datenbank. Diese Werte werden 
 
 Das SQL liegt im Ordner `supabase/` und wird im SQL Editor von Supabase ausgeführt, in dieser Reihenfolge:
 
-1. `supabase/schema.sql` – Tabellen, Schlüssel, Prüfregeln, Rechte, Trigger (ohne `events`, das kommt am Donnerstag)
+1. `supabase/schema.sql` – Tabellen, Schlüssel, Prüfregeln, Rechte, Trigger (ohne `events`)
 2. `supabase/seed.sql` – 4 Kategorien, 12 Produkte, 36 Varianten aus `daten/import/produkte.json`
 3. `supabase/admin.sql` – macht ein bestehendes Konto zum Admin (E-Mail-Adresse nur im SQL Editor eintragen, nie in der Datei)
+4. `supabase/statistik.sql` – Tabelle `events` mit Prüfregeln, Rechten, Zeilenregeln, Auswertungs-Ansichten und dem Zeitauftrag (30 Tage); braucht `is_admin()` aus `schema.sql`
 
-Beide ersten Dateien dürfen mehrfach laufen und löschen keine Daten. Der Seed legt nur fehlende Zeilen an; Änderungen des Admins bleiben erhalten. Er scheitert auch dann nicht, wenn der Admin vorher etwas von Hand angelegt hat (`on conflict do nothing` ohne Spaltenangabe). Im Seed stehen keine Kunden, Bestellungen oder Passwörter.
+Die Dateien 1, 2 und 4 dürfen mehrfach laufen und löschen keine Tabellen; `statistik.sql` löscht nur Ereignisse, die älter als 30 Tage sind (über den Zeitauftrag). Der Seed legt nur fehlende Zeilen an; Änderungen des Admins bleiben erhalten. Er scheitert auch dann nicht, wenn der Admin vorher etwas von Hand angelegt hat (`on conflict do nothing` ohne Spaltenangabe). Im Seed stehen keine Kunden, Bestellungen oder Passwörter.
 
 **Wichtig:** Spätere Änderungen in `daten/import/produkte.json` (z. B. neue Preise, Texte oder Bestände) kommen **nicht** über den Seed in die Datenbank, weil er vorhandene Zeilen nie überschreibt. Solche Änderungen pflegt der Admin direkt in der Datenbank.
 
 - **Profil beim Registrieren:** Ein Trigger auf dem Login-Konto (`auth.users`) legt automatisch eine Zeile in `profiles` an. Vor- und Nachname kommen aus den Registrierungsangaben (`raw_user_meta_data`) unter den Schlüsseln **`first_name`** und **`last_name`**; die Registrierung im Shop nutzt später genau diese Schlüssel. Zu lange Namen kürzt der Trigger auf 100 Zeichen. Fehlt ein Name, bleibt das Feld leer – keine Registrierung scheitert am Trigger. Die Rolle ist immer `kunde`.
 - **Admin-Prüfung:** Die Funktion `is_admin()` sieht in `profiles` nach, ob die angemeldete Person die Rolle `admin` hat. Nur angemeldete Personen (`authenticated`) dürfen sie ausführen; alle Admin-Regeln gelten nur für `authenticated`. Besucher bekommen so 0 Zeilen statt einer Fehlermeldung.
 - **Zeilenrechte (RLS):** auf allen Tabellen eingeschaltet. Was nicht ausdrücklich erlaubt ist, ist verboten.
-- **Rechte per `grant`:** Neue Tabellen sind nicht automatisch freigegeben. Das SQL nimmt zuerst alle Rechte zurück und vergibt dann nur die aus Abschnitt 4. Auch auf den Zählern der Bestell- und Positionsnummern werden alle Rechte für Besucher und Angemeldete ausdrücklich zurückgenommen. Beim eigenen Profil dürfen nur die Spalten `first_name`, `last_name`, `street`, `city` und `postal_code` geändert werden; Ändern ist nur erlaubt, wenn die Zeile vorher **und** nachher die eigene ist. Ein Recht zum Löschen gibt es für niemanden.
+- **Rechte per `grant`:** Neue Tabellen sind nicht automatisch freigegeben. Das SQL nimmt zuerst alle Rechte zurück und vergibt dann nur die aus Abschnitt 4. Auch auf den Zählern der Bestell- und Positionsnummern werden alle Rechte für Besucher und Angemeldete ausdrücklich zurückgenommen. Beim eigenen Profil dürfen nur die Spalten `first_name`, `last_name`, `street`, `city` und `postal_code` geändert werden; Ändern ist nur erlaubt, wenn die Zeile vorher **und** nachher die eigene ist. Ein Recht zum Löschen gibt es für niemanden – einzige Ausnahme: der Admin bei `events`.
+- **Statistik (`events`):** Besucher und Angemeldete bekommen nur das Recht `insert` auf die Spalten `event`, `session_id`, `page`, `item_id`, `item_variant`, `quantity`, `value_cents`, `transaction_id` (nicht `id`, nicht `occurred_at`). Die Zeilenregel zum Anlegen prüft die Werte (Ereignisname, Pfad, Pflichtfelder je Ereignis) und lehnt angemeldete Admins ab. Lesen und Löschen nur mit `is_admin()`; kein Recht `update`. Die Auswertungen (Tageszahlen, Trichter, je Produkt, Ausstiegsseiten) sind Ansichten mit `security_invoker`, damit die Zeilenrechte auch dort gelten. Ein täglicher Zeitauftrag (`pg_cron`) löscht Ereignisse, die älter als 30 Tage sind.
 
 ## 8. Offene Fragen
 
@@ -427,4 +441,4 @@ Beide ersten Dateien dürfen mehrfach laufen und löschen keine Daten. Der Seed 
 1. **Bestand:** Der Bestand (`product_variants.stock`) soll später **per Regel in der Datenbank** bei einer Bestellung sinken. Offen: Was passiert bei Storno (Bestand zurückbuchen?) und wenn der Bestand nicht reicht (Bestellung ablehnen)?
 2. **Nie löschen:** Produkte und Varianten werden nie gelöscht, nur `active = false`. Offen: Gilt das auch für Kategorien (bisher ohne `active`-Spalte)?
 3. **Löschwunsch eines Kunden (Datenschutz):** Bestellungen müssen aufbewahrt werden, deshalb verhindert `orders.customer_id` das Löschen des Profils. Offen: Profil stattdessen anonymisieren (Name und Adresse leeren) und Login-Konto löschen? Was passiert mit den Adresskopien in `orders` nach Ablauf der Aufbewahrungsfrist?
-4. **Events:** die sechs Ereignisnamen und die Einwilligung (wie wird sie abgefragt und gespeichert?) werden Donnerstag festgelegt; A/B-Spalte ab Montag.
+4. **Events – A/B-Spalte:** kommt ab Montag. (Entschieden am 2026-12-04: die sechs Ereignisnamen und die Einwilligung im Browser, siehe `events` und `implementierungsplan.md`.)

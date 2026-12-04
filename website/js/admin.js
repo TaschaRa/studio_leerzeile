@@ -11,6 +11,13 @@
    - Nach jedem Speichern: update gibt die geänderten Zeilen zurück (es muss genau eine sein), danach wird die
      Zeile neu gelesen (select) und mit der Eingabe verglichen. Nur dann "Gespeichert", sonst Fehlermeldung.
    - Kundenkonten: Name, Ort, Rolle – nur ansehen. Die Rolle ist über die Website nicht änderbar.
+   - Reiter Produkte · Kundenkonten · Statistik (Tastatur: Pfeiltasten, Pos1, Ende).
+   - Statistik: liest die Ansichten statistik_ueberblick, _produkte, _tage, _ausstieg (letzte 30 Tage) beim ersten
+     Öffnen des Reiters. Quoten immer anzeigen, bei weniger als 10 Besuchen mit "zu wenige Daten".
+     "Alle Statistikdaten löschen": Rückfrage ("Ja, endgültig löschen" / "Abbrechen"), dann löschen und
+     nachzählen – "Gelöscht" nur, wenn die Tabelle events wirklich 0 Zeilen hat.
+   - Admin-Merker: Nach bestätigter Rolle setzt die Seite localStorage "studio-leerzeile-admin" = "ja" –
+     js/statistik.js sendet dann nichts. Ohne Admin-Rolle wird er gelöscht, ebenso beim Abmelden (js/konto.js).
    - Texte aus der Datenbank nur mit textContent; kein innerHTML, keine Konsole. */
 (function () {
   'use strict';
@@ -250,6 +257,297 @@
     ]);
   }
 
+  /* ---------- Statistik (Ansichten aus supabase/statistik.sql, nur der Admin sieht Zahlen) ---------- */
+  var zahlFormat = new Intl.NumberFormat('de-DE');
+  var prozentFormat = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+  function zahl(v) {
+    var n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v;
+    return typeof n === 'number' && isFinite(n) ? n : null;
+  }
+  function anzahlText(v) { var n = zahl(v); return n === null ? '–' : zahlFormat.format(n); }
+  function prozentText(v) { var n = zahl(v); return n === null ? '–' : prozentFormat.format(n) + ' %'; }
+  /* Anteil in Prozent mit einer Nachkommastelle (nur Anzeige) */
+  function anteil(teil, ganz) {
+    var t = zahl(teil), g = zahl(ganz);
+    return t === null || !g ? null : Math.round(1000 * t / g) / 10;
+  }
+  /* "2026-12-04" → "04.12.2026" (ohne Zeitzonen-Umrechnung) */
+  function datumText(v) {
+    var m = typeof v === 'string' && v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? m[3] + '.' + m[2] + '.' + m[1] : '–';
+  }
+
+  /* Quote immer zeigen; bei zu wenigen Daten den Hinweis daneben */
+  function quoteElement(wert, zuWenig) {
+    return el('span', null, [
+      prozentText(wert),
+      zuWenig ? el('span', { class: 'statistik-wenig', text: ' (zu wenige Daten)' }) : null
+    ]);
+  }
+
+  function abschnitt(id, titel, satz, inhalt) {
+    return el('section', { class: 'konto-abschnitt', 'aria-labelledby': id }, [
+      el('h3', { id: id, class: 'statistik-titel', text: titel }),
+      satz ? el('p', { class: 'konto-text', text: satz }) : null
+    ].concat(inhalt));
+  }
+
+  function tabelle(beschriftung, kopf, zeilen) {
+    var thead = el('thead', null, [el('tr', null, kopf.map(function (k) { return el('th', { scope: 'col', text: k }); }))]);
+    var tbody = el('tbody', null, zeilen.map(function (z) {
+      return el('tr', null, z.map(function (zelle, i) {
+        return i === 0 ? el('th', { scope: 'row', text: zelle }) : el('td', { text: zelle });
+      }));
+    }));
+    /* breite Tabellen scrollen in ihrem eigenen Rahmen, nie die ganze Seite */
+    return el('div', { class: 'statistik-tabelle', role: 'region', 'aria-label': beschriftung, tabindex: '0' }, [
+      el('table', null, [el('caption', { class: 'sr-nur', text: beschriftung }), thead, tbody])
+    ]);
+  }
+
+  function statistikInhalt(d) {
+    var u = d.ueberblick;
+    var zuWenig = u.zu_wenige_daten === true || (zahl(u.besuche) || 0) < 10;
+
+    var kennzahlen = el('dl', { class: 'statistik-kennzahlen' }, [
+      el('div', null, [el('dt', { text: 'Besuche' }), el('dd', { text: anzahlText(u.besuche) })]),
+      /* nicht im Trichter: In den Warenkorb geht es auch ohne Produktseite (Startseite, Kategorieseite) */
+      el('div', null, [el('dt', { text: 'Besuche mit Produktansicht' }), el('dd', null, [
+        anzahlText(u.besuche_mit_produktansicht),
+        el('span', { class: 'statistik-anteil', text: prozentText(anteil(u.besuche_mit_produktansicht, u.besuche)) + ' aller Besuche' }),
+        zuWenig ? el('span', { class: 'statistik-wenig', text: ' (zu wenige Daten)' }) : null
+      ])]),
+      el('div', null, [el('dt', { text: 'Warenkorb-Quote' }), el('dd', null, [quoteElement(u.warenkorb_quote_prozent, zuWenig)])]),
+      el('div', null, [el('dt', { text: 'Bestellquote' }), el('dd', null, [quoteElement(u.bestell_quote_prozent, zuWenig)])]),
+      el('div', null, [el('dt', { text: 'Abbruch im Warenkorb' }), el('dd', null, [quoteElement(u.abbruch_warenkorb_prozent, zuWenig)])])
+    ]);
+    var erklaerung = el('ul', { class: 'statistik-erklaerung' }, [
+      el('li', { text: 'Besuch: eine Sitzung in einem Browser-Tab (nur mit Einwilligung gezählt).' }),
+      el('li', { text: 'Besuche mit Produktansicht: Besuche, in denen mindestens eine Produktseite geöffnet wurde. Diese Zahl steht nicht im Trichter, weil man auch auf der Startseite und den Kategorieseiten in den Warenkorb legen kann.' }),
+      el('li', { text: 'Warenkorb-Quote: Besuche mit „In den Warenkorb“ geteilt durch alle Besuche.' }),
+      el('li', { text: 'Bestellquote: Besuche mit Demo-Bestellung geteilt durch alle Besuche.' }),
+      el('li', { text: 'Abbruch im Warenkorb: Anteil der Besuche, die den Warenkorb angesehen, aber nicht bestellt haben.' }),
+      el('li', { text: 'Demo-Bestellungen insgesamt: ' + anzahlText(u.bestellungen) + '.' })
+    ]);
+
+    /* Trichter (vier Stufen): Besuche je Stufe, Anteil jeweils an ALLEN Besuchen */
+    var stufen = [
+      ['Besuche', u.besuche],
+      ['In den Warenkorb gelegt', u.besuche_mit_warenkorb],
+      ['Warenkorb angesehen', u.besuche_mit_warenkorbansicht],
+      ['Demo-Bestellung', u.besuche_mit_bestellung]
+    ];
+    var groesste = zahl(u.besuche) || 0;
+    var trichter = el('ol', { class: 'statistik-trichter' }, stufen.map(function (s, i) {
+      var anteilBesuche = i === 0 ? null : anteil(s[1], u.besuche);
+      var balken = el('span', { class: 'statistik-balken', 'aria-hidden': 'true' });
+      balken.style.width = groesste ? Math.min(100, Math.round(100 * (zahl(s[1]) || 0) / groesste)) + '%' : '0';
+      return el('li', null, [
+        el('span', { class: 'statistik-stufe', text: s[0] }),
+        el('span', { class: 'statistik-wert' }, [
+          anzahlText(s[1]) + (zahl(s[1]) === 1 ? ' Besuch' : ' Besuche') +
+            (i === 0 ? '' : ' · ' + prozentText(anteilBesuche) + ' aller Besuche'),
+          i > 0 && zuWenig ? el('span', { class: 'statistik-wenig', text: ' (zu wenige Daten)' }) : null
+        ]),
+        el('span', { class: 'statistik-balken-spur', 'aria-hidden': 'true' }, [balken])
+      ]);
+    }));
+
+    /* je Produkt: Karten untereinander */
+    var produkte = d.produkte.length ? el('ul', { class: 'admin-liste' }, d.produkte.map(function (p) {
+      var ansichten = zahl(p.ansichten) || 0;
+      return el('li', { class: 'admin-karte' }, [
+        el('h4', { class: 'statistik-produkt', text: text(p.produkt_name) || text(p.produkt_id) || '–' }),
+        el('p', { class: 'admin-meta', text: 'Artikel ' + (text(p.produkt_id) || '–') }),
+        el('dl', { class: 'eckdaten konto-daten' }, [
+          el('dt', { text: 'Ansichten' }), el('dd', { text: anzahlText(p.ansichten) }),
+          el('dt', { text: 'In den Warenkorb' }), el('dd', { text: anzahlText(p.in_warenkorb_stueck) + ' Stück' }),
+          el('dt', { text: 'Wieder entfernt' }), el('dd', { text: anzahlText(p.entfernt_stueck) + ' Stück' }),
+          el('dt', { text: 'Bestellt' }), el('dd', { text: anzahlText(p.bestellt_stueck) + ' Stück' }),
+          el('dt', { text: 'Warenkorb-Quote' }), el('dd', null, [quoteElement(p.warenkorb_quote_prozent, ansichten < 10)])
+        ])
+      ]);
+    })) : el('p', { class: 'konto-text', text: 'Noch keine Produktdaten.' });
+
+    var tage = d.tage.length
+      ? tabelle('Zahlen je Tag', ['Tag', 'Besuche', 'Seitenaufrufe', 'Mit Warenkorb', 'Bestellungen'], d.tage.map(function (t) {
+        return [datumText(t.tag), anzahlText(t.besuche), anzahlText(t.seitenaufrufe), anzahlText(t.besuche_mit_warenkorb), anzahlText(t.bestellungen)];
+      }))
+      : el('p', { class: 'konto-text', text: 'Noch keine Tage mit Daten.' });
+
+    var ausstieg = d.ausstieg.length
+      ? tabelle('Ausstiegsseiten', ['Seite', 'Besuche'], d.ausstieg.map(function (a) {
+        return [text(a.seite) || '–', anzahlText(a.besuche)];
+      }))
+      : el('p', { class: 'konto-text', text: 'Noch keine Ausstiegsseiten.' });
+
+    return [
+      abschnitt('statistik-titel-kennzahlen', 'Kennzahlen', 'Letzte 30 Tage. Quoten bei weniger als 10 Besuchen nur als grober Hinweis.', [kennzahlen, erklaerung]),
+      abschnitt('statistik-titel-trichter', 'Trichter', 'Besuche je Stufe, mit Anteil an allen Besuchen.', [trichter]),
+      abschnitt('statistik-titel-produkte', 'Je Produkt', 'Ansichten, Stückzahlen und Warenkorb-Quote (Besuche mit „In den Warenkorb“ geteilt durch Besuche mit Ansicht).', [produkte]),
+      abschnitt('statistik-titel-tage', 'Je Tag', 'Neueste zuerst; Tage nach deutscher Zeit.', [tage]),
+      abschnitt('statistik-titel-ausstieg', 'Ausstiegsseiten', 'Letzte aufgerufene Seite jedes Besuchs.', [ausstieg])
+    ];
+  }
+
+  /* lädt alle vier Ansichten; Promise mit den Daten oder null */
+  function statistikLaden() {
+    return Promise.all([
+      mitWartezeit(db.from('statistik_ueberblick').select('*')),
+      mitWartezeit(db.from('statistik_produkte').select('*')),
+      mitWartezeit(db.from('statistik_tage').select('*')),
+      mitWartezeit(db.from('statistik_ausstieg').select('*'))
+    ]).then(function (r) {
+      if (r.some(function (x) { return !x || x.error || !Array.isArray(x.data); })) return null;
+      if (r[0].data.length !== 1) return null;
+      return { ueberblick: r[0].data[0], produkte: r[1].data, tage: r[2].data, ausstieg: r[3].data };
+    }).catch(function () { return null; });
+  }
+
+  /* Anzahl der Zeilen in events (Admin sieht alle; head: nur zählen, keine Zeilen übertragen) */
+  function ereignisseZaehlen() {
+    return mitWartezeit(db.from('events').select('id', { count: 'exact', head: true })).then(function (r) {
+      return !r.error && Number.isInteger(r.count) ? r.count : null;
+    }).catch(function () { return null; });
+  }
+
+  function statistikBereich() {
+    var inhalt = el('div', { class: 'statistik-inhalt' });
+    var ladeStatus = el('p', { class: 'wk-status', role: 'status' });
+
+    /* Löschen in zwei Schritten: Schaltfläche → Rückfrage → löschen → nachzählen */
+    var loeschStatus = el('p', { class: 'wk-status', role: 'status' });
+    var fehlerBox = el('div', { class: 'fehler-box', role: 'alert', tabindex: '-1' });
+    var loeschen = el('button', { class: 'knopf hell', type: 'button', text: 'Alle Statistikdaten löschen' });
+    var frage = el('p', { class: 'statistik-frage', id: 'statistik-loeschen-frage', tabindex: '-1',
+      text: 'Wirklich alle Statistikdaten löschen? Alle gezählten Ereignisse der letzten 30 Tage werden endgültig entfernt. Das lässt sich nicht rückgängig machen.' });
+    var ja = el('button', { class: 'knopf', type: 'button', text: 'Ja, endgültig löschen' });
+    var abbrechen = el('button', { class: 'knopf hell', type: 'button', text: 'Abbrechen' });
+    var rueckfrage = el('div', { class: 'statistik-rueckfrage', role: 'group', 'aria-labelledby': 'statistik-loeschen-frage', hidden: '' }, [
+      frage, el('p', { class: 'statistik-knoepfe' }, [ja, abbrechen])
+    ]);
+
+    function rueckfrageZeigen(an) {
+      rueckfrage.hidden = !an;
+      loeschen.hidden = an;
+    }
+
+    loeschen.addEventListener('click', function () {
+      loeschStatus.textContent = '';
+      fehlerBox.textContent = '';
+      rueckfrageZeigen(true);
+      frage.focus();
+    });
+    abbrechen.addEventListener('click', function () {
+      rueckfrageZeigen(false);
+      loeschStatus.textContent = 'Abgebrochen – es wurde nichts gelöscht.';
+      loeschen.focus();
+    });
+    ja.addEventListener('click', function () {
+      ja.disabled = true;
+      abbrechen.disabled = true;
+      loeschStatus.textContent = 'Wird gelöscht …';
+      /* Supabase verlangt beim Löschen eine Bedingung: id >= 0 trifft alle Zeilen */
+      mitWartezeit(db.from('events').delete().gte('id', 0))
+        .then(function (r) { return r && r.error ? null : ereignisseZaehlen(); }, function () { return null; })
+        .then(function (rest) {
+          ja.disabled = false;
+          abbrechen.disabled = false;
+          rueckfrageZeigen(false);
+          if (rest === 0) {   /* "Gelöscht" nur, wenn das Nachzählen 0 ergibt */
+            loeschStatus.textContent = 'Gelöscht: Die Statistik enthält keine Einträge mehr.';
+            laden();
+            loeschen.focus();
+            return;
+          }
+          loeschStatus.textContent = '';
+          fehlerBox.textContent = '';
+          fehlerBox.appendChild(el('p', { class: 'fehler-titel', text: rest === null
+            ? 'Die Statistikdaten wurden nicht gelöscht. Die Datenbank hat nicht geantwortet oder das Löschen abgelehnt. Bitte versuchen Sie es noch einmal.'
+            : 'Die Statistikdaten wurden nicht vollständig gelöscht: Es sind noch ' + zahlFormat.format(rest) +
+              ' Einträge vorhanden (vielleicht kamen gerade neue dazu). Bitte versuchen Sie es noch einmal.' }));
+          fehlerBox.focus();
+          laden();
+        });
+    });
+
+    function laden() {
+      ladeStatus.textContent = 'Statistik wird geladen …';
+      statistikLaden().then(function (d) {
+        inhalt.textContent = '';
+        if (!d) { ladeStatus.textContent = 'Die Statistik konnte nicht geladen werden. Bitte versuchen Sie es später noch einmal.'; return; }
+        statistikInhalt(d).forEach(function (x) { inhalt.appendChild(x); });
+        ladeStatus.textContent = '';
+      });
+    }
+
+    var neuLaden = el('button', { class: 'knopf hell', type: 'button', text: 'Neu laden' });
+    neuLaden.addEventListener('click', laden);
+
+    var bereichEl = el('section', { class: 'konto-abschnitt', 'aria-labelledby': 'admin-titel-statistik' }, [
+      el('h2', { id: 'admin-titel-statistik', text: 'Statistik' }),
+      el('p', { class: 'konto-text', text: 'Anonyme Zählung mit Einwilligung, höchstens 30 Tage gespeichert. Ihre eigenen Besuche als Admin werden nicht gezählt.' }),
+      el('p', { class: 'statistik-knoepfe' }, [neuLaden]),
+      ladeStatus,
+      inhalt,
+      abschnitt('statistik-titel-loeschen', 'Statistikdaten löschen',
+        'Zum Beispiel Testdaten aus der Vorschau. Ältere Einträge als 30 Tage löscht die Datenbank ohnehin jede Nacht.',
+        [fehlerBox, el('p', { class: 'statistik-knoepfe' }, [loeschen]), rueckfrage, loeschStatus])
+    ]);
+    return { element: bereichEl, laden: laden };
+  }
+
+  /* ---------- Reiter: Produkte · Kundenkonten · Statistik ---------- */
+  function reiterAufbauen(tafeln) {
+    var liste = el('div', { class: 'admin-reiter', role: 'tablist', 'aria-label': 'Bereiche der Verwaltung' });
+    var knoepfe = tafeln.map(function (t, i) {
+      var k = el('button', { class: 'admin-reiter-knopf', type: 'button', role: 'tab', id: 'reiter-' + t.id,
+        'aria-controls': 'tafel-' + t.id, 'aria-selected': i === 0 ? 'true' : 'false', tabindex: i === 0 ? '0' : '-1', text: t.titel });
+      t.tafel = el('div', { class: 'admin-tafel', role: 'tabpanel', id: 'tafel-' + t.id, 'aria-labelledby': k.id, tabindex: '0' }, [t.inhalt]);
+      if (i !== 0) t.tafel.hidden = true;
+      liste.appendChild(k);
+      return k;
+    });
+
+    function waehlen(i, fokus) {
+      tafeln.forEach(function (t, j) {
+        var an = i === j;
+        knoepfe[j].setAttribute('aria-selected', an ? 'true' : 'false');
+        knoepfe[j].tabIndex = an ? 0 : -1;
+        t.tafel.hidden = !an;
+      });
+      if (fokus) knoepfe[i].focus();
+      if (tafeln[i].beimOeffnen) { tafeln[i].beimOeffnen(); tafeln[i].beimOeffnen = null; }   /* nur beim ersten Öffnen */
+    }
+
+    knoepfe.forEach(function (k, i) {
+      k.addEventListener('click', function () { waehlen(i, false); });
+      k.addEventListener('keydown', function (e) {
+        var n = knoepfe.length, ziel = null;
+        if (e.key === 'ArrowRight') ziel = (i + 1) % n;
+        else if (e.key === 'ArrowLeft') ziel = (i - 1 + n) % n;
+        else if (e.key === 'Home') ziel = 0;
+        else if (e.key === 'End') ziel = n - 1;
+        if (ziel === null) return;
+        e.preventDefault();
+        waehlen(ziel, true);
+      });
+    });
+
+    var wurzel = el('div', { class: 'admin-reiter-bereich' }, [liste]);
+    tafeln.forEach(function (t) { wurzel.appendChild(t.tafel); });
+    return wurzel;
+  }
+
+  /* Admin-Merker für js/statistik.js: Dieser Browser sendet keine Statistik (gelöscht beim Abmelden) */
+  function adminMerker(an) {
+    try {
+      if (an) window.localStorage.setItem('studio-leerzeile-admin', 'ja');
+      else window.localStorage.removeItem('studio-leerzeile-admin');
+    } catch (e) { /* Speicher gesperrt */ }
+  }
+
   /* ---------- Start: erst Rolle prüfen, dann laden ---------- */
   if (!db) { keinZugriff(); return; }
   status.textContent = 'Zugriff wird geprüft …';
@@ -263,7 +561,8 @@
       });
     })
     .then(function (istAdmin) {
-      if (!istAdmin) { keinZugriff(); return; }
+      if (!istAdmin) { adminMerker(false); keinZugriff(); return; }
+      adminMerker(true);   /* Rolle bestätigt: dieser Browser sendet ab jetzt keine Statistik */
       status.textContent = 'Daten werden geladen …';
       return Promise.all([
         mitWartezeit(db.from('products').select('id,category_id,name,price_cents,active').order('category_id').order('id')),
@@ -278,9 +577,13 @@
           return p && typeof p.id === 'string' && typeof p.name === 'string' &&
             Number.isInteger(p.price_cents) && p.price_cents >= 0 && typeof p.active === 'boolean';
         });
+        var statistik = statistikBereich();
         bereich.textContent = '';
-        bereich.appendChild(produkteZeigen(gueltig));
-        bereich.appendChild(kundenZeigen(kunden.data));
+        bereich.appendChild(reiterAufbauen([
+          { id: 'produkte', titel: 'Produkte', inhalt: produkteZeigen(gueltig) },
+          { id: 'kunden', titel: 'Kundenkonten', inhalt: kundenZeigen(kunden.data) },
+          { id: 'statistik', titel: 'Statistik', inhalt: statistik.element, beimOeffnen: statistik.laden }
+        ]));
         status.textContent = '';
       });
     })

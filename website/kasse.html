@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src https://mldvixrmzqmogxhpcklp.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Kasse – studio.leerzeile</title>
 <link rel="icon" href="../Logo/favicon/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../Logo/favicon/favicon-32.png">
@@ -94,6 +94,7 @@
         <li><a href="datenschutz.html">Datenschutzerklärung (Platzhalter)</a></li>
         <li><a href="bildnachweis.html">Bildnachweis</a></li>
         <li><a href="#">AGB (Platzhalter)</a></li>
+        <li hidden><button class="datenschutz-einstellungen" type="button">Datenschutz-Einstellungen</button></li>
       </ul>
     </div>
   </div>
@@ -110,6 +111,10 @@
   </div>
 </footer>
 
+<script src="js/lib/supabase.js"></script>
+<script src="js/supabase_config.js"></script>
+<script src="js/datenbank.js"></script>
+<script src="js/statistik.js"></script>
 <script src="js/shop.js"></script>
 </body>
 </html>

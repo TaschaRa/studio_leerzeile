@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src https://mldvixrmzqmogxhpcklp.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Datenschutzerklärung – studio.leerzeile</title>
 <link rel="icon" href="../Logo/favicon/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../Logo/favicon/favicon-32.png">
@@ -60,6 +60,35 @@
           Bitte beachten Sie: studio.leerzeile ist ein Demo-Shop im Rahmen einer Weiterbildung.
           Die Angaben auf dieser Seite sind nicht echt. Hier steht später die Datenschutzerklärung.
         </p>
+
+        <h2 id="statistik">Statistik – nur mit Ihrer Einwilligung</h2>
+        <p>
+          Wenn Sie im Hinweis „Statistik im Demo-Shop“ auf „Annehmen“ klicken, zählen wir anonym,
+          welche Seiten und Produkte angesehen, in den Warenkorb gelegt, wieder entfernt und als
+          Demo-Bestellung abgeschickt werden. So sehen wir, was gefällt.
+        </p>
+        <ul class="textliste">
+          <li><strong>Was gespeichert wird:</strong> die Art des Ereignisses (z. B. „Seite angesehen“), der Zeitpunkt,
+            die Seite (nur der Pfad, ohne Zusätze in der Adresse), Artikelnummer, Menge und Betrag,
+            eine zufällige Sitzungsnummer und bei Demo-Bestellungen eine zufällige Bestellnummer.</li>
+          <li><strong>Was nicht gespeichert wird:</strong> Name, E-Mail-Adresse, Anschrift, Kundenkonto,
+            Ihre Eingaben in Formularen und die Seite, von der Sie kommen. Die Statistik speichert keine IP-Adresse.</li>
+          <li><strong>Sitzungsnummer:</strong> eine Zufallszahl, die nur in diesem Browser-Tab liegt und beim
+            Schließen des Tabs verschwindet. Sie verbindet die Schritte eines Besuchs, aber mit keiner Person.</li>
+          <li><strong>Ihre Wahl</strong> („Annehmen“ oder „Ablehnen“) liegt nur in Ihrem Browser, nicht bei uns.</li>
+          <li><strong>Wo:</strong> in der Datenbank des Shops bei Supabase. Supabase protokolliert technisch die
+            IP-Adresse jeder Anfrage in eigenen Server-Protokollen; der Shop selbst speichert sie nicht.</li>
+          <li><strong>Wie lange:</strong> höchstens 30 Tage, danach wird automatisch gelöscht.</li>
+          <li><strong>Wer die Zahlen sieht:</strong> nur wir, und nur zusammengefasst.</li>
+          <li><strong>Ohne Einwilligung</strong> wird nichts gezählt – ebenso, wenn Sie die Seiten als Datei
+            auf Ihrem Rechner öffnen.</li>
+        </ul>
+        <p>
+          Sie können Ihre Wahl jederzeit ändern: unten auf jeder Seite unter „Datenschutz-Einstellungen“.
+          Nach „Ablehnen“ wird nichts mehr gezählt. Bereits gezählte Schritte lassen sich Ihnen nicht
+          zuordnen und verschwinden spätestens nach 30 Tagen.
+        </p>
+
         <p><a class="textlink" href="index.html">Zurück zur Startseite</a></p>
       </div>
     </div>
@@ -94,6 +123,7 @@
         <li><a href="datenschutz.html" aria-current="page">Datenschutzerklärung (Platzhalter)</a></li>
         <li><a href="bildnachweis.html">Bildnachweis</a></li>
         <li><a href="#">AGB (Platzhalter)</a></li>
+        <li hidden><button class="datenschutz-einstellungen" type="button">Datenschutz-Einstellungen</button></li>
       </ul>
     </div>
   </div>
@@ -110,6 +140,10 @@
   </div>
 </footer>
 
+<script src="js/lib/supabase.js"></script>
+<script src="js/supabase_config.js"></script>
+<script src="js/datenbank.js"></script>
+<script src="js/statistik.js"></script>
 <script src="js/shop.js"></script>
 </body>
 </html>
