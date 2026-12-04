@@ -59,13 +59,13 @@ Dateien liegen in `website/bilder/`. Alle höchstens 300 KB.
 
 | Angabe | Wert |
 |---|---|
-| Datei | `website/bilder/link_vorschau.png` |
+| Datei | `website/bilder/link_vorschau_2.png` |
 | Zeigt | Shop-Logo mit Unterzeile „papier. ideen. lieblingsstücke.“ auf hellem Grund (`#FAFAF7`), darunter „Demo-Shop · keine echten Bestellungen“ in Salbeigrün (`#3D5C4B`, Kontrast ca. 7 : 1) |
 | Verwendet | als `og:image` (Vorschaukarte z. B. in Teams) in `index.html` (Wurzel), `website/index.html`, `ueber-uns.html`, `faq.html`, `bildnachweis.html`; die Seiten selbst laden das Bild nicht; außerdem auf der Seite „Bildnachweis“ |
 | Herkunft | **aus dem KI-generierten Shop-Logo erzeugt, keine Produktfotos** (Logo: ChatGPT Plus, 25.11.2026, siehe oben) |
 | Original | `Logo/studio-leerzeile-logo-transparent.png` (1186 × 238) |
-| Änderungen | Logo auf 900 × 181 px verkleinert und mittig auf 1200 × 630 px gesetzt, Text in Segoe UI (Systemschrift, 28 px) ergänzt, als PNG gespeichert (PowerShell, System.Drawing), erstellt am 04.12.2026 |
-| Größe | 1200 × 630 px, 41 KB |
+| Änderungen | Logo auf 550 × 110 px verkleinert und mittig auf 1200 × 630 px gesetzt (x 325–875), Text in Segoe UI (Systemschrift, 26 px, 458 px breit) darunter ergänzt; aller Inhalt liegt in der sicheren Mitte (x 336–864), weil Teams das Bild fast quadratisch zuschneidet; als PNG gespeichert (PowerShell, System.Drawing), erstellt am 04.12.2026. Ersetzt die erste Fassung `link_vorschau.png` (Logo 900 px breit, links und rechts angeschnitten; neuer Dateiname, weil Teams Bilder je Adresse zwischenspeichert) |
+| Größe | 1200 × 630 px, 24 KB |
 | Alternativtext (`og:image:alt`) | Logo von studio.leerzeile mit der Unterzeile „papier. ideen. lieblingsstücke.“ auf hellem Grund |
 | Kennzeichnung | kein Hinweis „KI-generiert“ im Bild (Logo, kein fotorealistisches Bild); genannt auf der Seite „Bildnachweis“ |
 | Format | PNG statt WebP, weil Vorschaukarten (z. B. Teams) WebP nicht zuverlässig anzeigen |
