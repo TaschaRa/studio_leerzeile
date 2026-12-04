@@ -492,7 +492,9 @@ section{padding:clamp(60px,9vw,130px) 0;}
   display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;
   padding:14px 0;border-bottom:1px solid rgba(61,92,75,.25);font-size:16px;
 }
-.kasse-artikel-menge{color:var(--salbei);font-size:var(--t-small);}
+.kasse-artikel-menge{color:var(--salbei);font-size:16px;}
+/* Preishinweis in Warenkorb und Kasse mindestens 16 px */
+.wk-summen .preishinweis{font-size:16px;}
 .kasse-artikel-summe{grid-column:2;grid-row:1 / span 2;align-self:center;font-size:19px;margin:0;}
 .kasse-summen{max-width:none;margin:18px 0 0;}
 .kasse-hinweis{margin:0 0 16px;}
@@ -595,6 +597,66 @@ section{padding:clamp(60px,9vw,130px) 0;}
 }
 .kasse-aktion{margin:8px 0 0;}
 .kasse-aktion .knopf{min-height:48px;}
+
+/* Kasse in drei Schritten: Fortschritt (aktueller Schritt in Textfarbe, kein Terrakotta – keine Handlung) */
+.kasse-schritte{
+  list-style:none;margin:0 0 clamp(24px,4vw,40px);padding:0 0 16px;
+  display:flex;flex-wrap:wrap;gap:8px 28px;border-bottom:1px solid rgba(61,92,75,.25);
+}
+.kasse-schritte li{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--salbei);}
+.kasse-schritt-nr{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:32px;height:32px;border-radius:50%;border:1px solid var(--salbei);font-size:16px;line-height:1;
+}
+.kasse-schritte li.erledigt{color:var(--anthrazit);}
+.kasse-schritte li.erledigt .kasse-schritt-nr{background:var(--flaeche);color:var(--anthrazit);}
+.kasse-schritte li[aria-current="step"]{color:var(--anthrazit);font-weight:600;}
+.kasse-schritte li[aria-current="step"] .kasse-schritt-nr{background:var(--anthrazit);border-color:var(--anthrazit);color:var(--weiss);}
+.kasse-ansicht[hidden]{display:none;}
+.kasse-ansicht h2[tabindex]:focus{outline:none;}
+.kasse-ansicht h2[tabindex]:focus-visible{outline:2px solid var(--terrakotta);outline-offset:4px;}
+/* Schritt „Angaben“: Feldgruppen, Häkchen, Zahlungsart */
+.kasse-gruppe{border:0;margin:0 0 24px;padding:0;min-width:0;}
+.kasse-gruppe[hidden]{display:none;}
+.kasse-gruppe legend{font-family:var(--serif);font-size:21px;padding:0;margin:0 0 12px;color:var(--anthrazit);}
+.kasse-gruppe.ungueltig{border-left:3px solid var(--anthrazit);padding-left:12px;}
+.kasse-zeile{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:0 16px;}
+.kasse-land{margin:0 0 12px;font-size:16px;color:var(--salbei);}
+.kasse-wahl{display:flex;align-items:center;gap:12px;min-height:44px;margin:0 0 4px;font-size:16px;cursor:pointer;}
+.kasse-wahl input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--anthrazit);}
+.kasse-wahl input:focus-visible{outline:2px solid var(--terrakotta);outline-offset:2px;}
+.kasse-gruppe .feld-hilfe{margin:0 0 8px;}
+.feld-fehler:empty{margin:0;}
+.kasse-hinweis p{margin:0 0 10px;}
+.kasse-hinweis p:last-child{margin-bottom:0;}
+.kasse-beispiel .knopf{min-height:44px;}
+.kasse-beispiel-status{font-size:16px;}
+.kasse-beispiel-status:empty{display:block;margin:0;}
+.kasse-konto-hinweis{border-left:3px solid var(--salbei);padding:4px 0 4px 14px;margin:0 0 16px;font-size:16px;}
+.kasse-konto-hinweis p{margin:0 0 6px;}
+.kasse-konto-hinweis p:last-child{margin-bottom:0;}
+.kasse-konto-hinweis:empty{border:0;padding:0;margin:0;}
+/* Schritte „Prüfen“ und „Fertig“: eine Spalte */
+.kasse-schmal{max-width:760px;}
+.kasse-schmal h2{font-size:26px;margin:0 0 12px;}
+.kasse-teil{margin:28px 0 0;}
+.kasse-teil h3,.kasse-block h3{font-size:20px;margin:0 0 10px;}
+.kasse-bloecke{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:24px 32px;margin:32px 0 0;}
+.kasse-block{min-width:0;}
+.kasse-adresse{margin:0;font-size:16px;overflow-wrap:anywhere;}
+.kasse-zusatz{margin:6px 0 0;font-size:16px;color:var(--salbei);}
+.kasse-nummer{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:24px 0 0;font-size:16px;}
+.kasse-nummer dt{color:var(--salbei);}
+.kasse-nummer dd{margin:0;font-family:var(--serif);font-size:24px;overflow-wrap:anywhere;}
+.kasse-knoepfe{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 0;}
+.kasse-knoepfe .knopf{min-height:48px;text-align:center;}
+.kasse-schmal .demo-box{margin-top:24px;}
+.kasse-nicht-gespeichert{margin:24px 0 0;}
+@media (max-width:480px){
+  .kasse-schritte{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+  .kasse-schritte li{flex-direction:column;gap:4px;text-align:center;}
+  .kasse-knoepfe .knopf{flex:1 1 100%;}
+}
 
 /* Menge im Warenkorb: − Feld + (Tippflächen 44 px) */
 .mengen-steuerung{display:flex;align-items:stretch;}

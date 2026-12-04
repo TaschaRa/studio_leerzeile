@@ -651,6 +651,24 @@
 
     function meldung(satz) { status.textContent = satz; }
 
+    /* Schaltfläche zur Kasse: „Zur Kasse“, solange die Anmeldung nicht geklärt ist und für Angemeldete;
+       „Als Gast zur Kasse“ nur, wenn sicher niemand angemeldet ist. */
+    var angemeldet = null;   /* null = noch unklar */
+    function kasseLinkBeschriften(link) {
+      if (angemeldet === false) zweiFassungen(link, 'Als Gast zur Kasse', 'Ohne Konto zur Kasse');
+      else zweiFassungen(link, 'Zur Kasse', 'Zur Kasse gehen');
+    }
+    /* getSession() liest die gespeicherte Anmeldung im Browser (keine Abfrage der Profile) */
+    var db = window.studioDatenbank && window.studioDatenbank.verbindung && window.studioDatenbank.verbindung();
+    if (!db) angemeldet = false;
+    else {
+      Promise.resolve(db.auth.getSession()).then(function (antwort) {
+        angemeldet = !!(antwort && antwort.data && antwort.data.session && antwort.data.session.user);
+      }, function () { angemeldet = false; }).then(function () {
+        ziel.querySelectorAll('a.kasse-link').forEach(kasseLinkBeschriften);
+      });
+    }
+
     function summenAktualisieren(bereich) {
       summenEintragen(bereich, summenBerechnen(warenkorbLesen()));
     }
@@ -665,13 +683,15 @@
       var liste = warenkorbLesen();
       if (!liste.length) { leerZeigen(); spracheAnwenden(ziel); return; }
 
+      var kasseLink = el('a', { class: 'knopf kasse-link', href: 'kasse.html' });
+      kasseLinkBeschriften(kasseLink);
       var summenBereich = el('div', { class: 'wk-summen' }, [
         summenListe(),
         preisHinweisAbsatz(),
         el('p', { class: 'demo-box', text: 'Demo-Shop: Auch über die Kasse wird nichts bestellt und nichts bezahlt.',
           'data-einfach': 'Das ist ein Übungs-Shop. Auch an der Kasse kaufen Sie nichts wirklich. Sie bezahlen nichts.' }),
         el('div', { class: 'wk-aktionen' }, [
-          el('a', { class: 'knopf', href: 'kasse.html', text: 'Als Gast zur Kasse' }),
+          kasseLink,
           el('a', { class: 'knopf hell', href: 'index.html#kat-titel', text: 'Weiter einkaufen' })
         ])
       ]);
@@ -764,32 +784,101 @@
     if (start.length) statistik([{ event: 'view_cart', value_cents: summenBerechnen(start).warenwert }]);
   }
 
-  /* ---------- Kasse (kasse.html): Gast-Bestellung als Demo ----------
-     Datenbasis: dieselben gespeicherten Artikel wie im Warenkorb (warenkorbLesen) und dieselbe
-     Berechnung (summenBerechnen). Die Preise stammen aus der Datenbank (beim Hinzufügen auf Startseite
-     oder Produktseite übernommen) – Kasse und Warenkorb fragen die Datenbank nicht, shopdaten.js wird nicht gebraucht.
-     Datenschutz: KEIN <form>, kein Absenden, kein Speichern der Eingaben; Netzwerk nur für Statistik-Ereignisse
-     mit Einwilligung (js/statistik.js), nie mit Eingaben.
-     Felder gibt es nur mit JavaScript; Enter löst nichts aus. */
-  var KASSE_FELDER = [
-    { id: 'kasse-name', label: 'Name', wert: 'Max Mustermann',
-      gueltig: function (v) { return v.length >= 2; },
-      fehler: 'Bitte geben Sie Ihren Namen ein. Er braucht mindestens 2 Zeichen.' },
-    { id: 'kasse-email', label: 'E-Mail', wert: 'max.mustermann@example.com', typ: 'email', inputmode: 'email',
-      gueltig: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); },
-      fehler: 'Bitte geben Sie eine E-Mail-Adresse ein. Beispiel: name@example.com' },
-    { id: 'kasse-strasse', label: 'Straße und Hausnummer', wert: 'Musterstraße 1',
-      gueltig: function (v) { return v.length >= 4 && /[A-Za-zÄÖÜäöüß]/.test(v) && /\d/.test(v); },
-      fehler: 'Bitte geben Sie Straße und Hausnummer ein. Beispiel: Musterstraße 1' },
-    { id: 'kasse-plz', label: 'PLZ', labelEinfach: 'Postleitzahl (PLZ)', wert: '12345', inputmode: 'numeric', maxlength: '5',
-      gueltig: function (v) { return /^\d{5}$/.test(v); },
-      fehler: 'Bitte geben Sie Ihre Postleitzahl ein. Sie hat 5 Ziffern.' },
-    { id: 'kasse-ort', label: 'Ort', wert: 'Musterstadt',
-      gueltig: function (v) { return v.length >= 2; },
-      fehler: 'Bitte geben Sie Ihren Ort ein.' }
+  /* ---------- Kasse (kasse.html): Demo-Bestellung in drei Schritten ----------
+     1 „Angaben“ → 2 „Prüfen“ → 3 „Fertig“, alles auf dieser Seite: Nur die Ansicht wechselt, nichts kommt in die Adresse.
+     Datenbasis: dieselben gespeicherten Artikel wie im Warenkorb (warenkorbLesen) und dieselbe Berechnung
+     (summenBerechnen). shopdaten.js wird nicht gebraucht.
+     Datenschutz:
+     - KEIN <form>, kein Absenden, Enter löst nichts aus. Felder ohne name-Attribut – einzige Ausnahme: die zwei
+       Radio-Knöpfe der Zahlungsart brauchen ein gemeinsames name, damit nur einer gewählt sein kann
+       (ohne Formular geht damit nichts irgendwohin).
+     - Eingaben stehen nur in den Feldern und zwischen den Schritten in einer Variablen im Arbeitsspeicher –
+       nie in localStorage, sessionStorage, Cookies oder der Adresse. pagehide leert alles, pageshow beginnt bei Schritt 1.
+     - Angemeldete: Name und Adresse aus dem eigenen Profil (profiles) werden NUR GELESEN, die E-Mail kommt aus der
+       Anmeldung. Die Kasse schreibt nichts in die Datenbank.
+     - Netzwerk sonst nur für das Statistik-Ereignis purchase (mit Einwilligung, js/statistik.js), nie mit Eingaben. */
+  var kasseNeuZeichnen = null;   /* für pageshow (Zurück-Taste): Kasse frisch aufbauen */
+  var KASSE_WARTEZEIT_MS = 6000;
+
+  function laengeOk(min, max) {
+    return function (v) { return v.length >= min && v.length <= max; };
+  }
+
+  /* Feldarten (Regeln wie in „Mein Konto“: Straße und Ort 2–100 Zeichen, PLZ genau 5 Ziffern) */
+  var KASSE_FELDARTEN = {
+    vorname: { label: 'Vorname', max: 100, pruef: laengeOk(2, 100),
+      fehler: 'Bitte geben Sie einen Vornamen ein (2 bis 100 Zeichen).',
+      fehlerEinfach: 'Bitte schreiben Sie den Vornamen. Er braucht mindestens 2 Zeichen.' },
+    nachname: { label: 'Nachname', max: 100, pruef: laengeOk(2, 100),
+      fehler: 'Bitte geben Sie einen Nachnamen ein (2 bis 100 Zeichen).',
+      fehlerEinfach: 'Bitte schreiben Sie den Nachnamen. Er braucht mindestens 2 Zeichen.' },
+    email: { label: 'E-Mail-Adresse', labelEinfach: 'E-Mail', typ: 'email', inputmode: 'email', max: 254,
+      pruef: function (v) { return v.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); },
+      fehler: 'Bitte geben Sie eine gültige E-Mail-Adresse ein, zum Beispiel name@example.com.',
+      fehlerEinfach: 'Bitte schreiben Sie eine E-Mail-Adresse. So sieht sie aus: name@example.com' },
+    strasse: { label: 'Straße und Hausnummer', labelEinfach: 'Straße und Haus-Nummer', max: 100, pruef: laengeOk(2, 100),
+      fehler: 'Bitte geben Sie Straße und Hausnummer ein (2 bis 100 Zeichen).',
+      fehlerEinfach: 'Bitte schreiben Sie die Straße und die Haus-Nummer.' },
+    plz: { label: 'Postleitzahl', labelEinfach: 'Postleitzahl (PLZ)', inputmode: 'numeric', max: 5,
+      pruef: function (v) { return /^[0-9]{5}$/.test(v); },
+      fehler: 'Bitte geben Sie eine Postleitzahl mit genau 5 Ziffern ein.',
+      fehlerEinfach: 'Die Postleitzahl hat genau 5 Ziffern. Zum Beispiel: 12345' },
+    ort: { label: 'Ort', max: 100, pruef: laengeOk(2, 100),
+      fehler: 'Bitte geben Sie einen Ort ein (2 bis 100 Zeichen).',
+      fehlerEinfach: 'Bitte schreiben Sie den Ort. Zum Beispiel: Musterstadt' }
+  };
+
+  var KASSE_GRUPPEN = {
+    kontakt: { felder: ['vorname', 'nachname', 'email'], name: 'Kontaktdaten', einfach: 'Ihr Name und Ihre E-Mail' },
+    rechnung: { felder: ['strasse', 'plz', 'ort'], name: 'Rechnungsadresse', einfach: 'Adresse für die Rechnung' },
+    liefer: { felder: ['vorname', 'nachname', 'strasse', 'plz', 'ort'], name: 'Lieferadresse', einfach: 'Adresse für die Lieferung' }
+  };
+
+  /* klar erfundene Beispieldaten – nur auf Knopfdruck und nur in leere Felder */
+  var KASSE_BEISPIEL = {
+    kontakt: { vorname: 'Max', nachname: 'Mustermann', email: 'max.mustermann@example.com' },
+    rechnung: { strasse: 'Musterstraße 1', plz: '12345', ort: 'Musterstadt' },
+    liefer: { vorname: 'Erika', nachname: 'Mustermann', strasse: 'Beispielweg 2', plz: '54321', ort: 'Beispielstadt' }
+  };
+
+  var ZAHLUNGSARTEN = [
+    { wert: 'rechnung', text: 'Rechnung', einfach: 'Rechnung (erst die Ware, dann bezahlen)' },
+    { wert: 'vorkasse', text: 'Vorkasse', einfach: 'Vorkasse (erst bezahlen, dann die Ware)' }
   ];
 
-  var kasseNeuZeichnen = null;   /* für pageshow (Zurück-Taste): Formular frisch aufbauen */
+  var KASSE_SCHRITTE = [
+    { name: 'Angaben', einfach: 'Ihre Daten' },
+    { name: 'Prüfen', einfach: 'Prüfen' },
+    { name: 'Fertig', einfach: 'Fertig' }
+  ];
+
+  /* zufällige UUID (v4) für die Demo-Bestellnummer; null, wenn der Browser keinen sicheren Zufall hat */
+  function zufallsUuid() {
+    var c = window.crypto;
+    if (c && typeof c.randomUUID === 'function') {
+      try { return c.randomUUID(); } catch (e) { /* weiter mit getRandomValues */ }
+    }
+    if (c && typeof c.getRandomValues === 'function') {
+      var b = c.getRandomValues(new Uint8Array(16));
+      b[6] = (b[6] & 0x0f) | 0x40;
+      b[8] = (b[8] & 0x3f) | 0x80;
+      var h = Array.prototype.map.call(b, function (x) { return (x + 0x100).toString(16).slice(1); }).join('');
+      return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+    }
+    return null;
+  }
+
+  /* Text mit normaler und einfacher Fassung setzen (für Texte, die sich ändern; js/app.js tauscht später mit) */
+  function zweiFassungen(e, normal, einfach) {
+    e.setAttribute('data-normal', normal);
+    e.setAttribute('data-einfach', einfach);
+    e.textContent = document.documentElement.getAttribute('data-sprache') === 'einfach' ? einfach : normal;
+  }
+  function textLeeren(e) {
+    e.textContent = '';
+    e.removeAttribute('data-normal');
+    e.removeAttribute('data-einfach');
+  }
 
   function kasseSeite() {
     var ziel = document.getElementById('kasse-inhalt');
@@ -797,9 +886,28 @@
     var titel = document.getElementById('seiten-titel');
     if (!ziel || !status) return;
 
-    /* alle Eingabefelder leeren – nach der Demo-Bestellung und bevor die Seite verlassen wird */
+    var SEITENTITEL = document.title;
+    var lauf = 0;            /* zählt Neuaufbauten: späte Antworten der Datenbank für einen alten Stand verwerfen */
+    var felder = [];         /* { gruppe, art, def, eingabe, fehlerText, box } */
+    var zahlRadios = [];
+    var zahlGruppe = null;
+    var zahlFehler = null;
+    var gleicheAdresse = null;
+    var fehlerBox = null;
+    var kontoHinweis = null;
+    var angaben = null;      /* Eingaben zwischen „Angaben“ und „Prüfen“ – nur im Arbeitsspeicher */
+    var abgeschickt = false; /* Sperre: eine Bestellung wird nur einmal abgeschickt und gezählt */
+    var ansichten = {};
+    var schrittListe = null;
+
+    /* alle Eingaben verwerfen – nach der Demo-Bestellung und bevor die Seite verlassen wird */
     function felderLeeren() {
-      ziel.querySelectorAll('input').forEach(function (f) { f.value = ''; });
+      ziel.querySelectorAll('input').forEach(function (f) {
+        if (f.type === 'radio') f.checked = false;
+        else if (f.type === 'checkbox') f.checked = true;
+        else f.value = '';
+      });
+      angaben = null;
     }
 
     function leerZeigen() {
@@ -807,7 +915,40 @@
       ziel.appendChild(el('p', { class: 'ende' }, [el('a', { class: 'knopf hell', href: 'index.html#kat-titel', text: 'Zu den Produkten' })]));
     }
 
-    function uebersicht(liste) {
+    /* ----- Fortschritt: 1 Angaben · 2 Prüfen · 3 Fertig ----- */
+    function schrittAnzeige() {
+      var ol = el('ol', { class: 'kasse-schritte', 'aria-label': 'Schritte der Kasse' });
+      KASSE_SCHRITTE.forEach(function (s, i) {
+        ol.appendChild(el('li', null, [
+          el('span', { class: 'kasse-schritt-nr', 'aria-hidden': 'true', text: String(i + 1) }),
+          el('span', { class: 'kasse-schritt-name', text: s.name, 'data-einfach': s.einfach }),
+          el('span', { class: 'sr-nur kasse-schritt-zusatz' })
+        ]));
+      });
+      return ol;
+    }
+
+    function schrittSetzen(nr) {
+      schrittListe.querySelectorAll('li').forEach(function (li, i) {
+        var erledigt = i + 1 < nr;
+        li.classList.toggle('erledigt', erledigt);
+        if (i + 1 === nr) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+        li.querySelector('.kasse-schritt-nr').textContent = erledigt ? '✓' : String(i + 1);
+        li.querySelector('.kasse-schritt-zusatz').textContent = erledigt ? ' (erledigt)' : '';
+      });
+      document.title = 'Kasse – Schritt ' + nr + ' von 3: ' + KASSE_SCHRITTE[nr - 1].name + ' – studio.leerzeile';
+    }
+
+    /* Ansicht wechseln; der Fokus geht auf die Überschrift des neuen Schritts */
+    function ansichtZeigen(name, ueberschrift) {
+      Object.keys(ansichten).forEach(function (k) { ansichten[k].hidden = k !== name; });
+      schrittSetzen(name === 'angaben' ? 1 : name === 'pruefen' ? 2 : 3);
+      window.scrollTo(0, 0);
+      if (ueberschrift) ueberschrift.focus({ preventScroll: true });
+    }
+
+    /* ----- Bausteine für Übersicht, Prüfen und Fertig ----- */
+    function artikelListe(liste) {
       var ul = el('ul', { class: 'kasse-artikel' });
       liste.forEach(function (pos) {
         ul.appendChild(el('li', null, [
@@ -816,119 +957,449 @@
           el('span', { class: 'kasse-artikel-summe preis' }, [euro(pos.preis_cent * pos.menge)])
         ]));
       });
+      return ul;
+    }
+
+    function summenBlock(liste) {
       var summen = el('div', { class: 'wk-summen kasse-summen' }, [summenListe(), preisHinweisAbsatz()]);
       summenEintragen(summen, summenBerechnen(liste));
+      return summen;
+    }
+
+    function uebersicht(liste) {
       return el('section', { class: 'kasse-uebersicht', 'aria-labelledby': 'kasse-titel-bestellung' }, [
         el('h2', { id: 'kasse-titel-bestellung', text: 'Ihre Bestellung' }),
-        ul,
-        summen,
+        artikelListe(liste),
+        summenBlock(liste),
         el('p', null, [el('a', { class: 'textlink', href: 'warenkorb.html', text: 'Warenkorb ändern' })])
       ]);
     }
 
-    function formularBereich(liste) {
-      var fehlerBox = el('div', { class: 'fehler-box', role: 'alert', tabindex: '-1' });
-      var felder = KASSE_FELDER.map(function (f) {
-        var fehlerId = f.id + '-fehler';
-        var eingabe = el('input', {
-          id: f.id, type: f.typ || 'text', value: f.wert,
-          autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
-          'aria-describedby': fehlerId
-        });
-        if (f.inputmode) eingabe.setAttribute('inputmode', f.inputmode);
-        if (f.maxlength) eingabe.setAttribute('maxlength', f.maxlength);
-        /* Enter löst nichts aus (es gibt kein Formular; zur Sicherheit trotzdem abfangen) */
-        eingabe.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.preventDefault(); });
-        var label = el('label', { for: f.id, text: f.label });
-        if (f.labelEinfach) label.setAttribute('data-einfach', f.labelEinfach);
-        return {
-          def: f, eingabe: eingabe, fehlerText: el('p', { class: 'feld-fehler', id: fehlerId, hidden: '' }),
-          box: null, label: label
-        };
+    function artikelTeil(liste) {
+      return el('section', { class: 'kasse-teil' }, [
+        el('h3', { text: 'Artikel', 'data-einfach': 'Ihre Artikel' }),
+        artikelListe(liste),
+        summenBlock(liste)
+      ]);
+    }
+
+    /* Zeilen einer Adresse: Texte aus den Eingaben nur als Text, nie als HTML */
+    function zeilen(texte) {
+      var p = el('p', { class: 'kasse-adresse' });
+      texte.forEach(function (t, i) {
+        if (i) p.appendChild(el('br'));
+        p.appendChild(document.createTextNode(t));
       });
+      return p;
+    }
 
-      var knopf = el('button', { class: 'knopf', type: 'button', text: 'Demo-Bestellung absenden' });
+    function block(titelNormal, titelEinfach, inhalt) {
+      return el('div', { class: 'kasse-block' }, [el('h3', { text: titelNormal, 'data-einfach': titelEinfach })].concat(inhalt));
+    }
 
-      function pruefen() {
-        var fehlerListe = [];
-        felder.forEach(function (x) {
-          var ok = x.def.gueltig(x.eingabe.value.trim());
-          x.eingabe.setAttribute('aria-invalid', ok ? 'false' : 'true');
-          x.box.classList.toggle('ungueltig', !ok);
-          x.fehlerText.hidden = ok;
-          x.fehlerText.textContent = ok ? '' : 'Fehler: ' + x.def.fehler;
-          if (!ok) fehlerListe.push(x);
-        });
-        fehlerBox.textContent = '';
-        if (fehlerListe.length) {
-          fehlerBox.appendChild(el('p', { class: 'fehler-titel', text: 'Bitte prüfen Sie diese Angaben:' }));
-          var ul = el('ul');
-          fehlerListe.forEach(function (x) {
-            var link = el('a', { href: '#' + x.def.id, text: x.def.label + ': ' + x.def.fehler });
-            link.addEventListener('click', function (e) { e.preventDefault(); x.eingabe.focus(); });
-            ul.appendChild(el('li', null, [link]));
-          });
-          fehlerBox.appendChild(ul);
-          fehlerBox.focus();
-        }
-        return fehlerListe.length === 0;
+    /* mitEmail: im Schritt „Prüfen“ ja, auf der Bestätigung nein */
+    function angabenTeil(a, mitEmail) {
+      var name = a.kontakt.vorname + ' ' + a.kontakt.nachname;
+      var bloecke = [];
+      if (mitEmail) {
+        bloecke.push(block('Kontaktdaten', 'Ihr Name und Ihre E-Mail', [zeilen([name, a.kontakt.email])]));
       }
+      bloecke.push(block('Rechnungsadresse', 'Adresse für die Rechnung',
+        [zeilen([name, a.rechnung.strasse, a.rechnung.plz + ' ' + a.rechnung.ort, 'Deutschland'])]));
+      bloecke.push(block('Lieferadresse', 'Adresse für die Lieferung', a.liefer
+        ? [zeilen([a.liefer.vorname + ' ' + a.liefer.nachname, a.liefer.strasse, a.liefer.plz + ' ' + a.liefer.ort, 'Deutschland'])]
+        : [el('p', { class: 'kasse-adresse', text: 'wie Rechnungsadresse', 'data-einfach': 'gleich wie die Adresse für die Rechnung' })]));
+      bloecke.push(block('Zahlungsart', 'Art der Bezahlung', [
+        el('p', { class: 'kasse-adresse', text: a.zahlung.text, 'data-einfach': a.zahlung.einfach }),
+        el('p', { class: 'kasse-zusatz', text: 'Demo: Es wird nichts bezahlt.', 'data-einfach': 'Das ist nur eine Übung. Sie bezahlen nichts.' })
+      ]));
+      return el('div', { class: 'kasse-bloecke' }, bloecke);
+    }
 
-      knopf.addEventListener('click', function () {
-        if (!pruefen()) return;
-        /* Statistik: eine Zeile je Artikel mit gemeinsamer Bestellnummer – nur Artikel aus dem Warenkorb,
-           nie die Eingaben aus den Feldern */
-        var artikel = warenkorbLesen();
-        var nummer = window.studioStatistik && window.studioStatistik.bestellnummer();
-        if (nummer && artikel.length) {
-          statistik(artikel.map(function (pos) {
-            return { event: 'purchase', item_id: pos.produkt_id, item_variant: pos.sku,
-              quantity: pos.menge, value_cents: pos.preis_cent * pos.menge, transaction_id: nummer };
-          }));
-        }
-        /* Demo: die Eingaben werden weder gesendet noch gespeichert – sofort verwerfen */
-        felderLeeren();
-        warenkorbSpeichern([]);   /* Warenkorb leeren, Zähler → 0 */
-        ziel.textContent = '';
-        status.textContent = '';
-        status.appendChild(el('span', {
-          text: 'Vielen Dank – das war eine Demo-Bestellung, es wurde nichts bestellt und nichts bezahlt. ',
-          'data-einfach': 'Vielen Dank. Das war nur eine Übung. Sie haben nichts bestellt. Sie haben nichts bezahlt. '
-        }));
-        status.appendChild(el('a', { class: 'textlink', href: 'index.html#kat-titel', text: 'Weiter einkaufen' }));
-        spracheAnwenden(status);
-        titel.focus();
+    /* ----- Schritt 1: Angaben ----- */
+    function feldBauen(gruppe, art) {
+      var def = KASSE_FELDARTEN[art];
+      var id = 'kasse-' + (gruppe === 'liefer' ? 'liefer-' : '') + art;
+      var fehlerId = id + '-fehler';
+      var eingabe = el('input', {
+        id: id, type: def.typ || 'text', maxlength: String(def.max),
+        autocomplete: 'off', spellcheck: 'false', 'aria-required': 'true', 'aria-describedby': fehlerId
       });
+      if (def.inputmode) eingabe.setAttribute('inputmode', def.inputmode);
+      if (art === 'email') eingabe.setAttribute('autocapitalize', 'off');
+      /* Enter löst nichts aus (es gibt kein Formular; zur Sicherheit trotzdem abfangen) */
+      eingabe.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.preventDefault(); });
+      var label = el('label', { for: id, text: def.label });
+      if (def.labelEinfach) label.setAttribute('data-einfach', def.labelEinfach);
+      /* Fehlertext unter dem Feld: role="alert", verknüpft über aria-describedby */
+      var fehlerText = el('p', { class: 'feld-fehler', id: fehlerId, role: 'alert' });
+      var f = { gruppe: gruppe, art: art, def: def, eingabe: eingabe, fehlerText: fehlerText,
+        box: el('div', { class: 'kasse-feld' }, [label, eingabe, fehlerText]) };
+      /* korrigiert? Fehlertext beim Verlassen des Feldes entfernen (neue Fehler erst bei „Weiter“) */
+      eingabe.addEventListener('change', function () {
+        if (eingabe.getAttribute('aria-invalid') === 'true') feldPruefen(f);
+      });
+      felder.push(f);
+      return f.box;
+    }
 
-      var feldElemente = felder.map(function (x) {
-        x.box = el('div', { class: 'kasse-feld' }, [x.label, x.eingabe, x.fehlerText]);
-        return x.box;
+    function feldZuruecksetzen(f) {
+      f.eingabe.removeAttribute('aria-invalid');
+      f.box.classList.remove('ungueltig');
+      textLeeren(f.fehlerText);
+    }
+
+    function feldPruefen(f) {
+      var ok = f.def.pruef(f.eingabe.value.trim());
+      f.eingabe.setAttribute('aria-invalid', ok ? 'false' : 'true');
+      f.box.classList.toggle('ungueltig', !ok);
+      if (ok) textLeeren(f.fehlerText);
+      else zweiFassungen(f.fehlerText, 'Fehler: ' + f.def.fehler, 'Fehler: ' + f.def.fehlerEinfach);
+      return ok;
+    }
+
+    function zahlungGewaehlt() {
+      for (var i = 0; i < zahlRadios.length; i++) {
+        if (zahlRadios[i].checked) return ZAHLUNGSARTEN[i];
+      }
+      return null;
+    }
+
+    function zahlungPruefen() {
+      var ok = !!zahlungGewaehlt();
+      zahlRadios.forEach(function (r) { r.setAttribute('aria-invalid', ok ? 'false' : 'true'); });
+      zahlGruppe.classList.toggle('ungueltig', !ok);
+      if (ok) textLeeren(zahlFehler);
+      else zweiFassungen(zahlFehler, 'Fehler: Bitte wählen Sie eine Zahlungsart.', 'Fehler: Bitte wählen Sie: Rechnung oder Vorkasse.');
+      return ok;
+    }
+
+    function gruppeBauen(gruppe, zusatz) {
+      var g = KASSE_GRUPPEN[gruppe];
+      var kinder = [el('legend', { text: g.name, 'data-einfach': g.einfach })];
+      g.felder.forEach(function (art, i) {
+        /* Vorname + Nachname und PLZ + Ort nebeneinander, wenn Platz ist */
+        if (art === 'vorname' || art === 'plz') {
+          kinder.push(el('div', { class: 'kasse-zeile' }, [feldBauen(gruppe, art), feldBauen(gruppe, g.felder[i + 1])]));
+        } else if (art !== 'nachname' && art !== 'ort') {
+          kinder.push(feldBauen(gruppe, art));
+        }
+      });
+      if (gruppe !== 'kontakt') {
+        kinder.push(el('p', { class: 'kasse-land', text: 'Land: Deutschland (Demo-Shop: Adressen nur in Deutschland)',
+          'data-einfach': 'Land: Deutschland. Andere Länder gibt es in diesem Übungs-Shop nicht.' }));
+      }
+      return el('fieldset', { class: 'kasse-gruppe' }, kinder.concat(zusatz || []));
+    }
+
+    function beispielEinfuegen(meldung) {
+      var n = 0;
+      felder.forEach(function (f) {
+        if (f.gruppe === 'liefer' && gleicheAdresse.checked) return;
+        if (f.eingabe.value.trim() !== '') return;   /* nur leere Felder */
+        f.eingabe.value = KASSE_BEISPIEL[f.gruppe][f.art];
+        n++;
+        if (f.eingabe.getAttribute('aria-invalid') === 'true') feldPruefen(f);
+      });
+      var zahlung = zahlungGewaehlt() ? '' : ' Bitte wählen Sie noch eine Zahlungsart.';
+      var zahlungEinfach = zahlungGewaehlt() ? '' : ' Bitte wählen Sie noch die Art der Bezahlung.';
+      if (!n) zweiFassungen(meldung, 'Alle Felder sind schon ausgefüllt. Es wurde nichts geändert.' + zahlung,
+        'Alle Felder sind schon voll. Wir haben nichts geändert.' + zahlungEinfach);
+      else zweiFassungen(meldung, (n === 1 ? '1 leeres Feld' : n + ' leere Felder') + ' mit Beispieldaten gefüllt.' + zahlung,
+        'Wir haben ' + (n === 1 ? '1 leeres Feld' : n + ' leere Felder') + ' mit Beispielen gefüllt.' + zahlungEinfach);
+    }
+
+    function fehlerUebersicht(fehlerhaft) {
+      textLeeren(fehlerBox);
+      if (!fehlerhaft.length) return;
+      var n = fehlerhaft.length;
+      var titelText = el('p', { class: 'fehler-titel' });
+      zweiFassungen(titelText,
+        'Bitte prüfen Sie ' + (n === 1 ? '1 Angabe' : n + ' Angaben') + '. Die Hinweise stehen bei den Feldern.',
+        (n === 1 ? 'Bei 1 Feld fehlt etwas.' : 'Bei ' + n + ' Feldern fehlt etwas.') + ' Die Hinweise stehen bei den Feldern.');
+      var ul = el('ul');
+      fehlerhaft.forEach(function (x) {
+        var link = el('a', { href: '#' + x.ziel.id });
+        zweiFassungen(link, x.text, x.einfach);
+        link.addEventListener('click', function (e) { e.preventDefault(); x.ziel.focus(); });
+        ul.appendChild(el('li', null, [link]));
+      });
+      fehlerBox.appendChild(titelText);
+      fehlerBox.appendChild(ul);
+    }
+
+    function angabenPruefen() {
+      var fehlerhaft = [];
+      /* in der Reihenfolge auf der Seite (die Lieferadresse wird früher gebaut, steht aber weiter unten) */
+      felder.slice().sort(function (a, b) {
+        return a.eingabe.compareDocumentPosition(b.eingabe) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+      }).forEach(function (f) {
+        if (f.gruppe === 'liefer' && gleicheAdresse.checked) { feldZuruecksetzen(f); return; }   /* ausgeblendet: nicht prüfen */
+        var g = KASSE_GRUPPEN[f.gruppe];
+        if (!feldPruefen(f)) {
+          fehlerhaft.push({ ziel: f.eingabe, text: g.name + ': ' + f.def.label,
+            einfach: g.einfach + ': ' + (f.def.labelEinfach || f.def.label) });
+        }
+      });
+      if (!zahlungPruefen()) fehlerhaft.push({ ziel: zahlRadios[0], text: 'Zahlungsart', einfach: 'Art der Bezahlung' });
+      fehlerUebersicht(fehlerhaft);
+      if (fehlerhaft.length) fehlerhaft[0].ziel.focus();   /* Fokus auf das erste fehlerhafte Feld */
+      return fehlerhaft.length === 0;
+    }
+
+    function angabenLesen() {
+      var w = { kontakt: {}, rechnung: {}, liefer: {} };
+      felder.forEach(function (f) { w[f.gruppe][f.art] = f.eingabe.value.trim(); });
+      if (gleicheAdresse.checked) w.liefer = null;
+      w.zahlung = zahlungGewaehlt();
+      return w;
+    }
+
+    function angabenFormular() {
+      var ueberschrift = el('h2', { id: 'kasse-titel-angaben', tabindex: '-1', text: 'Ihre Angaben', 'data-einfach': 'Ihre Daten' });
+      fehlerBox = el('div', { class: 'fehler-box' });
+      kontoHinweis = el('div', { class: 'kasse-konto-hinweis', role: 'status' });
+
+      /* Demo-Hinweis + „Beispieldaten einfügen“ (füllt nur leere Felder) */
+      var beispielMeldung = el('p', { class: 'kasse-beispiel-status', role: 'status' });
+      var beispielKnopf = el('button', { class: 'knopf hell', type: 'button', text: 'Beispieldaten einfügen' });
+      beispielKnopf.addEventListener('click', function () { beispielEinfuegen(beispielMeldung); });
+      var demoBox = el('div', { class: 'demo-box kasse-hinweis' }, [
+        el('p', { text: 'Demo: Bitte nur erfundene Angaben verwenden. Ihre Angaben werden nicht gespeichert und nicht gesendet.',
+          'data-einfach': 'Das ist nur eine Übung. Bitte geben Sie keine echten Daten ein. Wir speichern Ihre Angaben nicht. Wir schicken Ihre Angaben nicht weg.' }),
+        el('p', { text: 'Sie möchten nichts tippen? „Beispieldaten einfügen“ füllt nur leere Felder mit erfundenen Angaben.',
+          'data-einfach': 'Sie wollen nichts schreiben? Dann tippen Sie auf „Beispieldaten einfügen“. Dann stehen erfundene Daten in den leeren Feldern.' }),
+        el('p', { class: 'kasse-beispiel' }, [beispielKnopf]),
+        beispielMeldung
+      ]);
+
+      /* Häkchen: Lieferadresse = Rechnungsadresse (gesetzt); abgewählt erscheint die Lieferadresse */
+      gleicheAdresse = el('input', { type: 'checkbox', id: 'kasse-gleiche-adresse', 'aria-controls': 'kasse-lieferadresse' });
+      gleicheAdresse.checked = true;
+      var lieferGruppe = gruppeBauen('liefer');
+      lieferGruppe.id = 'kasse-lieferadresse';
+      lieferGruppe.hidden = true;
+      gleicheAdresse.addEventListener('change', function () {
+        lieferGruppe.hidden = gleicheAdresse.checked;
+        if (gleicheAdresse.checked) felder.forEach(function (f) { if (f.gruppe === 'liefer') feldZuruecksetzen(f); });
+      });
+      gleicheAdresse.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.preventDefault(); });
+      var haekchen = el('label', { class: 'kasse-wahl', for: 'kasse-gleiche-adresse' }, [
+        gleicheAdresse,
+        el('span', { text: 'Lieferadresse entspricht der Rechnungsadresse', 'data-einfach': 'Die Lieferung geht an die Adresse für die Rechnung' })
+      ]);
+
+      /* Zahlungsart: nur zur Anzeige, keine Vorauswahl, Pflichtangabe */
+      zahlFehler = el('p', { class: 'feld-fehler', id: 'kasse-zahlung-fehler', role: 'alert' });
+      var zahlHinweis = el('p', { class: 'feld-hilfe', id: 'kasse-zahlung-hinweis', text: 'Demo: Es wird nichts bezahlt. Sie geben keine Zahlungsdaten ein.',
+        'data-einfach': 'Das ist nur eine Übung. Sie bezahlen nichts. Sie geben keine Bank-Daten ein.' });
+      var wahlen = ZAHLUNGSARTEN.map(function (z) {
+        var id = 'kasse-zahlung-' + z.wert;
+        /* name nur, damit die zwei Knöpfe zusammengehören (kein Formular – es wird nichts übertragen) */
+        var r = el('input', { type: 'radio', id: id, name: 'kasse-zahlungsart', value: z.wert,
+          'aria-describedby': 'kasse-zahlung-hinweis kasse-zahlung-fehler' });
+        r.addEventListener('change', function () { if (zahlGruppe.classList.contains('ungueltig')) zahlungPruefen(); });
+        r.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.preventDefault(); });
+        zahlRadios.push(r);
+        return el('label', { class: 'kasse-wahl', for: id }, [r, el('span', { text: z.text, 'data-einfach': z.einfach })]);
+      });
+      zahlGruppe = el('fieldset', { class: 'kasse-gruppe' },
+        [el('legend', { text: 'Zahlungsart', 'data-einfach': 'Art der Bezahlung' }), zahlHinweis].concat(wahlen, [zahlFehler]));
+
+      var weiter = el('button', { class: 'knopf', type: 'button', text: 'Weiter zur Prüfung', 'data-einfach': 'Weiter zum Prüfen' });
+      weiter.addEventListener('click', function () {
+        if (!warenkorbLesen().length) { zeichnen(); titel.focus(); return; }   /* z. B. in einem anderen Tab geleert */
+        if (!angabenPruefen()) return;
+        textLeeren(beispielMeldung);   /* alte Rückmeldung nicht stehen lassen */
+        angaben = angabenLesen();
+        pruefenZeigen();
       });
 
       return el('section', { class: 'kasse-angaben', 'aria-labelledby': 'kasse-titel-angaben' }, [
-        el('h2', { id: 'kasse-titel-angaben', text: 'Ihre Angaben (Beispieldaten)', 'data-einfach': 'Ihre Daten (nur Beispiele)' }),
-        el('p', { class: 'demo-box kasse-hinweis', text: 'Demo: Bitte nur erfundene Angaben verwenden. Ihre Angaben werden nicht gespeichert und nicht gesendet.',
-          'data-einfach': 'Das ist nur eine Übung. Bitte geben Sie keine echten Daten ein. Wir speichern Ihre Angaben nicht. Wir schicken Ihre Angaben nicht weg.' }),
-        el('p', { class: 'kasse-einleitung', text: 'Sie können die Demo-Kasse ohne Kundenkonto und ohne Anmeldung ausprobieren.',
-          'data-einfach': 'Sie können die Demo-Kasse ohne Anmeldung ausprobieren. Sie brauchen kein Konto.' }),
-        fehlerBox
-      ].concat(feldElemente, [
-        el('p', { class: 'kasse-aktion' }, [knopf])
-      ]));
+        ueberschrift,
+        kontoHinweis,
+        demoBox,
+        el('p', { class: 'kasse-einleitung', text: 'Alle Felder sind Pflichtfelder. Sie können die Demo-Kasse auch ohne Kundenkonto ausprobieren.',
+          'data-einfach': 'Bitte füllen Sie alle Felder aus. Sie brauchen kein Konto.' }),
+        fehlerBox,
+        gruppeBauen('kontakt'),
+        gruppeBauen('rechnung', [haekchen]),
+        lieferGruppe,
+        zahlGruppe,
+        el('p', { class: 'kasse-aktion' }, [weiter])
+      ]);
+    }
+
+    /* ----- Vorausfüllen für Angemeldete: nur lesen, nur leere Felder ----- */
+    function eintragen(gruppe, art, wert) {
+      if (typeof wert !== 'string' || !wert.trim()) return false;
+      var f = finde(felder.filter(function (x) { return x.gruppe === gruppe; }), 'art', art);
+      if (!f || f.eingabe.value.trim() !== '' || wert.trim().length > f.def.max) return false;
+      f.eingabe.value = wert.trim();   /* .value – nie als HTML */
+      return true;
+    }
+
+    function kontoHinweisZeigen(fall) {
+      kontoHinweis.textContent = '';
+      var p = el('p');
+      kontoHinweis.appendChild(p);
+      if (fall === 'voll') {
+        zweiFassungen(p, 'Sie sind angemeldet. Wir haben Ihre gespeicherten Angaben eingetragen.',
+          'Sie sind angemeldet. Wir haben Ihre Daten aus Ihrem Konto eingetragen.');
+      } else if (fall === 'ohneAdresse') {
+        zweiFassungen(p, 'Sie sind angemeldet. Wir haben Ihren Namen und Ihre E-Mail-Adresse eingetragen. In „Mein Konto“ ist noch keine Adresse gespeichert. Bitte tragen Sie die Adresse hier ein.',
+          'Sie sind angemeldet. Wir haben Ihren Namen und Ihre E-Mail eingetragen. In Ihrem Konto steht noch keine Adresse. Bitte schreiben Sie die Adresse hier in die Felder.');
+        kontoHinweis.appendChild(el('p', null, [el('a', { class: 'textlink', href: 'konto.html', text: 'Adresse in „Mein Konto“ speichern' })]));
+      } else {
+        zweiFassungen(p, 'Sie sind angemeldet. Ihre gespeicherten Angaben konnten gerade nicht geladen werden. Bitte tragen Sie sie selbst ein.',
+          'Sie sind angemeldet. Wir konnten Ihre Daten gerade nicht laden. Bitte schreiben Sie Ihre Daten selbst in die Felder.');
+      }
+    }
+
+    function vorausfuellen(meinLauf) {
+      var db = window.studioDatenbank && window.studioDatenbank.verbindung && window.studioDatenbank.verbindung();
+      if (!db) return;   /* z. B. ohne Datenbank-Skripte: Felder bleiben leer */
+      Promise.resolve(db.auth.getSession()).then(function (antwort) {
+        var sitzung = antwort && antwort.data && antwort.data.session;
+        var nutzer = sitzung && sitzung.user;
+        if (meinLauf !== lauf || !nutzer || !nutzer.id) return;   /* Gast: nichts tun */
+        eintragen('kontakt', 'email', nutzer.email);              /* E-Mail aus der Anmeldung */
+        var steuerung = new AbortController();
+        var uhr = setTimeout(function () { steuerung.abort(); }, KASSE_WARTEZEIT_MS);
+        /* nur lesen: eigene Profilzeile (Zeilenregel: nur die eigene ist sichtbar) */
+        var abfrage = db.from('profiles').select('first_name,last_name,street,postal_code,city')
+          .eq('id', nutzer.id).abortSignal(steuerung.signal).maybeSingle();
+        return Promise.resolve(abfrage).then(function (r) {
+          clearTimeout(uhr);
+          if (meinLauf !== lauf) return;
+          var d = r && !r.error && r.data;
+          if (!d) { kontoHinweisZeigen('fehler'); return; }
+          eintragen('kontakt', 'vorname', d.first_name);
+          eintragen('kontakt', 'nachname', d.last_name);
+          var adresse = [d.street, d.postal_code, d.city].every(function (x) { return typeof x === 'string' && x.trim(); });
+          if (adresse) {
+            eintragen('rechnung', 'strasse', d.street);
+            eintragen('rechnung', 'plz', d.postal_code);
+            eintragen('rechnung', 'ort', d.city);
+          }
+          kontoHinweisZeigen(adresse ? 'voll' : 'ohneAdresse');
+        }, function () {
+          clearTimeout(uhr);
+          if (meinLauf === lauf) kontoHinweisZeigen('fehler');
+        });
+      }).catch(function () { /* still: die Kasse funktioniert auch ohne Vorausfüllen */ });
+    }
+
+    /* ----- Schritt 2: Prüfen ----- */
+    function pruefenZeigen() {
+      var liste = warenkorbLesen();
+      if (!liste.length) { zeichnen(); titel.focus(); return; }
+      var v = ansichten.pruefen;
+      v.textContent = '';
+      var ueberschrift = el('h2', { tabindex: '-1', text: 'Bitte prüfen Sie Ihre Bestellung', 'data-einfach': 'Bitte prüfen Sie alles' });
+      var zurueck = el('button', { class: 'knopf hell', type: 'button', text: 'Zurück' });
+      var abschicken = el('button', { class: 'knopf', type: 'button', text: 'Demo-Bestellung abschicken', 'data-einfach': 'Übungs-Bestellung abschicken' });
+      zurueck.addEventListener('click', function () {
+        ansichtZeigen('angaben', ansichten.angaben.querySelector('#kasse-titel-angaben'));
+      });
+      abschicken.addEventListener('click', function () { bestellungAbschicken(abschicken); });
+      [
+        ueberschrift,
+        el('p', { class: 'kasse-einleitung', text: 'Noch ist nichts abgeschickt. Mit „Zurück“ können Sie Ihre Angaben ändern.',
+          'data-einfach': 'Sie haben noch nichts abgeschickt. Sie wollen etwas ändern? Dann tippen Sie auf „Zurück“.' }),
+        artikelTeil(liste),
+        angabenTeil(angaben, true),
+        el('p', { class: 'demo-box', text: 'Demo-Shop: Es wird nichts bestellt, nichts verschickt und nichts bezahlt.',
+          'data-einfach': 'Das ist ein Übungs-Shop. Sie kaufen nichts wirklich. Wir schicken nichts. Sie bezahlen nichts.' }),
+        el('div', { class: 'kasse-knoepfe' }, [zurueck, abschicken])
+      ].forEach(function (k) { v.appendChild(k); });
+      spracheAnwenden(v);
+      ansichtZeigen('pruefen', ueberschrift);
+    }
+
+    /* ----- Abschicken: nur einmal; purchase erst hier ----- */
+    function bestellungAbschicken(knopf) {
+      if (abgeschickt || !angaben) return;
+      var liste = warenkorbLesen();
+      if (!liste.length) { zeichnen(); titel.focus(); return; }
+      abgeschickt = true;
+      knopf.disabled = true;
+
+      var uuid = zufallsUuid();
+      /* Statistik: eine Zeile je Artikel mit gemeinsamer Bestellnummer – nur Artikel, nie Eingaben */
+      if (uuid) {
+        statistik(liste.map(function (pos) {
+          return { event: 'purchase', item_id: pos.produkt_id, item_variant: pos.sku,
+            quantity: pos.menge, value_cents: pos.preis_cent * pos.menge, transaction_id: 'demo-' + uuid };
+        }));
+      }
+      /* Bestätigung aus einer Kopie im Arbeitsspeicher; die Felder werden sofort geleert */
+      var beleg = {
+        nummer: 'DEMO-' + (uuid ? uuid.slice(0, 8) : Date.now().toString(16).slice(-8)).toUpperCase(),
+        liste: liste,
+        angaben: angaben
+      };
+      felderLeeren();
+      warenkorbSpeichern([]);   /* Warenkorb leeren, Zähler → 0 */
+      fertigZeigen(beleg);
+    }
+
+    /* ----- Schritt 3: Fertig ----- */
+    function fertigZeigen(b) {
+      var v = ansichten.fertig;
+      v.textContent = '';
+      var ueberschrift = el('h2', { tabindex: '-1', text: 'Vielen Dank! Ihre Demo-Bestellung ist abgeschickt.',
+        'data-einfach': 'Danke! Ihre Übungs-Bestellung ist abgeschickt.' });
+      [
+        ueberschrift,
+        el('p', { class: 'demo-box kasse-fertig-hinweis', text: 'Es wird nichts verschickt und nichts bezahlt. Sie erhalten keine E-Mail.',
+          'data-einfach': 'Wir schicken Ihnen nichts. Sie bezahlen nichts. Sie bekommen keine E-Mail.' }),
+        el('dl', { class: 'kasse-nummer' }, [
+          el('dt', { text: 'Demo-Bestellnummer', 'data-einfach': 'Nummer der Übungs-Bestellung' }),
+          el('dd', { text: b.nummer })
+        ]),
+        artikelTeil(b.liste),
+        angabenTeil(b.angaben, false),
+        el('p', { class: 'kasse-einleitung kasse-nicht-gespeichert', text: 'Ihre Angaben haben wir nicht gespeichert. Diese Übersicht verschwindet, sobald Sie die Seite verlassen.',
+          'data-einfach': 'Wir haben Ihre Daten nicht gespeichert. Wenn Sie die Seite verlassen, ist diese Übersicht weg.' }),
+        el('p', { class: 'kasse-knoepfe' }, [el('a', { class: 'knopf', href: 'index.html#kat-titel', text: 'Weiter einkaufen' })])
+      ].forEach(function (k) { v.appendChild(k); });
+      spracheAnwenden(v);
+      ansichtZeigen('fertig', ueberschrift);
     }
 
     function zeichnen() {
-      felderLeeren();
+      lauf++;
+      abgeschickt = false;
+      angaben = null;
+      felder = [];
+      zahlRadios = [];
       ziel.textContent = '';
       status.textContent = '';
+      document.title = SEITENTITEL;
       var liste = warenkorbLesen();
       if (!liste.length) { leerZeigen(); spracheAnwenden(ziel); return; }
-      ziel.appendChild(el('div', { class: 'kasse-raster' }, [uebersicht(liste), formularBereich(liste)]));
+      schrittListe = schrittAnzeige();
+      ansichten = {
+        angaben: el('div', { class: 'kasse-ansicht' }, [el('div', { class: 'kasse-raster' }, [uebersicht(liste), angabenFormular()])]),
+        pruefen: el('div', { class: 'kasse-ansicht kasse-schmal', hidden: '' }),
+        fertig: el('div', { class: 'kasse-ansicht kasse-schmal', hidden: '' })
+      };
+      ziel.appendChild(schrittListe);
+      ziel.appendChild(ansichten.angaben);
+      ziel.appendChild(ansichten.pruefen);
+      ziel.appendChild(ansichten.fertig);
+      schrittSetzen(1);
       spracheAnwenden(ziel);
+      vorausfuellen(lauf);
     }
 
-    /* Eingaben nicht im Zwischenspeicher des Browsers (Zurück-Taste) liegen lassen */
-    window.addEventListener('pagehide', felderLeeren);
+    /* Verlassen: Eingaben, Prüfansicht und Bestätigung verwerfen (nichts im Zwischenspeicher des Browsers) */
+    window.addEventListener('pagehide', function () {
+      lauf++;
+      felderLeeren();
+      ziel.textContent = '';
+    });
     kasseNeuZeichnen = zeichnen;
     zeichnen();
   }

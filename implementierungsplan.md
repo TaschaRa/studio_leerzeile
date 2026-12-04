@@ -52,7 +52,7 @@ Dieser Plan beschreibt, wie der Demo-Shop Besuche, Produktansichten, Warenkorb u
 | `add_to_cart` | nur wenn das Hinzufügen geklappt hat (Startseite, Kategorieseite, Produktseite) | `item_id`, `item_variant`, `quantity`, `value_cents` |
 | `remove_from_cart` | „Entfernen“ oder „−“ im Warenkorb | `item_id`, `item_variant`, `quantity` (entfernte Stückzahl), `value_cents` |
 | `view_cart` | beim Laden von `warenkorb.html`, nur wenn er nicht leer ist | `page`, `value_cents` (Warenwert) |
-| `purchase` | nach „Demo-Bestellung absenden“ in der Kasse | **eine Zeile je Artikel**, gemeinsame `transaction_id` (zufällig, `demo-…`): `item_id`, `item_variant`, `quantity`, `value_cents` |
+| `purchase` | nach „Demo-Bestellung abschicken“ im Kassenschritt „Prüfen“ (seit 2026-12-04: Kasse in drei Schritten; vorher „Demo-Bestellung absenden“), genau einmal je Bestellung | **eine Zeile je Artikel**, gemeinsame `transaction_id` (zufällig, `demo-…`): `item_id`, `item_variant`, `quantity`, `value_cents` |
 
 **`item_id` und `item_variant`:** `item_id` = Produkt-ID (z. B. `ST-SCH-001`), `item_variant` = SKU (z. B. `ST-SCH-001-AN`). So zerfallen die Zahlen je Produkt nicht nach Farben, die Farbe bleibt trotzdem sichtbar.
 *Geprüft:* Der Warenkorb kennt die Produkt-ID. Jeder gespeicherte Artikel hat `produkt_id` als Pflichtfeld; `shop.js` (`gueltigerArtikel`) verwirft Einträge ohne gültige Produkt-ID und verlangt, dass die SKU mit der Produkt-ID beginnt. Damit haben `remove_from_cart`, `view_cart` und `purchase` (Kasse liest denselben Warenkorb) die Produkt-ID ohne Katalog.
@@ -137,7 +137,7 @@ Dieser Plan beschreibt, wie der Demo-Shop Besuche, Produktansichten, Warenkorb u
 ## 9. Tests
 
 1. **Ohne Entscheidung / „Ablehnen“:** keine Anfrage an `events` (Netzwerk), keine Sitzungs-ID.
-2. **„Annehmen“:** jedes Ereignis genau einmal mit den richtigen Feldern – auch bei Zurück-Taste und Neuladen; „Demo-Bestellung absenden“ erzeugt genau eine `transaction_id`.
+2. **„Annehmen“:** jedes Ereignis genau einmal mit den richtigen Feldern – auch bei Zurück-Taste und Neuladen; „Demo-Bestellung abschicken“ (Kassenschritt „Prüfen“) erzeugt genau eine `transaction_id`; „Weiter zur Prüfung“ und „Zurück“ senden nichts, ein zweiter Klick auf „Abschicken“ sendet nichts mehr.
 3. **Keine Personendaten:** gesendete Daten enthalten nur erlaubte Schlüssel; kein `@`, kein Name, keine Konto-ID; `page` ohne `?`, beginnt mit `/website/`.
 4. **`file:///`:** nichts gesendet. **`localhost` und `https://`:** gesendet.
 5. **Admin angemeldet:** Browser sendet nichts; ein Einfügen von Hand mit dem Admin-Konto lehnt die Datenbank ab.
@@ -159,5 +159,7 @@ Dieser Plan beschreibt, wie der Demo-Shop Besuche, Produktansichten, Warenkorb u
 8. Quoten immer anzeigen, bei unter 10 Besuchen mit „zu wenige Daten“.
 
 9. Der Tab „Statistik“ bekommt die Schaltfläche **„Alle Statistikdaten löschen“** mit Rückfrage in zwei Schritten („Ja, endgültig löschen“ / „Abbrechen“). „Gelöscht“ erscheint erst, wenn die Tabelle nachgezählt wirklich leer ist – nicht nur, weil kein Fehler kam.
+
+10. **Kasse in drei Schritten (2026-12-04):** „Angaben“ → „Prüfen“ → „Fertig“ auf derselben Seite. `purchase` wird erst bei „Demo-Bestellung abschicken“ im Schritt „Prüfen“ gesendet – unverändert eine Zeile je Artikel mit denselben Feldern; eine Sperre verhindert doppeltes Zählen. Die Kasse liest bei Angemeldeten das eigene Profil (nur lesen), sendet aber nie Eingaben.
 
 **Reihenfolge der Umsetzung** (mit Halt nach jedem Teil): 1. `datenmodell.md` · 2. `supabase/statistik.sql` (nur zeigen, Betreiberin führt es selbst aus; vorher Prüfung wie ein Angreifer) · 3. Banner, Fußlink, `statistik.js`, Ereignisse, CSP · 4. Tab „Statistik“ und CLAUDE.md.
