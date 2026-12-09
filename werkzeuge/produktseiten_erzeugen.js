@@ -68,7 +68,8 @@ if (!fuss.includes('<script src="../js/shop.js"></script>')) fehler('shop.js im 
 // Datenbank und Statistik: Die Skripte (nur lokal) übernimmt der Fuß aus impressum.html –
 // supabase-js (js/lib), Zugang (js/supabase_config.js), Abfrage (js/datenbank.js), Statistik (js/statistik.js), shop.js.
 // Name, Preis, Kurztext und technische Daten lädt js/shop.js aus Supabase (HTML = Rückfall).
-const SKRIPTE = ['../js/lib/supabase.js', '../js/supabase_config.js', '../js/datenbank.js', '../js/statistik.js', '../js/shop.js'];
+// Zuletzt das Chatfenster (js/chatbot.js, Gestaltung css/chatbot.css im Kopf).
+const SKRIPTE = ['../js/lib/supabase.js', '../js/supabase_config.js', '../js/datenbank.js', '../js/statistik.js', '../js/shop.js', '../js/chatbot.js'];
 let skriptPos = -1;
 for (const s of SKRIPTE) {
   const pos = fuss.indexOf('<script src="' + s + '"></script>');
@@ -76,6 +77,7 @@ for (const s of SKRIPTE) {
   skriptPos = pos;
 }
 if (!fuss.includes('class="datenschutz-einstellungen"')) fehler('Fußlink „Datenschutz-Einstellungen“ fehlt in impressum.html');
+if (!kopf.includes('<link rel="stylesheet" href="../css/chatbot.css">')) fehler('css/chatbot.css fehlt im Kopf von impressum.html');
 
 // Content-Security-Policy: wie in impressum.html – Verbindungen nur zur eigenen Supabase-Adresse
 const ZUGANG = fs.readFileSync(path.join(WEB, 'js', 'supabase_config.js'), 'utf8');

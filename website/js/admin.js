@@ -11,7 +11,10 @@
    - Nach jedem Speichern: update gibt die geänderten Zeilen zurück (es muss genau eine sein), danach wird die
      Zeile neu gelesen (select) und mit der Eingabe verglichen. Nur dann "Gespeichert", sonst Fehlermeldung.
    - Kundenkonten: Name, Ort, Rolle – nur ansehen. Die Rolle ist über die Website nicht änderbar.
-   - Reiter Produkte · Kundenkonten · Statistik (Tastatur: Pfeiltasten, Pos1, Ende).
+   - Reiter Produkte · Kundenkonten · Statistik · Chatbot (Tastatur: Pfeiltasten, Pos1, Ende).
+   - Chatbot: Modell Haiku oder Sonnet (Tabelle chatbot_einstellungen, eine Zeile, id = 1), beim ersten Öffnen
+     des Reiters geladen. Speichern wie bei den Produkten: update(...).eq('id', 1).select('id') muss genau eine
+     Zeile liefern, danach neu lesen und vergleichen. Das Chatfenster selbst gibt es auf admin.html nicht.
    - Statistik: liest die Ansichten statistik_ueberblick, _produkte, _tage, _ausstieg (letzte 30 Tage) beim ersten
      Öffnen des Reiters. Quoten immer anzeigen, bei weniger als 10 Besuchen mit "zu wenige Daten".
      "Alle Statistikdaten löschen": Rückfrage ("Ja, endgültig löschen" / "Abbrechen"), dann löschen und
@@ -498,7 +501,124 @@
     return { element: bereichEl, laden: laden };
   }
 
-  /* ---------- Reiter: Produkte · Kundenkonten · Statistik ---------- */
+  /* ---------- Chatbot: Modell wählen (Tabelle chatbot_einstellungen, eine Zeile mit id = 1) ---------- */
+  var MODELLE = { haiku: 'Claude Haiku 5.5', sonnet: 'Claude Sonnet 5.5' };
+
+  /* "2026-12-09T14:05:00+00:00" → "09.12.2026, 15:05 Uhr" (Ortszeit des Browsers) */
+  function zeitText(v) {
+    var d = typeof v === 'string' ? new Date(v) : null;
+    if (!d || isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ', ' +
+      d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+  }
+
+  function chatbotBereich() {
+    var stand = null;   /* zuletzt bestätigter Wert aus der Datenbank */
+    var standZeile = null;
+    var ladeStatus = el('p', { class: 'wk-status', role: 'status' });
+    var meldung = el('p', { class: 'wk-status', role: 'status' });
+    var fehlerBox = el('div', { class: 'fehler-box', role: 'alert', tabindex: '-1' });
+    var zuletzt = el('p', { class: 'konto-text admin-meta' });
+    var knopf = el('button', { class: 'knopf', type: 'submit', text: 'Speichern' });
+    var wahl = {};
+
+    var gruppe = el('fieldset', { class: 'kasse-gruppe' }, [el('legend', { text: 'Modell für die Antworten' })]);
+    Object.keys(MODELLE).forEach(function (wert) {
+      var r = el('input', { type: 'radio', name: 'chatbot-modell', id: 'chatbot-modell-' + wert, value: wert });
+      wahl[wert] = r;
+      gruppe.appendChild(el('label', { class: 'kasse-wahl', for: r.id }, [r,
+        MODELLE[wert] + (wert === 'haiku' ? ' (Standard, günstig)' : ' (ausführlicher, etwa 20-mal teurer)')]));
+    });
+
+    function zeigen(z) {
+      standZeile = z;
+      stand = z.modell;
+      wahl.haiku.checked = stand === 'haiku';
+      wahl.sonnet.checked = stand === 'sonnet';
+      var t = zeitText(z.geaendert_am);
+      zuletzt.textContent = 'Aktuell: ' + MODELLE[stand] + (t ? ' · zuletzt geändert am ' + t : '');
+    }
+
+    function gueltig(r) {
+      var z = !r.error && Array.isArray(r.data) && r.data.length === 1 ? r.data[0] : null;
+      return z && (z.modell === 'haiku' || z.modell === 'sonnet') ? z : null;
+    }
+
+    var form = el('form', { class: 'admin-form', novalidate: '', 'aria-labelledby': 'admin-titel-chatbot' }, [
+      fehlerBox, gruppe, zuletzt, el('p', { class: 'kasse-aktion' }, [knopf]), meldung
+    ]);
+    form.hidden = true;
+
+    var geladen = false;
+    function laden() {
+      ladeStatus.textContent = 'Einstellung wird geladen …';
+      mitWartezeit(db.from('chatbot_einstellungen').select('modell,geaendert_am').eq('id', 1))
+        .then(gueltig, function () { return null; })
+        .then(function (z) {
+          if (!z) { ladeStatus.textContent = TEXT.keineVerbindung; return; }
+          geladen = true;
+          zeigen(z);
+          form.hidden = false;
+          ladeStatus.textContent = '';
+        });
+    }
+
+    var laeuft = false;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();   /* nie abschicken: nichts in die URL */
+      if (laeuft || !geladen) return;
+      meldung.textContent = '';
+      fehlerBox.textContent = '';
+      var neu = wahl.sonnet.checked ? 'sonnet' : wahl.haiku.checked ? 'haiku' : '';
+      if (!neu) {
+        fehlerBox.appendChild(el('p', { class: 'fehler-titel', text: 'Fehler: Bitte wählen Sie ein Modell.' }));
+        wahl.haiku.focus();
+        return;
+      }
+      if (neu === stand) { meldung.textContent = 'Keine Änderung – es wurde nichts gespeichert.'; return; }
+
+      laeuft = true;
+      knopf.disabled = true;
+      form.setAttribute('aria-busy', 'true');
+      meldung.textContent = 'Wird gespeichert …';
+
+      /* 1. ändern – es muss genau eine Zeile zurückkommen; 2. neu lesen und vergleichen */
+      mitWartezeit(db.from('chatbot_einstellungen').update({ modell: neu }).eq('id', 1).select('id'))
+        .then(function (r) {
+          if (r.error || !Array.isArray(r.data) || r.data.length !== 1 || r.data[0].id !== 1) return null;
+          return mitWartezeit(db.from('chatbot_einstellungen').select('modell,geaendert_am').eq('id', 1)).then(function (r2) {
+            var z = gueltig(r2);
+            return z && z.modell === neu ? z : null;
+          });
+        })
+        .catch(function () { return null; })
+        .then(function (z) {
+          laeuft = false;
+          knopf.disabled = false;
+          form.removeAttribute('aria-busy');
+          if (z) {
+            zeigen(z);
+            meldung.textContent = 'Gespeichert: Der Chatbot antwortet jetzt mit ' + MODELLE[z.modell] + '.';
+          } else {
+            meldung.textContent = '';
+            zeigen(standZeile);   /* wieder der letzte bestätigte Stand */
+            fehlerBox.appendChild(el('p', { class: 'fehler-titel', text: TEXT.nichtGespeichert }));
+            fehlerBox.focus();
+          }
+        });
+    });
+
+    var bereichEl = el('section', { class: 'konto-abschnitt', 'aria-labelledby': 'admin-titel-chatbot' }, [
+      el('h2', { id: 'admin-titel-chatbot', text: 'Chatbot' }),
+      el('p', { class: 'konto-text', text: 'Sonnet ist je Frage etwa 20-mal teurer als Haiku. Beide nutzen das gemeinsame Kurs-Guthaben. Standard: Haiku.' }),
+      el('p', { class: 'konto-text', text: 'Die Änderung gilt ab der nächsten Frage im Chatfenster. Scheitert Sonnet, antwortet Haiku. Das Protokoll mit Tokens und Kosten steht nur im Supabase-Dashboard (Tabelle chat_protokoll).' }),
+      ladeStatus,
+      form
+    ]);
+    return { element: bereichEl, laden: laden };
+  }
+
+  /* ---------- Reiter: Produkte · Kundenkonten · Statistik · Chatbot ---------- */
   function reiterAufbauen(tafeln) {
     var liste = el('div', { class: 'admin-reiter', role: 'tablist', 'aria-label': 'Bereiche der Verwaltung' });
     var knoepfe = tafeln.map(function (t, i) {
@@ -578,11 +698,13 @@
             Number.isInteger(p.price_cents) && p.price_cents >= 0 && typeof p.active === 'boolean';
         });
         var statistik = statistikBereich();
+        var chatbot = chatbotBereich();
         bereich.textContent = '';
         bereich.appendChild(reiterAufbauen([
           { id: 'produkte', titel: 'Produkte', inhalt: produkteZeigen(gueltig) },
           { id: 'kunden', titel: 'Kundenkonten', inhalt: kundenZeigen(kunden.data) },
-          { id: 'statistik', titel: 'Statistik', inhalt: statistik.element, beimOeffnen: statistik.laden }
+          { id: 'statistik', titel: 'Statistik', inhalt: statistik.element, beimOeffnen: statistik.laden },
+          { id: 'chatbot', titel: 'Chatbot', inhalt: chatbot.element, beimOeffnen: chatbot.laden }
         ]));
         status.textContent = '';
       });

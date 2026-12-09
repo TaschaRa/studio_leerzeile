@@ -296,6 +296,7 @@ section{padding:clamp(60px,9vw,130px) 0;}
 /* Statistik-Banner (js/statistik.js): bleibt unten im Blick, verdeckt am Seitenende nichts (sticky statt fixed) */
 .statistik-banner{
   position:sticky;bottom:0;z-index:50;
+  padding:0;   /* nicht die allgemeine section-Regel (Abstände stehen in .statistik-banner-innen) */
   background:var(--weiss);border-top:1px solid var(--salbei);
   box-shadow:0 -6px 24px rgba(22,22,22,.08);
 }
@@ -557,6 +558,7 @@ section{padding:clamp(60px,9vw,130px) 0;}
 .admin-tafel:focus{outline:none;}
 .admin-tafel:focus-visible{outline:2px solid var(--terrakotta);outline-offset:4px;}
 .admin-tafel[hidden]{display:none;}
+.admin-tafel > section{padding:0;}   /* alle Admin-Reiter: nicht die allgemeine section-Regel */
 
 /* Statistik-Reiter */
 .statistik-titel{font-size:22px;margin:0 0 8px;}

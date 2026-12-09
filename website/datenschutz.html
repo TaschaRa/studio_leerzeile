@@ -12,6 +12,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="../Logo/favicon/favicon-16.png">
 <link rel="apple-touch-icon" href="../Logo/favicon/apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/chatbot.css">
 <script src="js/app.js"></script>
 </head>
 <body data-seite="info">
@@ -95,6 +96,21 @@
           zuordnen und verschwinden spätestens nach 30 Tagen.
         </p>
 
+        <h2 id="chatbot" data-einfach="Der Chat mit der KI">Produktberater (Chat mit einer KI)</h2>
+        <p data-einfach="Unten rechts auf der Seite gibt es einen runden Knopf. Damit öffnen Sie einen Chat. Dort antwortet eine KI auf Ihre Fragen zum Shop. Eine KI ist ein Computer-Programm. Die Antworten können falsch sein.">
+          Unten rechts auf jeder Seite öffnet ein runder Knopf den Produktberater. Er ist ein KI-Assistent:
+          Ein Sprachmodell beantwortet Ihre Fragen zu Produkten, Geschenken, Versand und Rückgabe.
+          Antworten können Fehler enthalten.
+        </p>
+        <ul class="textliste">
+          <li data-einfach="Wir speichern Ihre Frage und die Antwort. Wir speichern auch ein paar Zahlen: welche KI geantwortet hat, wie lange es gedauert hat, was es gekostet hat, auf welcher Seite Sie waren und ob Sie ein Handy oder einen Computer nutzen.">Was anfällt: Ihre Fragen und die Antworten, dazu Zahlen wie das genutzte Modell, die Zahl der Tokens (Textbausteine), die Kosten, die Antwortzeit, die Seite (nur der Pfad) und die Geräteart (Handy oder Desktop) sowie eine zufällige Gesprächsnummer, die beim Neuladen der Seite neu entsteht.</li>
+          <li data-einfach="Ihre Frage geht zuerst an unseren Server bei Supabase. Von dort geht sie an die Firma Anthropic in den USA. Anthropic macht die KI. Die Antwort kommt auf demselben Weg zurück.">Der Weg: Das Chatfenster schickt Ihre Frage an eine Funktion des Shops bei Supabase. Diese gibt die Frage und den bisherigen Gesprächsverlauf (höchstens die letzten zehn Nachrichten) an Anthropic in den USA weiter, den Anbieter des Sprachmodells Claude, und schickt Ihnen nur den Text der Antwort zurück.</li>
+          <li data-einfach="Steht in Ihrer Frage eine E-Mail-Adresse, eine Telefonnummer oder eine Kontonummer (IBAN)? Dann schicken wir die Frage nicht an die KI. In unserer Liste ersetzen wir diese Angaben durch Platzhalter.">Maskierung: Erkennt der Shop in Ihrer Frage eine E-Mail-Adresse, Telefonnummer oder IBAN, geht die Frage nicht an das Sprachmodell. Im Protokoll stehen solche Angaben nur ersetzt, zum Beispiel als „[E-Mail]“. Die Erkennung arbeitet mit Mustern und findet nicht alles, zum Beispiel keine Namen.</li>
+          <li data-einfach="Wir speichern keine IP-Adresse und kein Kundenkonto zum Chat. Wir wissen also nicht, wer gefragt hat.">Nicht im Protokoll: IP-Adresse, Kundenkonto, Name. Der Chat speichert nichts in Ihrem Browser. Supabase protokolliert technisch die IP-Adresse jeder Anfrage in eigenen Server-Protokollen; der Shop selbst speichert sie nicht.</li>
+          <li data-einfach="Nach 30 Tagen löschen wir Ihre Frage und die Antwort. Nur die Zahlen bleiben, zum Beispiel die Kosten.">Wie lange: Fragen und Antworten werden nach 30 Tagen automatisch geleert. Die Zahlen (zum Beispiel Kosten und Antwortzeit) bleiben für die Kostenübersicht.</li>
+          <li data-einfach="Bitte schreiben Sie keine persönlichen Daten in den Chat. Also keinen Namen, keine Adresse, keine Telefonnummer und keine Bankdaten.">Bitte geben Sie im Chat keine persönlichen Daten ein, also keinen Namen, keine Anschrift, keine E-Mail-Adresse, keine Telefonnummer und keine Bankdaten.</li>
+        </ul>
+
         <p><a class="textlink" href="index.html">Zurück zur Startseite</a></p>
       </div>
     </div>
@@ -151,5 +167,6 @@
 <script src="js/datenbank.js"></script>
 <script src="js/statistik.js"></script>
 <script src="js/shop.js"></script>
+<script src="js/chatbot.js"></script>
 </body>
 </html>
