@@ -84,6 +84,13 @@ if (!SUPABASE_URL) fehler('Project URL in website/js/supabase_config.js fehlt od
 if (kopf.includes("connect-src 'none'")) kopf = kopf.replace("connect-src 'none'", 'connect-src ' + SUPABASE_URL);
 if (!kopf.includes('connect-src ' + SUPABASE_URL + ';')) fehler('Content-Security-Policy in impressum.html erlaubt nicht die Supabase-Adresse aus supabase_config.js');
 
+// Referrer-Policy: andere Seiten erfahren beim Verlassen nur die Domain, nie den Pfad. Direkt nach der CSP (falls die Vorlage es nicht schon hat)
+const REFERRER = '<meta name="referrer" content="strict-origin-when-cross-origin">';
+if (!kopf.includes(REFERRER)) {
+  kopf = kopf.replace(/(<meta http-equiv="Content-Security-Policy"[^>]*>)/, '$1\n' + REFERRER);
+}
+if (!kopf.includes(REFERRER)) fehler('Referrer-Meta konnte nicht eingefügt werden');
+
 // ---------- Prüfen und erzeugen ----------
 if (!fs.existsSync(ZIEL)) fs.mkdirSync(ZIEL);
 const erzeugt = [];
