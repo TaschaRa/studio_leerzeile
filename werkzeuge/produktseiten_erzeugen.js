@@ -118,15 +118,38 @@ for (const p of KATALOG.products.filter(x => x.active)) {
   if (!d.image_alt) fehler(p.id + ': image_alt (Alternativtext) fehlt in produkte.json');
   const g = webpGroesse(bilddatei);
 
+  // Variantenbilder: variants[].image = "bilder/<seitenname>_<farbe>.webp" (oder das Standardbild), variants[].image_alt.
+  // Liegt die Datei in website/bilder/, bekommt die Farbe data-bild/data-bild-alt; sonst zeigt die Seite das Standardbild.
+  // Nachliefern = Datei ablegen und dieses Skript neu ausführen.
+  const varBild = {};
+  for (const v of p.variants) {
+    if (typeof v.image !== 'string' || !/^bilder\/[a-z0-9_]+\.webp$/.test(v.image)) fehler(v.sku + ': image muss die Form bilder/<name>.webp haben');
+    if (typeof v.image_alt !== 'string' || !v.image_alt.trim()) fehler(v.sku + ': image_alt (Alternativtext) fehlt in produkte.json');
+    const datei = path.join(WEB, v.image);
+    if (!fs.existsSync(datei)) { varBild[v.sku] = null; continue; }
+    if (fs.statSync(datei).size > 300 * 1000) fehler(v.image + ' ist größer als 300 KB');
+    const gv = webpGroesse(datei);
+    if (gv.w !== g.w || gv.h !== g.h) fehler(v.image + ': ' + gv.w + ' × ' + gv.h + ' statt ' + g.w + ' × ' + g.h + ' wie das Standardbild (Bild würde beim Wechsel springen)');
+    varBild[v.sku] = { src: '../' + v.image, alt: v.image_alt, variante: v.image !== 'bilder/' + bildname };
+  }
+
   const kat = katName(p.category_id);
   const erste = p.variants[0];
   const name = d.heading_h1 || p.name;
+  // Beim Laden: Bild der vorausgewählten (ersten) Farbe, sonst das Standardbild
+  const start = varBild[erste.sku] || { src: '../bilder/' + bildname, alt: d.image_alt, variante: false };
+  const HINWEIS_STANDARD = (d.image_color_note || 'Beispielbild – die abgebildete Farbe kann von der gewählten Variante abweichen.') + ' Produktabbildung KI-generiert.';
+  const HINWEIS_VARIANTE = 'Farbvariante digital aus dem KI-Produktbild umgefärbt. Die Farbe kann abweichen. Produktabbildung KI-generiert.';
 
-  const farbfelder = p.variants.map((v, i) => `              <label class="farbfeld" title="${esc(v.color)}">
+  const farbfelder = p.variants.map((v, i) => {
+    const b = varBild[v.sku];
+    const bildAttr = b ? `\n                       data-bild="${esc(b.src)}" data-bild-alt="${esc(b.alt)}"` : '';
+    return `              <label class="farbfeld" title="${esc(v.color)}">
                 <input type="radio" name="farbe" value="${esc(v.sku)}" aria-label="${esc(v.color)}"
-                       data-sku="${esc(v.sku)}" data-farbe="${esc(v.color)}" data-bestand="${v.stock}"${i === 0 ? ' checked' : ''}>
+                       data-sku="${esc(v.sku)}" data-farbe="${esc(v.color)}" data-bestand="${v.stock}"${bildAttr}${i === 0 ? ' checked' : ''}>
                 <span class="farbpunkt" style="--farbe:${esc(v.color_hex)}" aria-hidden="true"></span>
-              </label>`).join('\n');
+              </label>`;
+  }).join('\n');
 
   const technik = (d.technical_details || []).map(t =>
     `            <dt class="technik">${esc(t.name)}</dt><dd class="technik">${esc(t.value)}</dd>`).join('\n');
@@ -147,10 +170,12 @@ for (const p of KATALOG.products.filter(x => x.active)) {
            data-preis-cent="${preisCent}" data-seite="${esc(seite)}">
         <div class="produkt-bild">
           <div class="kachelbild-rahmen">
-            <img class="kachelbild" src="../bilder/${esc(bildname)}" width="${g.w}" height="${g.h}"
-                 alt="${esc(d.image_alt)}">
+            <img class="kachelbild" src="${esc(start.src)}" width="${g.w}" height="${g.h}"
+                 alt="${esc(start.alt)}"
+                 data-standard-src="../bilder/${esc(bildname)}" data-standard-alt="${esc(d.image_alt)}">
           </div>
-          <p class="bild-hinweis">${esc(d.image_color_note || 'Beispielbild – die abgebildete Farbe kann von der gewählten Variante abweichen.')} Produktabbildung KI-generiert.</p>
+          <p class="bild-hinweis" data-hinweis-standard="${esc(HINWEIS_STANDARD)}"
+             data-hinweis-variante="${esc(HINWEIS_VARIANTE)}">${esc(start.variante ? HINWEIS_VARIANTE : HINWEIS_STANDARD)}</p>
         </div>
 
         <div class="produkt-info">
@@ -196,7 +221,8 @@ ${technik}
   html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(name)} – studio.leerzeile</title>`);
   html = html.replace(/\r?\n/g, NL);
   fs.writeFileSync(path.join(ZIEL, seite), html, 'utf8');
-  erzeugt.push(`${seite}  (${p.id}, ${euroText(preisCent)}, ${p.variants.map(v => v.sku.slice(-2) + ':' + v.stock).join(' ')})`);
+  // je Farbe: Kürzel:Bestand, dahinter Bild (+ eigenes, = Standardbild, – fehlt noch)
+  erzeugt.push(`${seite}  (${p.id}, ${euroText(preisCent)}, ${p.variants.map(v => v.sku.slice(-2) + ':' + v.stock + (varBild[v.sku] ? (varBild[v.sku].variante ? '+' : '=') : '–')).join(' ')})`);
 }
 
 // Nur eigene Dateien im Zielordner: übrige .html-Dateien melden (nicht löschen)

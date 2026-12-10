@@ -1,6 +1,6 @@
 # Bildliste studio.leerzeile
 
-Stand: 30.11.2026 · Grundlage: Handout „Bilder auf Websites“ (Tag 46), Abschnitt 7.1 · Demo-Shop, alle Produkte erfunden.
+Stand: 10.12.2026 (Farbvarianten ergänzt) · Grundlage: Handout „Bilder auf Websites“ (Tag 46), Abschnitt 7.1 · Demo-Shop, alle Produkte erfunden.
 
 Die Bildliste ist der interne Nachweis (im Streitfall: woher stammt ein Bild, unter welchen Bedingungen wird es genutzt). Die öffentliche Fassung ist die Seite `website/bildnachweis.html`. Bei jeder Änderung an einem Bild beide aktualisieren.
 
@@ -47,6 +47,38 @@ Dateien liegen in `website/bilder/`. Alle höchstens 300 KB.
 | `kategorie_sets_geschenke.webp` | Kategorie „Sets & Geschenke“ | Kategoriekachel auf der Startseite | bilder-original/kategorien-zugeschnitten/sg.png | 709 × 607 | 45 | Geschenkbox mit Etui, Stift und Notizbuch |
 | `startseite_hero_papier_notizbuch.webp` | Startseite: Papier, Notizbuch und Füllfederhalter | Startseite, Hintergrund des Startbereichs (rein dekorativ, ohne Alternativtext) | bilder-original/studio_leerzeile_hero_02_weisser_fueller.png (2048 × 682) | 1920 × 639 | 31 | (Dekoration, kein Alternativtext) |
 | `ueber_uns_notizbuch_fuellfederhalter.webp` | Über uns: Notizbuch und Füllfederhalter | Seite „Über uns“ | bilder-original/studio_leerzeile_hero_01_weisser_fueller.png (2048 × 682) | 1600 × 533 | 10 | Notizbuch und Füllfederhalter auf Papierbögen in Salbeigrün, Creme und Terrakotta |
+
+## Farbvarianten der Produktbilder (seit 10.12.2026)
+
+Die Produktseite zeigt beim Wechsel der Farbe das Bild der gewählten Variante. Diese Bilder sind **mit ChatGPT umgefärbte Fassungen der KI-Produktbilder oben** (KI-bearbeitet, kein neues Motiv); für sie gelten dieselben Angaben (Quelle, Urheber, Lizenz, Bedingungen, Kennzeichnung).
+
+| Angabe | Wert |
+|---|---|
+| Herkunft | aus dem KI-Produktbild des Artikels (ChatGPT, 25.11.2026) mit ChatGPT umgefärbt |
+| Umgefärbt mit | ChatGPT (OpenAI) (laut Angabe der Shop-Betreiberin, 10.12.2026) |
+| Umgefärbt am | 10.12.2026 (laut Angabe der Shop-Betreiberin) |
+| Originale | `bilder-original/varianten/<Artikelnummer>-<Farbcode>.png` (960 × 760, nicht im Repository), Zuordnung in `bilder-original/varianten/varianten_bilder.json` |
+| Änderungen | genau wie das Standardbild des Artikels zugeschnitten (gleicher Ausschnitt, gleiche Maße, damit beim Farbwechsel nichts springt), im Browser als WebP gespeichert (Qualität 88), 10.12.2026 |
+| Kennzeichnung im Shop | wie bei allen Produktbildern („KI-generiert“ im Bild, Fußzeile, Seite „Bildnachweis“); unter dem Bild der Produktseite zusätzlich „Farbvariante digital aus dem KI-Produktbild umgefärbt. Die Farbe kann abweichen.“ |
+| Irreführung (Handout Abschnitt 4, Frage 6) | zeigt die Ware in der gewählten Farbe, aber nur angenähert; Hinweis „Die Farbe kann abweichen“ bleibt |
+| Fehlende Varianten | 10 Farben haben noch kein eigenes Bild (alle Varianten von ST-SCH-001 bis ST-SCH-004 außer der Farbe des Standardbilds, ST-NP-001 Salbeigrün und Terrakotta); dort zeigt die Produktseite das Standardbild mit dem bisherigen Hinweis. Nachliefern: Datei unter dem Namen aus `variants[].image` in `website/bilder/` ablegen, Produktseiten neu erzeugen, hier und in `bildnachweis.html` eintragen |
+
+| Datei | Variante | Original | Größe (px) | KB | Alternativtext | Bekannte Schwäche |
+|---|---|---|---|---|---|---|
+| `journal_daily_moments_elfenbein.webp` | ST-NP-002-IV (Elfenbein) | bilder-original/varianten/ST-NP-002-IV.png (zugeschnitten wie `journal_daily_moments.webp`) | 865 × 486 | 78 | Journal „Daily Moments“ in Elfenbein mit goldfarbener Prägung | heller, ausgefranster Saum links unten am Buchrücken – **bekannte Schwäche, Austausch geplant** |
+| `journal_daily_moments_terrakotta.webp` | ST-NP-002-TE (Terrakotta) | bilder-original/varianten/ST-NP-002-TE.png (zugeschnitten wie `journal_daily_moments.webp`) | 865 × 486 | 62 | Journal „Daily Moments“ in Terrakotta mit goldfarbener Prägung | rötlich gesprenkelter Saum links unten am Buchrücken – **bekannte Schwäche, Austausch geplant** |
+| `wochenplaner_clear_week_salbeigruen.webp` | ST-NP-003-SG (Salbeigrün) | bilder-original/varianten/ST-NP-003-SG.png (zugeschnitten wie `wochenplaner_clear_week.webp`) | 896 × 416 | 15 | Wochenplaner „Clear Week“ in Salbeigrün mit Wochentagen und To-do-Bereich | Farbfläche läuft oben rechts über die Blattkante (gezackter Rand), Schrift wirkt leicht ausgewaschen – **bekannte Schwäche, Austausch geplant** |
+| `wochenplaner_clear_week_terrakotta.webp` | ST-NP-003-TE (Terrakotta) | bilder-original/varianten/ST-NP-003-TE.png (zugeschnitten wie `wochenplaner_clear_week.webp`) | 896 × 416 | 19 | Wochenplaner „Clear Week“ in Terrakotta mit Wochentagen und To-do-Bereich | Farbfläche läuft oben rechts über die Blattkante (gezackter Rand), Schrift wirkt leicht ausgewaschen – **bekannte Schwäche, Austausch geplant** |
+| `schreibtischblock_focus_salbeigruen.webp` | ST-NP-004-SG (Salbeigrün) | bilder-original/varianten/ST-NP-004-SG.png (zugeschnitten wie `schreibtischblock_focus.webp`) | 866 × 416 | 19 | Schreibtischblock „Focus“ in Salbeigrün mit Feldern für Prioritäten, Termine und Notizen | ausgefranster, unregelmäßiger linker Rand des Blocks – **bekannte Schwäche, Austausch geplant** |
+| `schreibtischblock_focus_terrakotta.webp` | ST-NP-004-TE (Terrakotta) | bilder-original/varianten/ST-NP-004-TE.png (zugeschnitten wie `schreibtischblock_focus.webp`) | 866 × 416 | 23 | Schreibtischblock „Focus“ in Terrakotta mit Feldern für Prioritäten, Termine und Notizen | ausgefranster, unregelmäßiger linker Rand des Blocks – **bekannte Schwäche, Austausch geplant** |
+| `dokumentenmappe_classy_salbeigruen.webp` | ST-OA-001-SG (Salbeigrün) | bilder-original/varianten/ST-OA-001-SG.png (zugeschnitten wie `dokumentenmappe_classy.webp`) | 805 × 680 | 28 | Dokumentenmappe „Classy“ in Salbeigrün mit Klappe und goldenem Druckknopf | helle Flecken an der Unterkante der Mappe – **bekannte Schwäche, Austausch geplant** |
+| `dokumentenmappe_classy_terrakotta.webp` | ST-OA-001-TE (Terrakotta) | bilder-original/varianten/ST-OA-001-TE.png (zugeschnitten wie `dokumentenmappe_classy.webp`) | 805 × 680 | 29 | Dokumentenmappe „Classy“ in Terrakotta mit Klappe und goldenem Druckknopf | helle Flecken an der Unterkante der Mappe – **bekannte Schwäche, Austausch geplant** |
+| `ringordner_structure_elfenbein.webp` | ST-OA-002-IV (Elfenbein) | bilder-original/varianten/ST-OA-002-IV.png (zugeschnitten wie `ringordner_structure.webp`) | 801 × 663 | 43 | Ringordner „Structure“ in Elfenbein mit Leinenstruktur und Rückenetikett | Buchrücken grau geblieben (nicht mit umgefärbt) – **bekannte Schwäche, Austausch geplant** |
+| `ringordner_structure_anthrazit.webp` | ST-OA-002-AN (Anthrazit) | bilder-original/varianten/ST-OA-002-AN.png (zugeschnitten wie `ringordner_structure.webp`) | 801 × 663 | 19 | Ringordner „Structure“ in Anthrazit mit Leinenstruktur und Rückenetikett | dunkle Sprenkel auf dem Rückenetikett – **bekannte Schwäche, Austausch geplant** |
+| `schreibset_first_words_elfenbein.webp` | ST-SG-001-IV (Elfenbein) | bilder-original/varianten/ST-SG-001-IV.png (zugeschnitten wie `schreibset_first_words.webp`) | 799 × 682 | 51 | Schreibset „First Words“: Etui in Elfenbein, goldfarbener Stift und Notizbuch in einer Geschenkbox | gezackter weißer Rand am Etui (links und unten) – **bekannte Schwäche, Austausch geplant** |
+| `schreibset_first_words_salbeigruen.webp` | ST-SG-001-SG (Salbeigrün) | bilder-original/varianten/ST-SG-001-SG.png (zugeschnitten wie `schreibset_first_words.webp`) | 799 × 682 | 56 | Schreibset „First Words“: Etui in Salbeigrün, goldfarbener Stift und Notizbuch in einer Geschenkbox | grünlicher Saum links unten am Etui – **bekannte Schwäche, Austausch geplant** |
+| `geschenkbox_new_beginnings_elfenbein.webp` | ST-SG-002-IV (Elfenbein) | bilder-original/varianten/ST-SG-002-IV.png (zugeschnitten wie `geschenkbox_new_beginnings.webp`) | 793 × 662 | 50 | Geschenkbox „New Beginnings“ mit Füllfederhalter, elfenbeinfarbenem Journal und Kartenset | unruhiger, ausgefranster linker Rand am Journal – **bekannte Schwäche, Austausch geplant** |
+| `geschenkbox_new_beginnings_salbeigruen.webp` | ST-SG-002-SG (Salbeigrün) | bilder-original/varianten/ST-SG-002-SG.png (zugeschnitten wie `geschenkbox_new_beginnings.webp`) | 793 × 662 | 60 | Geschenkbox „New Beginnings“ mit Füllfederhalter, salbeigrünem Journal und Kartenset | grünlicher Saum unten am Journal – **bekannte Schwäche, Austausch geplant** |
 
 ## Logo und Favicon
 

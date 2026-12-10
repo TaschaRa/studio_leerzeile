@@ -602,8 +602,64 @@
       };
     }
 
+    /* ---------- Variantenbild: Bild der gewählten Farbe (data-bild), sonst das Standardbild ----------
+       Erst im Hintergrund laden, dann tauschen: kein Flackern, kein kaputtes Bildsymbol.
+       Breite und Höhe bleiben gleich (das Erzeugungsskript prüft gleiche Maße), damit nichts springt. */
+    var bild = produktEl.querySelector('.produkt-bild img.kachelbild');
+    var bildHinweis = produktEl.querySelector('.produkt-bild .bild-hinweis');
+    var bildAuftrag = 0;
+    var gemeldet = {};
+
+    function bildSetzen(nr, src, alt) {
+      if (nr !== bildAuftrag) return;   /* inzwischen andere Farbe gewählt */
+      var standard = bild.getAttribute('data-standard-src');
+      if (bild.getAttribute('src') !== src) bild.setAttribute('src', src);
+      bild.setAttribute('alt', alt);
+      if (bildHinweis && bildHinweis.hasAttribute('data-hinweis-standard')) {
+        bildHinweis.textContent = bildHinweis.getAttribute(src === standard ? 'data-hinweis-standard' : 'data-hinweis-variante');
+      }
+    }
+
+    function bildZeigen(f) {
+      if (!bild || !bild.hasAttribute('data-standard-src')) return;
+      var nr = ++bildAuftrag;
+      var standardSrc = bild.getAttribute('data-standard-src');
+      var standardAlt = bild.getAttribute('data-standard-alt') || '';
+      var sku = f.getAttribute('data-sku');
+      var src = f.getAttribute('data-bild');
+      var alt = f.getAttribute('data-bild-alt') || standardAlt;
+      if (!src) {
+        if (!gemeldet[sku]) {
+          gemeldet[sku] = true;
+          console.info('studio.leerzeile: Für ' + sku + ' gibt es noch kein Variantenbild – die Seite zeigt das Standardbild.');
+        }
+        bildSetzen(nr, standardSrc, standardAlt);
+        return;
+      }
+      if (bild.getAttribute('src') === src) { bildSetzen(nr, src, alt); return; }
+      var vorab = new Image();
+      vorab.onload = function () { bildSetzen(nr, src, alt); };
+      vorab.onerror = function () {
+        console.warn('studio.leerzeile: Variantenbild ' + src + ' (' + sku + ') konnte nicht geladen werden – die Seite zeigt das Standardbild.');
+        bildSetzen(nr, standardSrc, standardAlt);
+      };
+      vorab.src = src;
+    }
+
+    /* Fehlt die Datei des Bildes im HTML (z. B. gelöscht): Standardbild statt kaputtem Bildsymbol */
+    if (bild && bild.hasAttribute('data-standard-src')) {
+      bild.addEventListener('error', function () {
+        var standardSrc = bild.getAttribute('data-standard-src');
+        if (bild.getAttribute('src') === standardSrc) return;
+        console.warn('studio.leerzeile: Bild ' + bild.getAttribute('src') + ' konnte nicht geladen werden – die Seite zeigt das Standardbild.');
+        bildAuftrag++;
+        bildSetzen(bildAuftrag, standardSrc, bild.getAttribute('data-standard-alt') || '');
+      });
+    }
+
     function varianteZeigen() {
       var f = gewaehlt();
+      bildZeigen(f);
       var bestand = Number(f.getAttribute('data-bestand'));
       farbname.textContent = f.getAttribute('data-farbe');
       skuFeld.textContent = f.getAttribute('data-sku');

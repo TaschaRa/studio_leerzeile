@@ -55,6 +55,8 @@ Grundlage: das vereinbarte Datenmodell und `daten/import/produkte.json` (gleiche
 
 Die Variante hat **keinen eigenen Preis**: In `produkte.json` ist der Preis jeder Variante gleich dem Produktpreis (bei allen 36 geprüft).
 
+Die Variante hat **kein Bildfeld in der Datenbank** (Entscheidung 10.12.2026): Das Bild der Farbe (`variants[].image`, `variants[].image_alt` in `produkte.json`) gehört wie Farbe und Bestand ins erzeugte HTML der Produktseite; die Website liest `product_variants` nicht. Deshalb ist für die Variantenbilder kein SQL nötig. Soll die Datenbank später die Bilder führen, kämen hier die Spalten `image_path` und `image_alt` dazu (wie bei `products`).
+
 ### profiles – Kundenkonten (Profil zum Login)
 | Spalte | Datentyp | Regel | Beispielwert |
 |---|---|---|---|

@@ -5,7 +5,7 @@ window.STUDIO_CATALOG = {
   "currency": "EUR",
   "vat_rate": 0.19,
   "notice": "Demo-Shop: keine echten Bestellungen oder Zahlungen. Alle Artikel-/Bestands-/Einkaufspreisdaten sind frei erfunden. Bilder KI-generiert.",
-  "image_note": "Vorläufig dieselbe Hauptabbildung für alle Varianten eines Produkts; die dargestellte Farbe kann abweichen.",
+  "image_note": "Je Farbvariante ein eigenes Bild (variants[].image), digital umgefärbt aus dem KI-Produktbild; fehlt die Datei, zeigt die Produktseite die Hauptabbildung. Die dargestellte Farbe kann abweichen.",
   "categories": [
     {
       "id": "SCH",
@@ -61,7 +61,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#F0E9DF",
           "stock": 18,
           "price_gross_eur": 59.9,
-          "image": "assets/products/ST-SCH-001.png"
+          "image": "bilder/fuellfederhalter_signature.webp",
+          "image_alt": "Füllfederhalter „Signature“ in Elfenbein mit goldfarbener Feder"
         },
         {
           "sku": "ST-SCH-001-SG",
@@ -69,7 +70,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#98A489",
           "stock": 12,
           "price_gross_eur": 59.9,
-          "image": "assets/products/ST-SCH-001.png"
+          "image": "bilder/fuellfederhalter_signature_salbeigruen.webp",
+          "image_alt": "Füllfederhalter „Signature“ in Salbeigrün mit goldfarbener Feder"
         },
         {
           "sku": "ST-SCH-001-AN",
@@ -77,7 +79,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#383A3A",
           "stock": 10,
           "price_gross_eur": 59.9,
-          "image": "assets/products/ST-SCH-001.png"
+          "image": "bilder/fuellfederhalter_signature_anthrazit.webp",
+          "image_alt": "Füllfederhalter „Signature“ in Anthrazit mit goldfarbener Feder"
         }
       ],
       "detail_page": {
@@ -186,7 +189,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#F0E9DF",
           "stock": 25,
           "price_gross_eur": 24.9,
-          "image": "assets/products/ST-SCH-002.png"
+          "image": "bilder/kugelschreiber_pure.webp",
+          "image_alt": "Kugelschreiber „Pure“ in Elfenbein mit goldfarbenem Clip und goldfarbener Spitze"
         },
         {
           "sku": "ST-SCH-002-TE",
@@ -194,7 +198,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#B95A37",
           "stock": 18,
           "price_gross_eur": 24.9,
-          "image": "assets/products/ST-SCH-002.png"
+          "image": "bilder/kugelschreiber_pure_terrakotta.webp",
+          "image_alt": "Kugelschreiber „Pure“ in Terrakotta mit goldfarbenem Clip und goldfarbener Spitze"
         },
         {
           "sku": "ST-SCH-002-AN",
@@ -202,7 +207,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#383A3A",
           "stock": 14,
           "price_gross_eur": 24.9,
-          "image": "assets/products/ST-SCH-002.png"
+          "image": "bilder/kugelschreiber_pure_anthrazit.webp",
+          "image_alt": "Kugelschreiber „Pure“ in Anthrazit mit goldfarbenem Clip und goldfarbener Spitze"
         }
       ],
       "detail_page": {
@@ -307,7 +313,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#F0E9DF",
           "stock": 16,
           "price_gross_eur": 34.9,
-          "image": "assets/products/ST-SCH-003.png"
+          "image": "bilder/rollerball_flow.webp",
+          "image_alt": "Rollerball „Flow“ in Elfenbein mit goldfarbener Schreibspitze"
         },
         {
           "sku": "ST-SCH-003-SG",
@@ -315,7 +322,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#98A489",
           "stock": 13,
           "price_gross_eur": 34.9,
-          "image": "assets/products/ST-SCH-003.png"
+          "image": "bilder/rollerball_flow_salbeigruen.webp",
+          "image_alt": "Rollerball „Flow“ in Salbeigrün mit goldfarbener Schreibspitze"
         },
         {
           "sku": "ST-SCH-003-TE",
@@ -323,7 +331,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#B95A37",
           "stock": 12,
           "price_gross_eur": 34.9,
-          "image": "assets/products/ST-SCH-003.png"
+          "image": "bilder/rollerball_flow_terrakotta.webp",
+          "image_alt": "Rollerball „Flow“ in Terrakotta mit goldfarbener Schreibspitze"
         }
       ],
       "detail_page": {
@@ -432,7 +441,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#F0E9DF",
           "stock": 22,
           "price_gross_eur": 19.9,
-          "image": "assets/products/ST-SCH-004.png"
+          "image": "bilder/stifte_etui_essence_elfenbein.webp",
+          "image_alt": "Stifte-Etui „Essence“ in Elfenbein mit goldenem Druckknopf"
         },
         {
           "sku": "ST-SCH-004-SG",
@@ -440,7 +450,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#98A489",
           "stock": 17,
           "price_gross_eur": 19.9,
-          "image": "assets/products/ST-SCH-004.png"
+          "image": "bilder/stifte_etui_essence_salbeigruen.webp",
+          "image_alt": "Stifte-Etui „Essence“ in Salbeigrün mit goldenem Druckknopf"
         },
         {
           "sku": "ST-SCH-004-TE",
@@ -448,7 +459,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#B95A37",
           "stock": 20,
           "price_gross_eur": 19.9,
-          "image": "assets/products/ST-SCH-004.png"
+          "image": "bilder/stifte_etui_essence.webp",
+          "image_alt": "Stifte-Etui „Essence“ in Terrakotta mit goldenem Druckknopf"
         }
       ],
       "detail_page": {
@@ -557,7 +569,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#F0E9DF",
           "stock": 36,
           "price_gross_eur": 18.9,
-          "image": "assets/products/ST-NP-001.png"
+          "image": "bilder/notizbuch_a5_gedankenraum.webp",
+          "image_alt": "Notizbuch A5 „Gedankenraum“ mit elfenbeinfarbenem Leineneinband und terrakottafarbenem Gummiband"
         },
         {
           "sku": "ST-NP-001-SG",
@@ -565,7 +578,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#98A489",
           "stock": 28,
           "price_gross_eur": 18.9,
-          "image": "assets/products/ST-NP-001.png"
+          "image": "bilder/notizbuch_a5_gedankenraum_salbeigruen.webp",
+          "image_alt": "Notizbuch A5 „Gedankenraum“ mit salbeigrünem Leineneinband"
         },
         {
           "sku": "ST-NP-001-TE",
@@ -573,7 +587,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#B95A37",
           "stock": 24,
           "price_gross_eur": 18.9,
-          "image": "assets/products/ST-NP-001.png"
+          "image": "bilder/notizbuch_a5_gedankenraum_terrakotta.webp",
+          "image_alt": "Notizbuch A5 „Gedankenraum“ mit terrakottafarbenem Leineneinband"
         }
       ],
       "detail_page": {
@@ -686,7 +701,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#F0E9DF",
           "stock": 22,
           "price_gross_eur": 24.9,
-          "image": "assets/products/ST-NP-002.png"
+          "image": "bilder/journal_daily_moments_elfenbein.webp",
+          "image_alt": "Journal „Daily Moments“ in Elfenbein mit goldfarbener Prägung"
         },
         {
           "sku": "ST-NP-002-SG",
@@ -694,7 +710,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#98A489",
           "stock": 25,
           "price_gross_eur": 24.9,
-          "image": "assets/products/ST-NP-002.png"
+          "image": "bilder/journal_daily_moments.webp",
+          "image_alt": "Journal „Daily Moments“ in Salbeigrün mit goldfarbener Prägung"
         },
         {
           "sku": "ST-NP-002-TE",
@@ -702,7 +719,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#B95A37",
           "stock": 17,
           "price_gross_eur": 24.9,
-          "image": "assets/products/ST-NP-002.png"
+          "image": "bilder/journal_daily_moments_terrakotta.webp",
+          "image_alt": "Journal „Daily Moments“ in Terrakotta mit goldfarbener Prägung"
         }
       ],
       "detail_page": {
@@ -807,7 +825,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#F0E9DF",
           "stock": 30,
           "price_gross_eur": 16.9,
-          "image": "assets/products/ST-NP-003.png"
+          "image": "bilder/wochenplaner_clear_week.webp",
+          "image_alt": "Wochenplaner „Clear Week“ mit Wochentagen und To-do-Bereich"
         },
         {
           "sku": "ST-NP-003-SG",
@@ -815,7 +834,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#98A489",
           "stock": 24,
           "price_gross_eur": 16.9,
-          "image": "assets/products/ST-NP-003.png"
+          "image": "bilder/wochenplaner_clear_week_salbeigruen.webp",
+          "image_alt": "Wochenplaner „Clear Week“ in Salbeigrün mit Wochentagen und To-do-Bereich"
         },
         {
           "sku": "ST-NP-003-TE",
@@ -823,7 +843,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#B95A37",
           "stock": 20,
           "price_gross_eur": 16.9,
-          "image": "assets/products/ST-NP-003.png"
+          "image": "bilder/wochenplaner_clear_week_terrakotta.webp",
+          "image_alt": "Wochenplaner „Clear Week“ in Terrakotta mit Wochentagen und To-do-Bereich"
         }
       ],
       "detail_page": {
@@ -928,7 +949,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#F0E9DF",
           "stock": 30,
           "price_gross_eur": 12.9,
-          "image": "assets/products/ST-NP-004.png"
+          "image": "bilder/schreibtischblock_focus.webp",
+          "image_alt": "Schreibtischblock „Focus“ mit Feldern für Prioritäten, Termine und Notizen"
         },
         {
           "sku": "ST-NP-004-SG",
@@ -936,7 +958,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#98A489",
           "stock": 29,
           "price_gross_eur": 12.9,
-          "image": "assets/products/ST-NP-004.png"
+          "image": "bilder/schreibtischblock_focus_salbeigruen.webp",
+          "image_alt": "Schreibtischblock „Focus“ in Salbeigrün mit Feldern für Prioritäten, Termine und Notizen"
         },
         {
           "sku": "ST-NP-004-TE",
@@ -944,7 +967,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#B95A37",
           "stock": 25,
           "price_gross_eur": 12.9,
-          "image": "assets/products/ST-NP-004.png"
+          "image": "bilder/schreibtischblock_focus_terrakotta.webp",
+          "image_alt": "Schreibtischblock „Focus“ in Terrakotta mit Feldern für Prioritäten, Termine und Notizen"
         }
       ],
       "detail_page": {
@@ -1045,7 +1069,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#F0E9DF",
           "stock": 18,
           "price_gross_eur": 29.9,
-          "image": "assets/products/ST-OA-001.png"
+          "image": "bilder/dokumentenmappe_classy.webp",
+          "image_alt": "Dokumentenmappe „Classy“ in Elfenbein mit Klappe und goldenem Druckknopf"
         },
         {
           "sku": "ST-OA-001-SG",
@@ -1053,7 +1078,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#98A489",
           "stock": 16,
           "price_gross_eur": 29.9,
-          "image": "assets/products/ST-OA-001.png"
+          "image": "bilder/dokumentenmappe_classy_salbeigruen.webp",
+          "image_alt": "Dokumentenmappe „Classy“ in Salbeigrün mit Klappe und goldenem Druckknopf"
         },
         {
           "sku": "ST-OA-001-TE",
@@ -1061,7 +1087,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#B95A37",
           "stock": 13,
           "price_gross_eur": 29.9,
-          "image": "assets/products/ST-OA-001.png"
+          "image": "bilder/dokumentenmappe_classy_terrakotta.webp",
+          "image_alt": "Dokumentenmappe „Classy“ in Terrakotta mit Klappe und goldenem Druckknopf"
         }
       ],
       "detail_page": {
@@ -1170,7 +1197,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#F0E9DF",
           "stock": 23,
           "price_gross_eur": 22.9,
-          "image": "assets/products/ST-OA-002.png"
+          "image": "bilder/ringordner_structure_elfenbein.webp",
+          "image_alt": "Ringordner „Structure“ in Elfenbein mit Leinenstruktur und Rückenetikett"
         },
         {
           "sku": "ST-OA-002-SG",
@@ -1178,7 +1206,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#98A489",
           "stock": 18,
           "price_gross_eur": 22.9,
-          "image": "assets/products/ST-OA-002.png"
+          "image": "bilder/ringordner_structure.webp",
+          "image_alt": "Ringordner „Structure“ in Salbeigrün mit Leinenstruktur und Rückenetikett"
         },
         {
           "sku": "ST-OA-002-AN",
@@ -1186,7 +1215,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#383A3A",
           "stock": 13,
           "price_gross_eur": 22.9,
-          "image": "assets/products/ST-OA-002.png"
+          "image": "bilder/ringordner_structure_anthrazit.webp",
+          "image_alt": "Ringordner „Structure“ in Anthrazit mit Leinenstruktur und Rückenetikett"
         }
       ],
       "detail_page": {
@@ -1299,7 +1329,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#F0E9DF",
           "stock": 10,
           "price_gross_eur": 69.9,
-          "image": "assets/products/ST-SG-001.png"
+          "image": "bilder/schreibset_first_words_elfenbein.webp",
+          "image_alt": "Schreibset „First Words“: Etui in Elfenbein, goldfarbener Stift und Notizbuch in einer Geschenkbox"
         },
         {
           "sku": "ST-SG-001-SG",
@@ -1307,7 +1338,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#98A489",
           "stock": 8,
           "price_gross_eur": 69.9,
-          "image": "assets/products/ST-SG-001.png"
+          "image": "bilder/schreibset_first_words_salbeigruen.webp",
+          "image_alt": "Schreibset „First Words“: Etui in Salbeigrün, goldfarbener Stift und Notizbuch in einer Geschenkbox"
         },
         {
           "sku": "ST-SG-001-TE",
@@ -1315,7 +1347,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#B95A37",
           "stock": 7,
           "price_gross_eur": 69.9,
-          "image": "assets/products/ST-SG-001.png"
+          "image": "bilder/schreibset_first_words.webp",
+          "image_alt": "Schreibset „First Words“: Etui in Terrakotta, goldfarbener Stift und Notizbuch in einer Geschenkbox"
         }
       ],
       "detail_page": {
@@ -1424,7 +1457,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#F0E9DF",
           "stock": 8,
           "price_gross_eur": 89.9,
-          "image": "assets/products/ST-SG-002.png"
+          "image": "bilder/geschenkbox_new_beginnings_elfenbein.webp",
+          "image_alt": "Geschenkbox „New Beginnings“ mit Füllfederhalter, elfenbeinfarbenem Journal und Kartenset"
         },
         {
           "sku": "ST-SG-002-SG",
@@ -1432,7 +1466,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#98A489",
           "stock": 7,
           "price_gross_eur": 89.9,
-          "image": "assets/products/ST-SG-002.png"
+          "image": "bilder/geschenkbox_new_beginnings_salbeigruen.webp",
+          "image_alt": "Geschenkbox „New Beginnings“ mit Füllfederhalter, salbeigrünem Journal und Kartenset"
         },
         {
           "sku": "ST-SG-002-TE",
@@ -1440,7 +1475,8 @@ window.STUDIO_CATALOG = {
           "color_hex": "#B95A37",
           "stock": 6,
           "price_gross_eur": 89.9,
-          "image": "assets/products/ST-SG-002.png"
+          "image": "bilder/geschenkbox_new_beginnings.webp",
+          "image_alt": "Geschenkbox „New Beginnings“ mit Füllfederhalter, terrakottafarbenem Journal und Kartenset"
         }
       ],
       "detail_page": {
