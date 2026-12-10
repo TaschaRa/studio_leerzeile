@@ -130,7 +130,7 @@ for (let i = s7 + 1; i < s7Ende; i++) {
 
 /* ---------- Prüfungen ---------- */
 const namen = tabellen.map(t => t.name);
-if (tabellen.length !== 9) fehler('9 Tabellen erwartet, gefunden: ' + namen.join(', '));
+if (tabellen.length !== 10) fehler('10 Tabellen erwartet, gefunden: ' + namen.join(', '));
 namen.forEach(n => { if (!entitaeten[n]) fehler('Tabelle fehlt im Diagramm: ' + n); });
 tabellen.forEach(t => {
   const md = t.spalten.rows.map(r => r[0]);
@@ -144,7 +144,7 @@ if (beziehungen.length !== 6) fehler('6 Beziehungen erwartet');
 const LAGE = {
   events: [20, 30], categories: [330, 30], products: [640, 30], product_variants: [950, 30],
   login_konto: [20, 300], profiles: [330, 300], orders: [640, 300], order_items: [950, 300],
-  chat_protokoll: [20, 470], chatbot_einstellungen: [330, 470]
+  chat_protokoll: [20, 470], chatbot_einstellungen: [330, 470], kontaktanfragen: [640, 470]
 };
 Object.keys(entitaeten).forEach(n => { if (!LAGE[n]) fehler('Keine Lage für ' + n); });
 const B = 230, KOPF = 34, ZEILE = 24;
@@ -201,7 +201,7 @@ function kasten(n) {
   const zeilenSvg = k.schl.length ? k.schl.map((a, i) =>
     `<text x="${k.x + 12}" y="${k.y + KOPF + 20 + i * ZEILE}"><tspan class="schl">${esc(a.schluessel)}</tspan> ${esc(a.name)}</text>`).join('')
     : `<text x="${k.x + 12}" y="${k.y + KOPF + 20}" class="leise">keine Schlüssel</text>`;
-  const extra = n === 'events' ? 'ohne Beziehung' : (n === 'chat_protokoll' || n === 'chatbot_einstellungen') ? '' : (n === 'login_konto' ? 'beim Login-Dienst' : `${k.alle} Spalten`);
+  const extra = n === 'events' ? 'ohne Beziehung' : (n === 'chat_protokoll' || n === 'chatbot_einstellungen' || n === 'kontaktanfragen') ? '' : (n === 'login_konto' ? 'beim Login-Dienst' : `${k.alle} Spalten`);
   return `<g class="kasten">
     <rect x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}" rx="6" fill="${FARBE.grund}"/>
     <path d="M${k.x} ${k.y + KOPF} V${k.y + 6} Q${k.x} ${k.y} ${k.x + 6} ${k.y} H${k.x + k.w - 6} Q${k.x + k.w} ${k.y} ${k.x + k.w} ${k.y + 6} V${k.y + KOPF} Z" fill="${FARBE.flaeche}"/>
@@ -213,7 +213,7 @@ function kasten(n) {
 
 const hoehe = Math.max(...Object.values(box).map(k => k.y + k.h)) + 30;
 const breite = 1200;
-const beschreibung = 'Beziehungen: ' + lesungen.map(l => l.text).join(' ') + ' Die Tabellen events, chat_protokoll und chatbot_einstellungen sind mit keiner anderen Tabelle verbunden.';
+const beschreibung = 'Beziehungen: ' + lesungen.map(l => l.text).join(' ') + ' Die Tabellen events, chat_protokoll, chatbot_einstellungen und kontaktanfragen sind mit keiner anderen Tabelle verbunden.';
 const svg = `<svg class="er" viewBox="0 0 ${breite} ${hoehe}" role="img" aria-labelledby="er-titel er-beschreibung" xmlns="http://www.w3.org/2000/svg">
   <title id="er-titel">ER-Diagramm des Datenmodells (Krähenfuß-Notation)</title>
   <desc id="er-beschreibung">${esc(beschreibung)}</desc>
@@ -246,8 +246,9 @@ const ZWECK = {
   orders: 'Eine Bestellung mit Summen und einer Kopie der Lieferadresse zum Kaufzeitpunkt.',
   order_items: 'Die Positionen einer Bestellung: welche Variante, wie oft, zu welchem Preis.',
   events: 'Anonyme Nutzungsereignisse für Auswertungen, ohne Bezug zu Personen.',
-  chat_protokoll: 'Protokoll des Chatbots mit Tokens, Kosten und maskierten Texten, ohne Bezug zu Personen; Texte nach 30 Tagen geleert.',
-  chatbot_einstellungen: 'Eine einzige Zeile: welches Modell (Haiku oder Sonnet) der Chatbot nutzt; ändert nur der Admin.'
+  chat_protokoll: 'Protokoll des Chatbots mit Tokens (auch Cache), Kosten und maskierten Texten, ohne Bezug zu Personen; Texte nach 30 Tagen geleert, der Admin sieht nur die Zahlen.',
+  chatbot_einstellungen: 'Eine einzige Zeile: welches Modell (Haiku oder Sonnet) der Chatbot nutzt; ändert nur der Admin.',
+  kontaktanfragen: 'Anfragen aus dem Kontaktformular im Chatfenster mit Name, E-Mail und Anliegen; liest nur der Admin, erledigte nach 30 Tagen gelöscht.'
 };
 namen.forEach(n => { if (!ZWECK[n]) fehler('Zweck fehlt für ' + n); });
 

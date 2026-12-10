@@ -591,6 +591,17 @@ section{padding:clamp(60px,9vw,130px) 0;}
 .statistik-frage{font-size:16px;margin:0 0 12px;}
 .statistik-frage:focus{outline:none;}
 .statistik-frage:focus-visible{outline:2px solid var(--terrakotta);outline-offset:4px;}
+/* Chatbot-Dashboard und Kontaktanfragen (Reiter „Chatbot“) */
+.chatbot-budget-zeile{margin:0 0 16px;}
+.chatbot-budget-zeile .konto-text{margin:0 0 8px;}
+.chatbot-budget.statistik-balken-spur{height:12px;}
+.chatbot-warnung{margin:8px 0 0;padding:10px 14px;border-left:3px solid var(--anthrazit);background:var(--weiss);font-size:16px;font-weight:600;}
+.admin-anliegen{margin:0 0 16px;padding:12px 14px;background:var(--weiss);font-size:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;}
+.admin-entwurf-bereich{margin:12px 0 0;}
+.admin-entwurf-bereich[hidden]{display:none;}
+.admin-entwurf-bereich .chat-label{display:block;font-weight:600;margin:0 0 4px;}
+.admin-entwurf{display:block;width:100%;min-height:160px;resize:vertical;padding:10px 12px;border:1px solid var(--salbei);border-radius:4px;background:var(--weiss);color:var(--anthrazit);font:inherit;font-size:16px;line-height:1.5;}
+.admin-entwurf:focus-visible{outline:2px solid var(--terrakotta);outline-offset:2px;}
 .admin-tafel .wk-status{text-align:left;max-width:none;margin:0 0 12px;}
 .admin-tafel .wk-status:empty{min-height:0;margin:0;}
 @media (max-width:600px){

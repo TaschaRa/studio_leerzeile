@@ -89,18 +89,19 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid rgba(61,92,75,.3);f
       <li><a href="#t-events">Tabelle events</a></li>
       <li><a href="#t-chat_protokoll">Tabelle chat_protokoll</a></li>
       <li><a href="#t-chatbot_einstellungen">Tabelle chatbot_einstellungen</a></li>
+      <li><a href="#t-kontaktanfragen">Tabelle kontaktanfragen</a></li>
       <li><a href="#rollen">Wer darf was</a></li>
       <li><a href="#fragen">Entscheidungen und offene Fragen</a></li>
     </ul>
   </nav>
 
   <h2 id="diagramm">ER-Diagramm</h2>
-  <p>Jeder Kasten ist eine Tabelle; gezeigt werden Primärschlüssel (PK), Fremdschlüssel (FK) und eindeutige Spalten (UK). Alle Spalten stehen weiter unten bei der jeweiligen Tabelle. <code>login_konto</code> steht für das Konto beim Login-Dienst (keine eigene Tabelle des Shops). <code>events</code>, <code>chat_protokoll</code> und <code>chatbot_einstellungen</code> haben bewusst keine Linie.</p>
+  <p>Jeder Kasten ist eine Tabelle; gezeigt werden Primärschlüssel (PK), Fremdschlüssel (FK) und eindeutige Spalten (UK). Alle Spalten stehen weiter unten bei der jeweiligen Tabelle. <code>login_konto</code> steht für das Konto beim Login-Dienst (keine eigene Tabelle des Shops). <code>events</code>, <code>chat_protokoll</code>, <code>chatbot_einstellungen</code> und <code>kontaktanfragen</code> haben bewusst keine Linie.</p>
   <p class="klein hinweis-wischen">Das Diagramm ist breiter als der Bildschirm: im Kasten seitlich wischen.</p>
   <div class="diagramm-rahmen" role="region" aria-label="ER-Diagramm, seitlich verschiebbar" tabindex="0">
   <svg class="er" viewBox="0 0 1200 568" role="img" aria-labelledby="er-titel er-beschreibung" xmlns="http://www.w3.org/2000/svg">
   <title id="er-titel">ER-Diagramm des Datenmodells (Krähenfuß-Notation)</title>
-  <desc id="er-beschreibung">Beziehungen: Eine Kategorie enthält null bis viele Produkte. Ein Produkt gehört zu genau einer Kategorie. Ein Produkt hat null bis viele Farbvarianten (heute immer drei). Eine Variante gehört zu genau einem Produkt. Ein Login-Konto hat genau ein Profil. Ein Profil gehört zu genau einem Login-Konto. Ein Profil gibt null bis viele Bestellungen auf. Eine Bestellung gehört zu genau einem Profil. Eine Bestellung besteht aus einer bis vielen Positionen. Eine Position gehört zu genau einer Bestellung. Eine Variante steht in null bis vielen Positionen. Eine Position nennt genau eine Variante. Eine Bestellung kann viele Varianten enthalten, und eine Variante kann in vielen Bestellungen vorkommen. Diese n:m-Beziehung wird durch `order_items` aufgelöst (mit Menge und Preis zum Kaufzeitpunkt). Die Tabellen events, chat_protokoll und chatbot_einstellungen sind mit keiner anderen Tabelle verbunden.</desc>
+  <desc id="er-beschreibung">Beziehungen: Eine Kategorie enthält null bis viele Produkte. Ein Produkt gehört zu genau einer Kategorie. Ein Produkt hat null bis viele Farbvarianten (heute immer drei). Eine Variante gehört zu genau einem Produkt. Ein Login-Konto hat genau ein Profil. Ein Profil gehört zu genau einem Login-Konto. Ein Profil gibt null bis viele Bestellungen auf. Eine Bestellung gehört zu genau einem Profil. Eine Bestellung besteht aus einer bis vielen Positionen. Eine Position gehört zu genau einer Bestellung. Eine Variante steht in null bis vielen Positionen. Eine Position nennt genau eine Variante. Eine Bestellung kann viele Varianten enthalten, und eine Variante kann in vielen Bestellungen vorkommen. Diese n:m-Beziehung wird durch `order_items` aufgelöst (mit Menge und Preis zum Kaufzeitpunkt). Die Tabellen events, chat_protokoll, chatbot_einstellungen und kontaktanfragen sind mit keiner anderen Tabelle verbunden.</desc>
   <rect width="1200" height="568" fill="#FFFFFF"/>
   <g class="linie">
     <line x1="560" y1="51" x2="640" y2="51"/>
@@ -207,6 +208,13 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid rgba(61,92,75,.3);f
     <text class="name" x="342" y="493">chatbot_einstellungen</text>
     <text class="extra" x="548" y="493" text-anchor="end"></text>
     <text x="342" y="524"><tspan class="schl">PK</tspan> id</text>
+  </g>
+  <g class="kasten">
+    <rect x="640" y="470" width="230" height="68" rx="6" fill="#FFFFFF"/>
+    <path d="M640 504 V476 Q640 470 646 470 H864 Q870 470 870 476 V504 Z" fill="#E7ECE5"/>
+    <text class="name" x="652" y="493">kontaktanfragen</text>
+    <text class="extra" x="858" y="493" text-anchor="end"></text>
+    <text x="652" y="524"><tspan class="schl">PK</tspan> id</text>
   </g>
 </svg>
   </div>
@@ -416,7 +424,7 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid rgba(61,92,75,.3);f
 
   <section class="tabelle" id="t-chat_protokoll" aria-labelledby="h-chat_protokoll">
     <h3 id="h-chat_protokoll"><code>chat_protokoll</code> <span class="untertitel">Protokoll des Chatbots</span></h3>
-    <p class="zweck">Protokoll des Chatbots mit Tokens, Kosten und maskierten Texten, ohne Bezug zu Personen; Texte nach 30 Tagen geleert.</p>
+    <p class="zweck">Protokoll des Chatbots mit Tokens (auch Cache), Kosten und maskierten Texten, ohne Bezug zu Personen; Texte nach 30 Tagen geleert, der Admin sieht nur die Zahlen.</p>
     <div class="tabelle-rahmen" role="region" aria-label="Spalten der Tabelle chat_protokoll" tabindex="0">
   <table>
     <caption class="sr-nur">Spalten der Tabelle chat_protokoll</caption>
@@ -430,9 +438,13 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid rgba(61,92,75,.3);f
       <tr><th scope="row"><code>anweisung_version</code></th><td>text</td><td>Pflicht; Version der Systemanweisung aus <code>chatbot_regeln.md</code>, Form <code>regeln-v&lt;Zahl&gt;</code></td><td>regeln-v1</td></tr>
       <tr><th scope="row"><code>tokens_ein</code></th><td>integer</td><td>Pflicht; ≥ 0, Standard 0</td><td>3120</td></tr>
       <tr><th scope="row"><code>tokens_aus</code></th><td>integer</td><td>Pflicht; ≥ 0, Standard 0</td><td>85</td></tr>
-      <tr><th scope="row"><code>kosten_usd</code></th><td>numeric(10,6)</td><td>Pflicht; ≥ 0; rechnet die Funktion (Tokens × Preis je 1 Mio.: Haiku 0,10/0,50 $, Sonnet 2/10 $)</td><td>0.000355</td></tr>
+      <tr><th scope="row"><code>tokens_cache_schreiben</code></th><td>integer</td><td>Pflicht; ≥ 0, Standard 0; Eingabe-Tokens, die in den Cache geschrieben wurden (<code>cache_creation_input_tokens</code>); nicht in <code>tokens_ein</code> enthalten</td><td>1450</td></tr>
+      <tr><th scope="row"><code>tokens_cache_lesen</code></th><td>integer</td><td>Pflicht; ≥ 0, Standard 0; Eingabe-Tokens aus dem Cache (<code>cache_read_input_tokens</code>); nicht in <code>tokens_ein</code> enthalten</td><td>1450</td></tr>
+      <tr><th scope="row"><code>kosten_usd</code></th><td>numeric(10,6)</td><td>Pflicht; ≥ 0; rechnet die Funktion (Tokens × Preis je 1 Mio., Preise an einer Stelle in <code>index.ts</code>: Haiku 5.5 Eingabe 0,10, Cache schreiben 0,125, Cache lesen 0,01, Ausgabe 0,50 $; Sonnet 5.5 2 / 2,50 / 0,10 / 10 $; Stand Anthropic-Preisliste 10.12.2026)</td><td>0.000355</td></tr>
+      <tr><th scope="row"><code>art</code></th><td>text</td><td>Pflicht; <code>chat</code> (Frage im Chatfenster) oder <code>vorschlag</code> (Antwortvorschlag auf der Admin-Seite); Standard <code>chat</code></td><td>chat</td></tr>
+      <tr><th scope="row"><code>aktion</code></th><td>text</td><td>optional; was die Antwort dem Fenster vorschlägt: <code>keine</code> oder <code>kontaktformular</code>; leer, wenn es keine Antwort gab oder bei <code>vorschlag</code></td><td>keine</td></tr>
       <tr><th scope="row"><code>status</code></th><td>text</td><td>Pflicht; <code>ok</code>, <code>rueckfall</code> (Antwort von Haiku nach Fehler bei Sonnet oder ohne lesbare Einstellung), <code>fehler</code> oder <code>abgewiesen</code> (nicht an Claude gesendet)</td><td>ok</td></tr>
-      <tr><th scope="row"><code>fehlercode</code></th><td>text</td><td>optional; kurzer Code aus Kleinbuchstaben und <code>_</code> (z. B. <code>personendaten</code>, <code>stundengrenze</code>, <code>zeitueberschreitung</code>)</td><td>personendaten</td></tr>
+      <tr><th scope="row"><code>fehlercode</code></th><td>text</td><td>optional; kurzer Code aus Kleinbuchstaben und <code>_</code> (z. B. <code>personendaten</code>, <code>stundengrenze</code>, <code>minutengrenze</code>, <code>zeitueberschreitung</code>, <code>produkte</code>)</td><td>personendaten</td></tr>
       <tr><th scope="row"><code>antwortzeit_ms</code></th><td>integer</td><td>optional; 0 bis 120.000</td><td>1840</td></tr>
       <tr><th scope="row"><code>seite</code></th><td>text</td><td>optional; Pfad ab <code>/website/</code> wie bei <code>events.page</code></td><td>/website/produkte/rollerball_flow.html</td></tr>
       <tr><th scope="row"><code>geraet</code></th><td>text</td><td>optional; <code>handy</code> oder <code>desktop</code></td><td>desktop</td></tr>
@@ -441,7 +453,7 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid rgba(61,92,75,.3);f
     </tbody>
   </table>
   </div>
-    <div class="notizen"><p>Festgelegt am 2026-12-09 (Tag 53, KI-Produktberater). Eine Zeile = eine Anfrage an die Edge Function <code>chat</code>. Schreibt nur die Funktion (mit ihrem eingebauten Dienstschlüssel); niemand liest über die Website, gelesen wird nur im Supabase-Dashboard.</p><p><strong>Bewusst ohne Fremdschlüssel, ohne Kunden-ID und ohne IP-Adresse:</strong> Eine Zeile gehört zu keiner Person.</p><p><strong>Stundengrenze:</strong> Höchstens 100 Antworten (<code>status</code> <code>ok</code> oder <code>rueckfall</code>) pro Stunde insgesamt, gezählt in dieser Tabelle. Ist sie erreicht, fragt die Funktion Claude nicht und protokolliert <code>abgewiesen</code> mit <code>stundengrenze</code>.</p><p><strong>30 Tage:</strong> Ein täglicher Zeitauftrag leert <code>frage</code> und <code>antwort</code> in Zeilen, die älter als 30 Tage sind. Die Zahlen bleiben für die Kostenübersicht.</p></div>
+    <div class="notizen"><p>Festgelegt am 2026-12-09 (Tag 53, KI-Produktberater), erweitert am 2026-12-10 (Tag 54: Cache-Tokens, Art, Aktion, Admin-Dashboard). Eine Zeile = eine Anfrage an die Edge Function <code>chat</code>, die Claude fragt oder fragen wollte (Chat-Frage oder Antwortvorschlag; Kontaktanfragen stehen in <code>kontaktanfragen</code>). Schreibt nur die Funktion (mit ihrem eingebauten Dienstschlüssel). Der Admin liest über die Website <strong>nur die Zahlen-Spalten</strong> (nicht <code>frage</code> und <code>antwort</code>); die Texte sind nur im Supabase-Dashboard lesbar.</p><p><strong>Bewusst ohne Fremdschlüssel, ohne Kunden-ID und ohne IP-Adresse:</strong> Eine Zeile gehört zu keiner Person.</p><p><strong>Stundengrenze:</strong> Höchstens 100 Antworten (<code>status</code> <code>ok</code> oder <code>rueckfall</code>, Chat und Vorschläge zusammen) pro Stunde insgesamt, gezählt in dieser Tabelle. Ist sie erreicht, fragt die Funktion Claude nicht und protokolliert <code>abgewiesen</code> mit <code>stundengrenze</code>.</p><p><strong>Minutengrenze (seit 2026-12-10):</strong> Höchstens 10 Fragen je Minute und <code>gespraech_id</code> (gezählt: alle Zeilen dieses Gesprächs der letzten 60 Sekunden außer denen mit <code>minutengrenze</code>). Darüber Status 429, Protokoll <code>abgewiesen</code> mit <code>minutengrenze</code>. Die Kennung wählt der Browser; wer sie wechselt, umgeht die Minutengrenze – dagegen hilft die Stundengrenze.</p><p><strong>Produktdaten:</strong> Die Funktion liest bei jeder Frage die aktiven Produkte mit dem Publishable Key (Zeilenregeln wie bei Besuchern). Gelingt das nicht, antwortet sie ohne Produktdaten und protokolliert <code>rueckfall</code> mit <code>produkte</code>.</p><p><strong>Auswertung (Admin-Dashboard):</strong> vier Ansichten mit <code>security_invoker</code> (<code>chatbot_ueberblick</code>, <code>chatbot_tage</code>, <code>chatbot_seiten_geraete</code>, <code>chatbot_modelle_versionen</code>), Zeiten in Europe/Berlin. Sie nutzen nur die Zahlen-Spalten.</p><p><strong>30 Tage:</strong> Ein täglicher Zeitauftrag leert <code>frage</code> und <code>antwort</code> in Zeilen, die älter als 30 Tage sind. Die Zahlen bleiben für die Kostenübersicht.</p></div>
     <h4>Beziehungen</h4>
     <p>Keine Beziehungen zu anderen Tabellen.</p>
   </section>
@@ -465,6 +477,31 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid rgba(61,92,75,.3);f
     <p>Keine Beziehungen zu anderen Tabellen.</p>
   </section>
 
+  <section class="tabelle" id="t-kontaktanfragen" aria-labelledby="h-kontaktanfragen">
+    <h3 id="h-kontaktanfragen"><code>kontaktanfragen</code> <span class="untertitel">Kontaktformular im Chatfenster</span></h3>
+    <p class="zweck">Anfragen aus dem Kontaktformular im Chatfenster mit Name, E-Mail und Anliegen; liest nur der Admin, erledigte nach 30 Tagen gelöscht.</p>
+    <div class="tabelle-rahmen" role="region" aria-label="Spalten der Tabelle kontaktanfragen" tabindex="0">
+  <table>
+    <caption class="sr-nur">Spalten der Tabelle kontaktanfragen</caption>
+    <thead><tr><th scope="col">Spalte</th><th scope="col">Datentyp</th><th scope="col">Regel</th><th scope="col">Beispielwert</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>id</code></th><td>bigint</td><td>Primärschlüssel; fortlaufend</td><td>1</td></tr>
+      <tr><th scope="row"><code>erstellt_am</code></th><td>timestamptz</td><td>Pflicht; setzt die Datenbank (Standard jetzt)</td><td>2026-12-10 16:40:00+01</td></tr>
+      <tr><th scope="row"><code>gespraech_id</code></th><td>uuid</td><td>Pflicht; Kennung des Chat-Fensters wie in <code>chat_protokoll</code> (für die Grenze je Gespräch), keine Kunden-ID</td><td>7b1d0c2e-4f6a-4b8e-9c3d-1a2b3c4d5e6f</td></tr>
+      <tr><th scope="row"><code>seite</code></th><td>text</td><td>optional; Pfad ab <code>/website/</code> wie bei <code>events.page</code></td><td>/website/produkte/rollerball_flow.html</td></tr>
+      <tr><th scope="row"><code>name</code></th><td>text</td><td>Pflicht; 2 bis 100 Zeichen</td><td>Max Mustermann</td></tr>
+      <tr><th scope="row"><code>email</code></th><td>text</td><td>Pflicht; Form <code>…@….…</code>, höchstens 200 Zeichen</td><td>max.mustermann@example.com</td></tr>
+      <tr><th scope="row"><code>anliegen</code></th><td>text</td><td>Pflicht; 1 bis 1.000 Zeichen</td><td>Meine Demo-Bestellung …</td></tr>
+      <tr><th scope="row"><code>status</code></th><td>text</td><td>Pflicht; <code>neu</code> oder <code>erledigt</code>; Standard <code>neu</code></td><td>neu</td></tr>
+      <tr><th scope="row"><code>erledigt_am</code></th><td>timestamptz</td><td>optional; setzt die Datenbank, wenn der Status auf <code>erledigt</code> wechselt (zurück auf <code>neu</code>: leer)</td><td>2026-12-11 09:00:00+01</td></tr>
+    </tbody>
+  </table>
+  </div>
+    <div class="notizen"><p>Festgelegt am 2026-12-10 (Tag 54). Eine Zeile = eine Anfrage aus dem Kontaktformular des Chatfensters. Das Formular erscheint, wenn der Chatbot es vorschlägt (jemand möchte einen Menschen, ist unzufrieden, hat eine Reklamation, oder der Bot weiß nicht weiter). Schreibt nur die Edge Function <code>chat</code> (Art <code>kontakt</code>); lesen und den Status ändern darf nur der Admin.</p><p><strong>Bewusst ohne Fremdschlüssel und ohne Kunden-ID:</strong> Die Anfrage hängt an keinem Konto; Name und E-Mail stehen nur hier.</p><p><strong>Grenzen (prüft die Funktion):</strong> höchstens 3 Anfragen je <code>gespraech_id</code> und Stunde, höchstens 30 pro Stunde insgesamt. Claude wird beim Speichern nicht gefragt.</p><p><strong>Löschen:</strong> Ein täglicher Zeitauftrag löscht erledigte Anfragen, deren <code>erledigt_am</code> älter als 30 Tage ist. Offene Anfragen bleiben, bis der Admin sie erledigt.</p><p><strong>Antwortvorschlag (Admin):</strong> Für einen Vorschlag schickt die Funktion nur <code>anliegen</code> an Claude, E-Mail, Telefon und IBAN darin ersetzt; Name und E-Mail-Adresse gehen nicht mit. Gesendet wird nichts.</p></div>
+    <h4>Beziehungen</h4>
+    <p>Keine Beziehungen zu anderen Tabellen.</p>
+  </section>
+
   <h2 id="rollen">Wer darf was</h2>
   <p>Nach Folie 45 der Tag-47-Präsentation („Wer darf was“), ergänzt um <code>categories</code> und <code>product_variants</code> und angepasst an die Umsetzung in Supabase (Stand heute). Besucher = Rolle <code>anon</code>, Kunde und Admin = angemeldet (<code>authenticated</code>).</p>
   <div class="tabelle-rahmen" role="region" aria-label="Rollen-Matrix: Rechte je Tabelle" tabindex="0">
@@ -479,8 +516,9 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid rgba(61,92,75,.3);f
       <tr><th scope="row"><code>orders</code></th><td>–</td><td>eigene lesen (anlegen kommt später)</td><td>alle lesen</td></tr>
       <tr><th scope="row"><code>order_items</code></th><td>–</td><td>eigene lesen (anlegen kommt später)</td><td>alle lesen</td></tr>
       <tr><th scope="row"><code>events</code></th><td>anlegen, nur mit Einwilligung</td><td>anlegen, nur mit Einwilligung</td><td>lesen und löschen; legt selbst nichts an (sendet keine Ereignisse)</td></tr>
-      <tr><th scope="row"><code>chat_protokoll</code></th><td>–</td><td>–</td><td>– (nur im Supabase-Dashboard lesbar; anlegen nur die Edge Function <code>chat</code>)</td></tr>
+      <tr><th scope="row"><code>chat_protokoll</code></th><td>–</td><td>–</td><td>nur die Zahlen-Spalten lesen (nicht <code>frage</code>, <code>antwort</code>); anlegen nur die Edge Function <code>chat</code></td></tr>
       <tr><th scope="row"><code>chatbot_einstellungen</code></th><td>–</td><td>–</td><td>lesen; ändern nur <code>modell</code></td></tr>
+      <tr><th scope="row"><code>kontaktanfragen</code></th><td>– (anlegen nur über die Edge Function <code>chat</code>)</td><td>– (ebenso)</td><td>lesen; ändern nur <code>status</code></td></tr>
     </tbody>
   </table>
   </div>
@@ -489,7 +527,8 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid rgba(61,92,75,.3);f
 <p><strong>Entscheidung:</strong> Bestellungen anlegen und den Status ändern kommen später (Bonus). Heute gibt es keine Schreibrechte auf <code>orders</code> und <code>order_items</code>.</p>
 <p>Anmerkungen: <code>categories</code> hat keine Spalte <code>active</code>; Kategorien sind immer lesbar. Löschen ist für Shop-Daten in keiner Rolle vorgesehen: Niemand löscht Produkte oder Varianten, sie werden nur auf <code>active = false</code> gesetzt. Ist ein Produkt ausgeblendet, sind auch seine Varianten (SKU, Farbe, Bestand) für Besucher und Kunden nicht mehr sichtbar; der Admin sieht weiterhin alles.</p>
 <p>**Entscheidung (Statistik, <code>events</code>):** Besucher und Kunden dürfen nur anlegen, nie lesen, ändern oder löschen. Der Admin darf lesen und löschen (z. B. Testdaten), aber nicht anlegen: Wer als Admin angemeldet ist, sendet keine Ereignisse. Ändern darf niemand. Zusätzlich löscht ein täglicher Zeitauftrag alles, was älter als 30 Tage ist. <code>events</code> ist die einzige Tabelle, in der gelöscht wird.</p>
-<p><strong>Entscheidung (Chatbot, 2026-12-09):</strong> <code>chat_protokoll</code> hat Zeilenrechte, aber <strong>keine</strong> Regeln: Besucher, Kunden und Admin können über die Website nichts lesen, anlegen, ändern oder löschen. Nur die Edge Function <code>chat</code> legt Zeilen an und zählt sie (Stundengrenze), mit ihrem eingebauten Dienstschlüssel, der in keiner Datei steht. Gelesen wird nur im Supabase-Dashboard. <code>chatbot_einstellungen</code> lesen und ändern (nur <code>modell</code>) darf nur der Admin; die Funktion liest den Wert mit ihrem Dienstschlüssel. Niemand legt dort Zeilen an oder löscht sie.</p>
+<p><strong>Entscheidung (Chatbot, 2026-12-09):</strong> <code>chat_protokoll</code> hat Zeilenrechte, aber <strong>keine</strong> Regeln: Besucher, Kunden und Admin können über die Website nichts lesen, anlegen, ändern oder löschen. Nur die Edge Function <code>chat</code> legt Zeilen an und zählt sie (Stundengrenze), mit ihrem eingebauten Dienstschlüssel, der in keiner Datei steht. Gelesen wird nur im Supabase-Dashboard. <strong>Geändert am 2026-12-10 (Tag 54):</strong> Der Admin darf jetzt die Zahlen-Spalten lesen (Regel mit <code>is_admin()</code>, Spaltenrecht ohne <code>frage</code> und <code>antwort</code>) – für das Kosten-Dashboard. <code>chatbot_einstellungen</code> lesen und ändern (nur <code>modell</code>) darf nur der Admin; die Funktion liest den Wert mit ihrem Dienstschlüssel. Niemand legt dort Zeilen an oder löscht sie.</p>
+<p><strong>Entscheidung (Kontaktformular, 2026-12-10):</strong> <code>kontaktanfragen</code> legt nur die Edge Function <code>chat</code> an (mit ihrem Dienstschlüssel, nach Prüfung von Eingabe und Grenzen). Besucher und Kunden dürfen nichts, auch nicht die eigene Anfrage lesen. Der Admin liest alle und ändert nur <code>status</code>; <code>erledigt_am</code> setzt ein Trigger. Gelöscht wird nur durch den Zeitauftrag (erledigt und älter als 30 Tage).</p>
 
   <h2 id="fragen">Entscheidungen und offene Fragen</h2>
   <p><strong>Entschieden – Gastbestellung:</strong> Ein Konto ist Pflicht (<code>orders.customer_id</code> ist Pflicht). Die Gast-Kasse der Demo bleibt bis zum Login eine reine Demo ohne Speicherung.</p>

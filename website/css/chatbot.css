@@ -100,6 +100,32 @@
 .chat-meldung{margin:8px 0 0;font-size:16px;line-height:1.45;}
 .chat-meldung:empty{display:none;}
 
+/* ---------- Kontaktformular (erscheint unter der Antwort, wenn der Berater es vorschlägt) ---------- */
+.chat-kontakt{margin:14px 0 0;padding:14px;border:1px solid var(--salbei);border-radius:10px;background:var(--weiss);}
+.chat-kontakt[hidden],.chat-kontakt-felder[hidden]{display:none;}
+.chat-kontakt-titel{margin:0 0 8px;font-family:var(--serif);font-size:20px;font-weight:400;line-height:1.25;}
+.chat-kontakt-titel:focus{outline:none;}
+.chat-kontakt-titel:focus-visible{outline:2px solid var(--terrakotta);outline-offset:2px;}
+.chat-kontakt-zweck,.chat-kontakt-demo{margin:0 0 10px;font-size:16px;line-height:1.45;}
+.chat-kontakt-zweck .textlink{display:inline;min-height:0;}
+.chat-kontakt-demo{color:var(--salbei);}
+.chat-kontakt-feld{margin:0 0 10px;}
+.chat-kontakt-eingabe{
+  display:block;width:100%;min-height:44px;padding:10px 12px;
+  border:1px solid var(--salbei);border-radius:8px;
+  background:var(--weiss);color:var(--anthrazit);font:inherit;font-size:16px;line-height:1.4;
+}
+textarea.chat-kontakt-eingabe{min-height:96px;max-height:200px;resize:vertical;}
+.chat-kontakt-eingabe:focus-visible{outline:2px solid var(--terrakotta);outline-offset:2px;}
+.chat-kontakt-eingabe[aria-invalid="true"]{border:2px solid var(--anthrazit);}
+.chat-kontakt-feld .chat-zaehler{margin-top:4px;text-align:right;}
+.chat-feldfehler{margin:6px 0 0;font-size:16px;font-weight:600;line-height:1.4;color:var(--anthrazit);}
+.chat-feldfehler:empty{display:none;}
+.chat-kontakt-knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
+.chat-kontakt-knoepfe .knopf{min-height:44px;padding:10px 18px;}
+.chat-kontakt-status{margin:8px 0 0;font-size:16px;line-height:1.45;}
+.chat-kontakt-status:empty{display:none;}
+
 .chat-fuss{
   flex:none;margin:0;padding:4px 18px 8px;text-align:center;
   font-size:14px;letter-spacing:.04em;color:var(--salbei);

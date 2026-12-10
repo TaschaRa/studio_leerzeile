@@ -15,6 +15,13 @@
    - Chatbot: Modell Haiku oder Sonnet (Tabelle chatbot_einstellungen, eine Zeile, id = 1), beim ersten Öffnen
      des Reiters geladen. Speichern wie bei den Produkten: update(...).eq('id', 1).select('id') muss genau eine
      Zeile liefern, danach neu lesen und vergleichen. Das Chatfenster selbst gibt es auf admin.html nicht.
+   - Chatbot-Dashboard (Tag 54): liest die Ansichten chatbot_ueberblick, _tage, _seiten_geraete, _modelle_versionen
+     (nur Zahlen, keine Fragen und Antworten). Kosten heute und im Monat, Hochrechnung, Budget (BUDGET_USD),
+     Kosten je Gespräch, Tokens, Fragen je Tag, Seiten, Geräte, Quoten, Kosten je Modell und Anweisungsversion.
+   - Kontaktanfragen: lesen und nur den Status ändern (neu/erledigt); Speichern wie bei den Produkten (genau eine
+     Zeile, neu lesen, vergleichen). „Antwort vorschlagen“ ruft die Edge Function chat (art "vorschlag") mit dem
+     Zugangsschlüssel der Anmeldung auf; die Funktion prüft selbst Anmeldung und is_admin(). Der Vorschlag steht
+     nur im Textfeld zum Bearbeiten – gesendet wird nichts, gespeichert wird er nicht.
    - Statistik: liest die Ansichten statistik_ueberblick, _produkte, _tage, _ausstieg (letzte 30 Tage) beim ersten
      Öffnen des Reiters. Quoten immer anzeigen, bei weniger als 10 Besuchen mit "zu wenige Daten".
      "Alle Statistikdaten löschen": Rückfrage ("Ja, endgültig löschen" / "Abbrechen"), dann löschen und
@@ -32,6 +39,8 @@
   var db = window.studioDatenbank ? window.studioDatenbank.verbindung() : null;
   var WARTEZEIT_MS = 10000;
   var PREIS_MAX_CENT = 99999;   /* 999,99 € */
+  var BUDGET_USD = 5;           /* Monatsbudget für den Chatbot in US-Dollar (nur Anzeige) */
+  var VORSCHLAG_WARTEZEIT_MS = 30000;
 
   var TEXT = {
     keinZugriff: 'Kein Zugriff',
@@ -611,11 +620,309 @@
     var bereichEl = el('section', { class: 'konto-abschnitt', 'aria-labelledby': 'admin-titel-chatbot' }, [
       el('h2', { id: 'admin-titel-chatbot', text: 'Chatbot' }),
       el('p', { class: 'konto-text', text: 'Sonnet ist je Frage etwa 20-mal teurer als Haiku. Beide nutzen das gemeinsame Kurs-Guthaben. Standard: Haiku.' }),
-      el('p', { class: 'konto-text', text: 'Die Änderung gilt ab der nächsten Frage im Chatfenster. Scheitert Sonnet, antwortet Haiku. Das Protokoll mit Tokens und Kosten steht nur im Supabase-Dashboard (Tabelle chat_protokoll).' }),
+      el('p', { class: 'konto-text', text: 'Die Änderung gilt ab der nächsten Frage im Chatfenster. Scheitert Sonnet, antwortet Haiku. Unten sehen Sie nur Zahlen; Fragen und Antworten stehen nur im Supabase-Dashboard (Tabelle chat_protokoll).' }),
       ladeStatus,
       form
     ]);
-    return { element: bereichEl, laden: laden };
+    var dashboard = chatbotDashboard();
+    var anfragen = kontaktanfragenBereich();
+    bereichEl.appendChild(dashboard.element);
+    bereichEl.appendChild(anfragen.element);
+    return { element: bereichEl, laden: function () { laden(); dashboard.laden(); anfragen.laden(); } };
+  }
+
+  /* ---------- Chatbot-Dashboard (Ansichten aus supabase/chatbot.sql, nur Zahlen) ---------- */
+  var dollarFormat = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  function dollarText(v) { var n = zahl(v); return n === null ? '–' : dollarFormat.format(n) + ' $'; }
+
+  function kennzahl(titel, wert, zusatz) {
+    return el('div', null, [el('dt', { text: titel }), el('dd', null, [wert,
+      zusatz ? el('span', { class: 'statistik-anteil', text: zusatz }) : null])]);
+  }
+
+  function dashboardInhalt(d) {
+    var u = d.ueberblick;
+    var monat = zahl(u.kosten_monat) || 0;
+    var tag = zahl(u.tag_im_monat) || 1;
+    var tage = zahl(u.tage_im_monat) || 30;
+    var hochrechnung = Math.round(monat / tag * tage * 10000) / 10000;
+    var fragen = zahl(u.fragen_monat) || 0;
+    var zuWenig = fragen < 10;
+
+    var budgetAnteil = anteil(monat, BUDGET_USD);
+    /* Balken nur Zierde (Salbei wie im Statistik-Trichter); die Zahlen stehen im Text davor */
+    var budgetBalken = el('span', { class: 'statistik-balken' });
+    budgetBalken.style.width = Math.min(100, Math.round(100 * monat / BUDGET_USD)) + '%';
+    var budgetMeter = el('span', { class: 'statistik-balken-spur chatbot-budget', 'aria-hidden': 'true' }, [budgetBalken]);
+    var budget = el('div', { class: 'chatbot-budget-zeile' }, [
+      el('p', { class: 'konto-text', text: 'Budget: ' + dollarText(BUDGET_USD) + ' im Monat · verbraucht ' + dollarText(monat) +
+        ' (' + prozentText(budgetAnteil) + ') · Hochrechnung bis Monatsende ' + dollarText(hochrechnung) +
+        ' (' + prozentText(anteil(hochrechnung, BUDGET_USD)) + ')' }),
+      budgetMeter,
+      hochrechnung > BUDGET_USD ? el('p', { class: 'chatbot-warnung', text: 'Achtung: Die Hochrechnung liegt über dem Budget. Prüfen Sie das Modell (Haiku ist günstiger) und die Kosten je Gespräch.' }) : null
+    ]);
+
+    var kosten = el('dl', { class: 'statistik-kennzahlen' }, [
+      kennzahl('Kosten heute', dollarText(u.kosten_heute)),
+      kennzahl('Kosten im Monat', dollarText(u.kosten_monat), ' bis Tag ' + anzahlText(tag) + ' von ' + anzahlText(tage)),
+      kennzahl('Hochrechnung Monatsende', dollarText(hochrechnung), ' (Kosten bisher ÷ Tage bisher × Tage im Monat)'),
+      kennzahl('Gespräche im Monat', anzahlText(u.gespraeche)),
+      kennzahl('Kosten je Gespräch', dollarText(u.kosten_je_gespraech), ' im Durchschnitt'),
+      kennzahl('Teuerstes Gespräch', dollarText(u.kosten_teuerstes_gespraech)),
+      kennzahl('Antwortvorschläge', anzahlText(u.vorschlaege_monat), ' · ' + dollarText(u.kosten_vorschlaege))
+    ]);
+
+    var fragenDl = el('dl', { class: 'statistik-kennzahlen' }, [
+      kennzahl('Fragen heute', anzahlText(u.fragen_heute)),
+      kennzahl('Fragen im Monat', anzahlText(u.fragen_monat), ' · ' + anzahlText(u.antworten_monat) + ' beantwortet'),
+      el('div', null, [el('dt', { text: 'Fehlerquote' }), el('dd', null, [quoteElement(anteil(u.fehler_monat, fragen), zuWenig),
+        el('span', { class: 'statistik-anteil', text: anzahlText(u.fehler_monat) + ' ohne Antwort wegen eines Fehlers' })])]),
+      el('div', null, [el('dt', { text: 'Ablehnungsquote' }), el('dd', null, [quoteElement(anteil(u.abgewiesen_monat, fragen), zuWenig),
+        el('span', { class: 'statistik-anteil', text: anzahlText(u.abgewiesen_monat) + ' nicht an Claude gesendet (persönliche Daten, Grenzen, zu lang)' })])]),
+      kennzahl('Kontaktformular angeboten', anzahlText(u.kontaktformular_angeboten))
+    ]);
+
+    var tokens = el('dl', { class: 'statistik-kennzahlen' }, [
+      kennzahl('Eingabe', anzahlText(u.tokens_ein), ' Tokens ohne Cache'),
+      kennzahl('Ausgabe', anzahlText(u.tokens_aus), ' Tokens'),
+      kennzahl('Cache geschrieben', anzahlText(u.tokens_cache_schreiben), ' Tokens'),
+      kennzahl('Cache gelesen', anzahlText(u.tokens_cache_lesen), ' Tokens (deutlich günstiger)')
+    ]);
+
+    var tageListe = d.tage.slice().sort(function (a, b) { return String(b.tag).localeCompare(String(a.tag)); });
+    var tageTab = tageListe.length
+      ? tabelle('Chatbot je Tag', ['Tag', 'Fragen', 'Beantwortet', 'Ohne Antwort', 'Kosten'], tageListe.map(function (t) {
+        return [datumText(t.tag), anzahlText(t.fragen), anzahlText(t.antworten), anzahlText(t.ohne_antwort), dollarText(t.kosten)];
+      }))
+      : el('p', { class: 'konto-text', text: 'Noch keine Fragen in den letzten 30 Tagen.' });
+
+    function merkmal(name) {
+      return d.seitenGeraete.filter(function (x) { return x.merkmal === name; })
+        .sort(function (a, b) { return (zahl(b.fragen) || 0) - (zahl(a.fragen) || 0); });
+    }
+    var seiten = merkmal('seite');
+    var geraete = merkmal('geraet');
+    var seitenTab = seiten.length ? tabelle('Fragen je Seite', ['Seite', 'Fragen'], seiten.map(function (x) { return [text(x.wert) || '–', anzahlText(x.fragen)]; }))
+      : el('p', { class: 'konto-text', text: 'Noch keine Seiten.' });
+    var geraeteTab = geraete.length ? tabelle('Fragen je Gerät', ['Gerät', 'Fragen'], geraete.map(function (x) {
+      return [x.wert === 'handy' ? 'Handy' : x.wert === 'desktop' ? 'Desktop' : (text(x.wert) || '–'), anzahlText(x.fragen)];
+    })) : el('p', { class: 'konto-text', text: 'Noch keine Geräte.' });
+
+    var modelle = d.modelle.slice().sort(function (a, b) { return (zahl(b.kosten) || 0) - (zahl(a.kosten) || 0); });
+    var modelleTab = modelle.length
+      ? tabelle('Kosten je Modell und Anweisungsversion', ['Modell', 'Version', 'Art', 'Anfragen', 'Kosten', 'Cache gelesen'], modelle.map(function (m) {
+        return [text(m.modell) || '–', text(m.anweisung_version) || '–', m.art === 'vorschlag' ? 'Vorschlag' : 'Chat',
+          anzahlText(m.anfragen), dollarText(m.kosten), anzahlText(m.tokens_cache_lesen)];
+      }))
+      : el('p', { class: 'konto-text', text: 'Noch keine Anfragen in diesem Monat.' });
+
+    return [
+      abschnitt('chatbot-titel-kosten', 'Kosten', 'Aktueller Kalendermonat, deutsche Zeit. Preise wie in der Edge Function (Anthropic-Preisliste).', [budget, kosten]),
+      abschnitt('chatbot-titel-fragen', 'Fragen und Quoten', 'Fehler- und Ablehnungsquote: Anteil an allen Fragen im Monat.', [fragenDl]),
+      abschnitt('chatbot-titel-tokens', 'Tokens im Monat', 'Eingabe ohne Cache, Ausgabe und die Tokens aus dem Prompt-Cache.', [tokens]),
+      abschnitt('chatbot-titel-tage', 'Fragen je Tag', 'Letzte 30 Tage, neueste zuerst.', [tageTab]),
+      abschnitt('chatbot-titel-seiten', 'Seiten und Geräte', 'Wo das Chatfenster benutzt wurde (letzte 30 Tage).', [seitenTab, geraeteTab]),
+      abschnitt('chatbot-titel-modelle', 'Kosten je Modell und Anweisungsversion', 'Aktueller Monat.', [modelleTab])
+    ];
+  }
+
+  function dashboardLaden() {
+    return Promise.all([
+      mitWartezeit(db.from('chatbot_ueberblick').select('*')),
+      mitWartezeit(db.from('chatbot_tage').select('*')),
+      mitWartezeit(db.from('chatbot_seiten_geraete').select('*')),
+      mitWartezeit(db.from('chatbot_modelle_versionen').select('*'))
+    ]).then(function (r) {
+      if (r.some(function (x) { return !x || x.error || !Array.isArray(x.data); })) return null;
+      if (r[0].data.length !== 1) return null;
+      return { ueberblick: r[0].data[0], tage: r[1].data, seitenGeraete: r[2].data, modelle: r[3].data };
+    }).catch(function () { return null; });
+  }
+
+  function chatbotDashboard() {
+    var inhalt = el('div', { class: 'statistik-inhalt' });
+    var ladeStatus = el('p', { class: 'wk-status', role: 'status' });
+    var neuLaden = el('button', { class: 'knopf hell', type: 'button', text: 'Zahlen neu laden' });
+    function laden() {
+      ladeStatus.textContent = 'Zahlen werden geladen …';
+      dashboardLaden().then(function (d) {
+        inhalt.textContent = '';
+        if (!d) { ladeStatus.textContent = 'Die Zahlen konnten nicht geladen werden. Bitte versuchen Sie es später noch einmal.'; return; }
+        dashboardInhalt(d).forEach(function (x) { inhalt.appendChild(x); });
+        ladeStatus.textContent = '';
+      });
+    }
+    neuLaden.addEventListener('click', laden);
+    return {
+      element: el('section', { class: 'konto-abschnitt', 'aria-labelledby': 'admin-titel-chatbot-zahlen' }, [
+        el('h2', { id: 'admin-titel-chatbot-zahlen', text: 'Kosten und Nutzung' }),
+        el('p', { class: 'statistik-knoepfe' }, [neuLaden]),
+        ladeStatus,
+        inhalt
+      ]),
+      laden: laden
+    };
+  }
+
+  /* ---------- Kontaktanfragen (Tabelle kontaktanfragen: lesen, nur Status ändern) ---------- */
+  function funktionsAdresse() {
+    var z = window.STUDIO_SUPABASE || {};
+    return /^https:\/\/[a-z0-9]{10,40}\.supabase\.co$/.test(z.url || '') ? z.url + '/functions/v1/chat' : null;
+  }
+
+  var VORSCHLAG_FEHLER = {
+    anmeldung: 'Ihre Anmeldung ist abgelaufen. Bitte melden Sie sich neu an.',
+    kein_zugriff: 'Kein Zugriff: Nur Admins dürfen Vorschläge erzeugen.',
+    stundengrenze: 'Die Stundengrenze des Chatbots ist erreicht. Bitte versuchen Sie es später noch einmal.',
+    nicht_gefunden: 'Diese Anfrage gibt es nicht mehr.'
+  };
+
+  function anfrageKarte(a) {
+    var nr = a.id;
+    var stand = a.status;
+    var statusText = el('p', { class: 'admin-meta' });
+    var meldung = el('p', { class: 'wk-status', role: 'status' });
+    var fehlerBox = el('div', { class: 'fehler-box', role: 'alert', tabindex: '-1' });
+    var umschalten = el('button', { class: 'knopf hell', type: 'button' });
+    var vorschlagen = el('button', { class: 'knopf hell', type: 'button', text: 'Antwort vorschlagen' });
+    var entwurfId = 'anfrage-' + nr + '-entwurf';
+    var entwurf = el('textarea', { id: entwurfId, class: 'admin-entwurf', rows: '8', autocomplete: 'off', spellcheck: 'true',
+      'aria-describedby': entwurfId + '-hinweis' });
+    var entwurfBereich = el('div', { class: 'admin-entwurf-bereich', hidden: '' }, [
+      el('label', { class: 'chat-label', for: entwurfId, text: 'Entwurf zum Bearbeiten' }),
+      el('p', { id: entwurfId + '-hinweis', class: 'konto-text admin-meta', text: 'Von Claude vorgeschlagen, nur aus dem Anliegen (ohne Name und E-Mail). Bitte prüfen und anpassen. Gesendet und gespeichert wird nichts.' }),
+      entwurf
+    ]);
+
+    function zeigen() {
+      statusText.textContent = 'Status: ' + (stand === 'erledigt' ? 'erledigt' : 'neu');
+      umschalten.textContent = stand === 'erledigt' ? 'Wieder auf „neu“ setzen' : 'Als erledigt markieren';
+    }
+    zeigen();
+
+    var laeuft = false;
+    umschalten.addEventListener('click', function () {
+      if (laeuft) return;
+      var neu = stand === 'erledigt' ? 'neu' : 'erledigt';
+      laeuft = true;
+      umschalten.disabled = true;
+      fehlerBox.textContent = '';
+      meldung.textContent = 'Wird gespeichert …';
+      /* 1. ändern – genau eine Zeile; 2. neu lesen und vergleichen */
+      mitWartezeit(db.from('kontaktanfragen').update({ status: neu }).eq('id', nr).select('id'))
+        .then(function (r) {
+          if (r.error || !Array.isArray(r.data) || r.data.length !== 1 || r.data[0].id !== nr) return null;
+          return mitWartezeit(db.from('kontaktanfragen').select('status').eq('id', nr)).then(function (r2) {
+            return !r2.error && Array.isArray(r2.data) && r2.data.length === 1 && r2.data[0].status === neu ? neu : null;
+          });
+        })
+        .catch(function () { return null; })
+        .then(function (ok) {
+          laeuft = false;
+          umschalten.disabled = false;
+          if (ok) {
+            stand = ok;
+            zeigen();
+            meldung.textContent = 'Gespeichert: Status ist jetzt „' + ok + '“.' + (ok === 'erledigt' ? ' Erledigte Anfragen löscht die Datenbank nach 30 Tagen.' : '');
+          } else {
+            meldung.textContent = '';
+            fehlerBox.appendChild(el('p', { class: 'fehler-titel', text: TEXT.nichtGespeichert }));
+            fehlerBox.focus();
+          }
+        });
+    });
+
+    var fragt = false;
+    vorschlagen.addEventListener('click', function () {
+      if (fragt) return;
+      var ziel = funktionsAdresse();
+      fehlerBox.textContent = '';
+      if (!ziel || !window.fetch) { meldung.textContent = 'Der Vorschlag funktioniert nur auf der Website.'; return; }
+      fragt = true;
+      vorschlagen.disabled = true;
+      meldung.textContent = 'Vorschlag wird erstellt …';
+      var ctrl = new AbortController();
+      var uhr = setTimeout(function () { ctrl.abort(); }, VORSCHLAG_WARTEZEIT_MS);
+      db.auth.getSession()
+        .then(function (s) {
+          var zugang = s && s.data && s.data.session && s.data.session.access_token;
+          if (!zugang) return { fehler: 'anmeldung' };
+          return fetch(ziel, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + zugang },
+            credentials: 'omit',
+            cache: 'no-store',
+            referrerPolicy: 'no-referrer',
+            signal: ctrl.signal,
+            body: JSON.stringify({ art: 'vorschlag', anfrage_id: nr })
+          }).then(function (r) { return r.json().catch(function () { return {}; }); });
+        })
+        .catch(function () { return {}; })
+        .then(function (d) {
+          clearTimeout(uhr);
+          fragt = false;
+          vorschlagen.disabled = false;
+          var v = d && typeof d.vorschlag === 'string' ? d.vorschlag.trim() : '';
+          if (v) {
+            entwurf.value = v;
+            entwurfBereich.hidden = false;
+            meldung.textContent = 'Vorschlag erstellt. Er steht im Feld „Entwurf zum Bearbeiten“.';
+            entwurf.focus();
+            return;
+          }
+          meldung.textContent = '';
+          fehlerBox.appendChild(el('p', { class: 'fehler-titel', text: 'Fehler: ' +
+            (VORSCHLAG_FEHLER[d && d.fehler] || 'Der Vorschlag konnte nicht erstellt werden. Bitte versuchen Sie es noch einmal.') }));
+          fehlerBox.focus();
+        });
+    });
+
+    return el('li', { class: 'admin-karte' }, [
+      el('h4', { class: 'statistik-produkt', text: 'Anfrage vom ' + (zeitText(a.erstellt_am) || '–') }),
+      statusText,
+      el('dl', { class: 'eckdaten konto-daten' }, [
+        el('dt', { text: 'Name' }), el('dd', { text: text(a.name) || '–' }),
+        el('dt', { text: 'E-Mail' }), el('dd', { text: text(a.email) || '–' }),
+        el('dt', { text: 'Seite' }), el('dd', { text: text(a.seite) || '–' })
+      ]),
+      el('p', { class: 'admin-anliegen', text: text(a.anliegen) || '–' }),
+      fehlerBox,
+      el('p', { class: 'statistik-knoepfe' }, [umschalten, vorschlagen]),
+      meldung,
+      entwurfBereich
+    ]);
+  }
+
+  function kontaktanfragenBereich() {
+    var inhalt = el('div');
+    var ladeStatus = el('p', { class: 'wk-status', role: 'status' });
+    var neuLaden = el('button', { class: 'knopf hell', type: 'button', text: 'Anfragen neu laden' });
+    function laden() {
+      ladeStatus.textContent = 'Anfragen werden geladen …';
+      mitWartezeit(db.from('kontaktanfragen').select('id,erstellt_am,seite,name,email,anliegen,status')
+        .order('status', { ascending: false }).order('erstellt_am', { ascending: false }).limit(100))
+        .then(function (r) { return !r.error && Array.isArray(r.data) ? r.data : null; }, function () { return null; })
+        .then(function (liste) {
+          inhalt.textContent = '';
+          if (!liste) { ladeStatus.textContent = 'Die Anfragen konnten nicht geladen werden. Bitte versuchen Sie es später noch einmal.'; return; }
+          var gueltig = liste.filter(function (a) { return a && Number.isInteger(a.id) && (a.status === 'neu' || a.status === 'erledigt'); });
+          var offen = gueltig.filter(function (a) { return a.status === 'neu'; }).length;
+          ladeStatus.textContent = gueltig.length ? anzahlText(gueltig.length) + (gueltig.length === 1 ? ' Anfrage' : ' Anfragen') + ', davon ' + anzahlText(offen) + ' neu.' : '';
+          inhalt.appendChild(gueltig.length ? el('ul', { class: 'admin-liste' }, gueltig.map(anfrageKarte))
+            : el('p', { class: 'konto-text', text: 'Keine Kontaktanfragen.' }));
+        });
+    }
+    neuLaden.addEventListener('click', laden);
+    return {
+      element: el('section', { class: 'konto-abschnitt', 'aria-labelledby': 'admin-titel-kontakt' }, [
+        el('h2', { id: 'admin-titel-kontakt', text: 'Kontaktanfragen' }),
+        el('p', { class: 'konto-text', text: 'Aus dem Kontaktformular im Chatfenster. Neue zuerst. Erledigte Anfragen löscht die Datenbank 30 Tage nach dem Erledigen.' }),
+        el('p', { class: 'statistik-knoepfe' }, [neuLaden]),
+        ladeStatus,
+        inhalt
+      ]),
+      laden: laden
+    };
   }
 
   /* ---------- Reiter: Produkte · Kundenkonten · Statistik · Chatbot ---------- */

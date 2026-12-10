@@ -15,7 +15,11 @@
      aus der Liste und data-basis – die Antwort liefert ihn nie.
    - Das Fenster duzt (Vorgabe des Aufgabenblatts) und hat keine Einfache Sprache (wie der Statistik-Banner):
      Hinweis und Begrüßung sind wörtlich vorgegeben, die Antworten kommen vom Modell.
-   - Am Desktop rückt der Knopf über den Statistik-Banner, solange er unten steht. */
+   - Am Desktop rückt der Knopf über den Statistik-Banner, solange er unten steht.
+   - Kontaktformular (seit Tag 54): erscheint unter der Antwort, wenn die Funktion aktion = "kontaktformular"
+     liefert. Name, E-Mail, Anliegen (höchstens 1.000 Zeichen) gehen per fetch an dieselbe Funktion
+     (art "kontakt") und werden dort in kontaktanfragen gespeichert – sonst nirgends, nichts im Browser-Speicher.
+     Kein <form>, Felder ohne name-Attribut, autocomplete="off". Im Chat selbst bleiben persönliche Daten gesperrt. */
 (function () {
   'use strict';
 
@@ -28,6 +32,11 @@
   var ZAEHLER_ANSAGE_AB = 450;
   var MAX_NACHRICHTEN = 10;
   var MAX_FRAGEN = 50;
+  var MAX_NAME = 100;
+  var MAX_EMAIL = 200;
+  var MAX_ANLIEGEN = 1000;
+  var MAX_KONTAKTE = 3;               /* je Gespräch (die Funktion zählt je Stunde) */
+  var EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
   /* die 12 Produktseiten – nur diese Pfade werden in Antworten zu Links */
   var PFADE = [
@@ -64,7 +73,27 @@
     fehler: 'Das hat gerade nicht geklappt. Bitte versuch es gleich noch einmal oder schreib an kontakt@studio-leerzeile.example.',
     zuLang: 'Deine Frage ist zu lang. Bitte fasse sie in höchstens 500 Zeichen.',
     nurWebsite: 'Der Chat funktioniert nur auf der Website.',
-    genug: 'Dieses Gespräch ist lang geworden. Lade die Seite neu, um ein neues Gespräch zu beginnen.'
+    genug: 'Dieses Gespräch ist lang geworden. Lade die Seite neu, um ein neues Gespräch zu beginnen.',
+    minutengrenze: 'Du schreibst gerade sehr schnell. Warte bitte eine Minute und versuch es dann noch einmal.',
+    kontakt: {
+      titel: 'Nachricht an unser Team',
+      zweckVor: 'Wir nutzen deinen Namen, deine E-Mail-Adresse und dein Anliegen nur, um dir zu antworten. Erledigte Anfragen löschen wir nach 30 Tagen. Mehr in der ',
+      zweckLink: 'Datenschutzerklärung',
+      demo: 'Übungs-Shop: Bitte verwende nur erfundene Angaben. Es wird keine E-Mail verschickt.',
+      name: 'Name',
+      email: 'E-Mail-Adresse',
+      anliegen: 'Dein Anliegen',
+      senden: 'Nachricht senden',
+      abbrechen: 'Abbrechen',
+      sendet: 'Deine Nachricht wird gesendet …',
+      danke: 'Danke! Deine Nachricht ist bei uns gespeichert. Das Team liest sie. In diesem Demo-Shop wird keine E-Mail verschickt.',
+      fehlerName: 'Fehler: Bitte gib einen Namen mit 2 bis 100 Zeichen ein.',
+      fehlerEmail: 'Fehler: Bitte gib eine E-Mail-Adresse mit @ und Domain ein, zum Beispiel max.mustermann@example.com.',
+      fehlerAnliegen: 'Fehler: Bitte beschreib dein Anliegen in 1 bis 1.000 Zeichen.',
+      grenze: 'Du hast in diesem Gespräch schon drei Nachrichten geschickt. Bitte versuch es in einer Stunde noch einmal.',
+      voll: 'Gerade kommen sehr viele Nachrichten an. Bitte versuch es später noch einmal.',
+      fehler: 'Deine Nachricht wurde nicht gespeichert. Bitte versuch es gleich noch einmal oder schreib an kontakt@studio-leerzeile.example.'
+    }
   };
 
   /* ---------- Hilfen ---------- */
@@ -196,11 +225,48 @@
     el('p', { class: 'chat-fuss', text: TEXT.fuss })
   ]);
 
+  /* ---------- Kontaktformular (erscheint nur, wenn die Antwort es vorschlägt) ---------- */
+  var K = TEXT.kontakt;
+  function kontaktFeld(id, beschriftung, art) {
+    var feld = art === 'textarea'
+      ? el('textarea', { id: id, class: 'chat-eingabe chat-kontakt-eingabe', rows: '4', maxlength: String(MAX_ANLIEGEN),
+          autocomplete: 'off', spellcheck: 'true' })
+      : el('input', { id: id, class: 'chat-kontakt-eingabe', type: art, autocomplete: 'off', spellcheck: 'false',
+          maxlength: String(art === 'email' ? MAX_EMAIL : MAX_NAME) });
+    var fehler = el('p', { id: id + '-fehler', class: 'chat-feldfehler', role: 'alert' });
+    feld.setAttribute('aria-describedby', id + '-fehler' + (art === 'textarea' ? ' chat-kontakt-zaehler' : ''));
+    return { feld: feld, fehler: fehler, gruppe: el('div', { class: 'chat-kontakt-feld' }, [
+      el('label', { class: 'chat-label', for: id, text: beschriftung }), feld, fehler]) };
+  }
+  var kName = kontaktFeld('chat-kontakt-name', K.name, 'text');
+  var kEmail = kontaktFeld('chat-kontakt-email', K.email, 'email');
+  var kAnliegen = kontaktFeld('chat-kontakt-anliegen', K.anliegen, 'textarea');
+  var kZaehler = el('p', { id: 'chat-kontakt-zaehler', class: 'chat-zaehler', text: '0/' + MAX_ANLIEGEN });
+  kAnliegen.gruppe.insertBefore(kZaehler, kAnliegen.fehler);
+  var kSenden = el('button', { class: 'knopf chat-kontakt-senden', type: 'button', text: K.senden });
+  var kAbbrechen = el('button', { class: 'knopf hell chat-kontakt-abbrechen', type: 'button', text: K.abbrechen });
+  var kStatus = el('p', { class: 'chat-kontakt-status', role: 'status' });
+  var kTitel = el('h3', { id: 'chat-kontakt-titel', class: 'chat-kontakt-titel', tabindex: '-1', text: K.titel });
+  var kFelder = el('div', { class: 'chat-kontakt-felder' }, [
+    el('p', { class: 'chat-kontakt-zweck' }, [
+      K.zweckVor,
+      el('a', { class: 'textlink', href: BASIS + 'datenschutz.html#kontaktformular', text: K.zweckLink }),
+      '.'
+    ]),
+    el('p', { class: 'chat-kontakt-demo', text: K.demo }),
+    kName.gruppe, kEmail.gruppe, kAnliegen.gruppe,
+    el('div', { class: 'chat-kontakt-knoepfe' }, [kSenden, kAbbrechen])
+  ]);
+  var kontakt = el('section', { class: 'chat-kontakt', 'aria-labelledby': 'chat-kontakt-titel', hidden: '' }, [kTitel, kFelder, kStatus]);
+  verlaufListe.parentNode.insertBefore(kontakt, themen);
+
   /* ---------- Zustand (nur im Arbeitsspeicher) ---------- */
   var verlauf = [];          /* [{ role, content }] – nur erfolgreiche Paare Frage/Antwort */
   var gespraechId = null;
   var frageNr = 0;
   var wartet = false;
+  var kontakteGesendet = 0;
+  var kontaktSendet = false;
 
   function nachrichtZeigen(rolle, inhalt, klasse) {
     var li = el('li', { class: 'chat-nachricht ' + (rolle === 'user' ? 'chat-kunde' : 'chat-berater') + (klasse ? ' ' + klasse : '') });
@@ -275,6 +341,7 @@
         if (antwort) {
           verlauf.push({ role: 'user', content: text }, { role: 'assistant', content: antwort });
           nachrichtZeigen('assistant', antwortInhalt(antwort));
+          if (d.aktion === 'kontaktformular') { kontaktZeigen(); return; }
           eingabe.focus();
           return;
         }
@@ -288,11 +355,116 @@
           meldung.textContent = code === 'personendaten' ? TEXT.personendaten : TEXT.zuLang;
           if (!verlauf.length) themen.hidden = false;
         } else {
-          nachrichtZeigen('assistant', code === 'stundengrenze' ? TEXT.stundengrenze : TEXT.fehler, 'chat-fehler');
+          nachrichtZeigen('assistant', code === 'stundengrenze' ? TEXT.stundengrenze
+            : code === 'minutengrenze' ? TEXT.minutengrenze : TEXT.fehler, 'chat-fehler');
         }
         eingabe.focus();
       });
   }
+
+  /* ---------- Kontaktformular: zeigen, prüfen, senden ---------- */
+  function kontaktZeigen() {
+    kontakt.hidden = false;
+    if (kontakteGesendet >= MAX_KONTAKTE) {
+      kFelder.hidden = true;
+      kStatus.textContent = K.grenze;
+    } else {
+      kFelder.hidden = false;
+      if (kStatus.textContent === K.danke) kStatus.textContent = '';
+    }
+    kontakt.scrollIntoView({ block: 'nearest' });
+    kTitel.focus();
+  }
+
+  function kontaktSchliessen() {
+    kontakt.hidden = true;
+    [kName, kEmail, kAnliegen].forEach(function (k) { feldFehler(k, ''); });
+    kStatus.textContent = '';
+    eingabe.focus();
+  }
+
+  function feldFehler(k, text) {
+    k.fehler.textContent = text;
+    if (text) k.feld.setAttribute('aria-invalid', 'true');
+    else k.feld.removeAttribute('aria-invalid');
+  }
+
+  function kontaktPruefen(k) {
+    var w = k.feld.value.trim();
+    if (k === kName) return w.length >= 2 && w.length <= MAX_NAME ? '' : K.fehlerName;
+    if (k === kEmail) return w.length <= MAX_EMAIL && EMAIL.test(w) ? '' : K.fehlerEmail;
+    return w.length >= 1 && w.length <= MAX_ANLIEGEN ? '' : K.fehlerAnliegen;
+  }
+
+  function kontaktZaehler() {
+    var n = kAnliegen.feld.value.length;
+    kZaehler.textContent = n + '/' + MAX_ANLIEGEN;
+    if (n >= MAX_ANLIEGEN - 100) kZaehler.setAttribute('aria-live', 'polite');
+    else kZaehler.removeAttribute('aria-live');
+    kZaehler.classList.toggle('fast-voll', n >= MAX_ANLIEGEN - 100);
+  }
+
+  function kontaktSenden() {
+    if (kontaktSendet) return;
+    var erster = null;
+    [kName, kEmail, kAnliegen].forEach(function (k) {
+      var f = kontaktPruefen(k);
+      feldFehler(k, f);
+      if (f && !erster) erster = k.feld;
+    });
+    kStatus.textContent = '';
+    if (erster) { erster.focus(); return; }
+    var ziel = zielAdresse();
+    if (!adresseErlaubt() || !ziel || !window.fetch) { kStatus.textContent = TEXT.nurWebsite; return; }
+    if (!gespraechId) gespraechId = zufallsId();
+    if (!gespraechId) { kStatus.textContent = K.fehler; return; }
+
+    kontaktSendet = true;
+    kSenden.disabled = true;
+    kStatus.textContent = K.sendet;
+    var steuerung = new AbortController();
+    var uhr = setTimeout(function () { steuerung.abort(); }, WARTEZEIT_MS);
+    fetch(ziel, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'omit',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
+      signal: steuerung.signal,
+      body: JSON.stringify({ art: 'kontakt', gespraech_id: gespraechId, seite: seitenPfad(),
+        name: kName.feld.value.trim(), email: kEmail.feld.value.trim(), anliegen: kAnliegen.feld.value.trim() })
+    })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .catch(function () { return {}; })
+      .then(function (d) {
+        clearTimeout(uhr);
+        kontaktSendet = false;
+        kSenden.disabled = false;
+        if (d && d.gespeichert === true) {
+          kontakteGesendet += 1;
+          [kName, kEmail, kAnliegen].forEach(function (k) { k.feld.value = ''; feldFehler(k, ''); });
+          kontaktZaehler();
+          kFelder.hidden = true;
+          kStatus.textContent = K.danke;
+          kTitel.focus();
+          return;
+        }
+        var code = d && d.fehler;
+        if (code === 'kontaktgrenze') { kontakteGesendet = MAX_KONTAKTE; kFelder.hidden = true; }
+        kStatus.textContent = code === 'kontaktgrenze' ? K.grenze : code === 'kontakt_voll' ? K.voll : K.fehler;
+      });
+  }
+
+  [kName, kEmail, kAnliegen].forEach(function (k) {
+    k.feld.addEventListener('blur', function () { if (k.fehler.textContent && !kontaktPruefen(k)) feldFehler(k, ''); });
+  });
+  kAnliegen.feld.addEventListener('input', kontaktZaehler);
+  kSenden.addEventListener('click', kontaktSenden);
+  kAbbrechen.addEventListener('click', kontaktSchliessen);
+  /* Felder leeren, wenn die Seite verlassen wird (nichts bleibt im Formular stehen) */
+  window.addEventListener('pagehide', function () {
+    [kName, kEmail, kAnliegen].forEach(function (k) { k.feld.value = ''; });
+  });
 
   TEXT.themen.forEach(function (t) {
     var b = el('button', { class: 'knopf hell chat-thema', type: 'button', text: t });

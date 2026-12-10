@@ -131,7 +131,7 @@ Festgelegt am 2026-12-04, Einzelheiten in `implementierungsplan.md`. Eine Zeile 
 - **Ab Montag** kommt eine Spalte für die A/B-Variante hinzu (Name und Werte dann hier eintragen).
 
 ### chat_protokoll – Protokoll des Chatbots
-Festgelegt am 2026-12-09 (Tag 53, KI-Produktberater). Eine Zeile = eine Anfrage an die Edge Function `chat`. Schreibt nur die Funktion (mit ihrem eingebauten Dienstschlüssel); niemand liest über die Website, gelesen wird nur im Supabase-Dashboard.
+Festgelegt am 2026-12-09 (Tag 53, KI-Produktberater), erweitert am 2026-12-10 (Tag 54: Cache-Tokens, Art, Aktion, Admin-Dashboard). Eine Zeile = eine Anfrage an die Edge Function `chat`, die Claude fragt oder fragen wollte (Chat-Frage oder Antwortvorschlag; Kontaktanfragen stehen in `kontaktanfragen`). Schreibt nur die Funktion (mit ihrem eingebauten Dienstschlüssel). Der Admin liest über die Website **nur die Zahlen-Spalten** (nicht `frage` und `antwort`); die Texte sind nur im Supabase-Dashboard lesbar.
 
 | Spalte | Datentyp | Regel | Beispielwert |
 |---|---|---|---|
@@ -143,9 +143,13 @@ Festgelegt am 2026-12-09 (Tag 53, KI-Produktberater). Eine Zeile = eine Anfrage 
 | anweisung_version | text | Pflicht; Version der Systemanweisung aus `chatbot_regeln.md`, Form `regeln-v<Zahl>` | regeln-v1 |
 | tokens_ein | integer | Pflicht; ≥ 0, Standard 0 | 3120 |
 | tokens_aus | integer | Pflicht; ≥ 0, Standard 0 | 85 |
-| kosten_usd | numeric(10,6) | Pflicht; ≥ 0; rechnet die Funktion (Tokens × Preis je 1 Mio.: Haiku 0,10/0,50 $, Sonnet 2/10 $) | 0.000355 |
+| tokens_cache_schreiben | integer | Pflicht; ≥ 0, Standard 0; Eingabe-Tokens, die in den Cache geschrieben wurden (`cache_creation_input_tokens`); nicht in `tokens_ein` enthalten | 1450 |
+| tokens_cache_lesen | integer | Pflicht; ≥ 0, Standard 0; Eingabe-Tokens aus dem Cache (`cache_read_input_tokens`); nicht in `tokens_ein` enthalten | 1450 |
+| kosten_usd | numeric(10,6) | Pflicht; ≥ 0; rechnet die Funktion (Tokens × Preis je 1 Mio., Preise an einer Stelle in `index.ts`: Haiku 5.5 Eingabe 0,10, Cache schreiben 0,125, Cache lesen 0,01, Ausgabe 0,50 $; Sonnet 5.5 2 / 2,50 / 0,10 / 10 $; Stand Anthropic-Preisliste 10.12.2026) | 0.000355 |
+| art | text | Pflicht; `chat` (Frage im Chatfenster) oder `vorschlag` (Antwortvorschlag auf der Admin-Seite); Standard `chat` | chat |
+| aktion | text | optional; was die Antwort dem Fenster vorschlägt: `keine` oder `kontaktformular`; leer, wenn es keine Antwort gab oder bei `vorschlag` | keine |
 | status | text | Pflicht; `ok`, `rueckfall` (Antwort von Haiku nach Fehler bei Sonnet oder ohne lesbare Einstellung), `fehler` oder `abgewiesen` (nicht an Claude gesendet) | ok |
-| fehlercode | text | optional; kurzer Code aus Kleinbuchstaben und `_` (z. B. `personendaten`, `stundengrenze`, `zeitueberschreitung`) | personendaten |
+| fehlercode | text | optional; kurzer Code aus Kleinbuchstaben und `_` (z. B. `personendaten`, `stundengrenze`, `minutengrenze`, `zeitueberschreitung`, `produkte`) | personendaten |
 | antwortzeit_ms | integer | optional; 0 bis 120.000 | 1840 |
 | seite | text | optional; Pfad ab `/website/` wie bei `events.page` | /website/produkte/rollerball_flow.html |
 | geraet | text | optional; `handy` oder `desktop` | desktop |
@@ -153,7 +157,10 @@ Festgelegt am 2026-12-09 (Tag 53, KI-Produktberater). Eine Zeile = eine Anfrage 
 | antwort | text | optional; Antwort, ebenso ersetzt; höchstens 1.500 Zeichen; wird nach 30 Tagen geleert | Das Journal „Daily Moments“ gibt es in Elfenbein … |
 
 - **Bewusst ohne Fremdschlüssel, ohne Kunden-ID und ohne IP-Adresse:** Eine Zeile gehört zu keiner Person.
-- **Stundengrenze:** Höchstens 100 Antworten (`status` `ok` oder `rueckfall`) pro Stunde insgesamt, gezählt in dieser Tabelle. Ist sie erreicht, fragt die Funktion Claude nicht und protokolliert `abgewiesen` mit `stundengrenze`.
+- **Stundengrenze:** Höchstens 100 Antworten (`status` `ok` oder `rueckfall`, Chat und Vorschläge zusammen) pro Stunde insgesamt, gezählt in dieser Tabelle. Ist sie erreicht, fragt die Funktion Claude nicht und protokolliert `abgewiesen` mit `stundengrenze`.
+- **Minutengrenze (seit 2026-12-10):** Höchstens 10 Fragen je Minute und `gespraech_id` (gezählt: alle Zeilen dieses Gesprächs der letzten 60 Sekunden außer denen mit `minutengrenze`). Darüber Status 429, Protokoll `abgewiesen` mit `minutengrenze`. Die Kennung wählt der Browser; wer sie wechselt, umgeht die Minutengrenze – dagegen hilft die Stundengrenze.
+- **Produktdaten:** Die Funktion liest bei jeder Frage die aktiven Produkte mit dem Publishable Key (Zeilenregeln wie bei Besuchern). Gelingt das nicht, antwortet sie ohne Produktdaten und protokolliert `rueckfall` mit `produkte`.
+- **Auswertung (Admin-Dashboard):** vier Ansichten mit `security_invoker` (`chatbot_ueberblick`, `chatbot_tage`, `chatbot_seiten_geraete`, `chatbot_modelle_versionen`), Zeiten in Europe/Berlin. Sie nutzen nur die Zahlen-Spalten.
 - **30 Tage:** Ein täglicher Zeitauftrag leert `frage` und `antwort` in Zeilen, die älter als 30 Tage sind. Die Zahlen bleiben für die Kostenübersicht.
 
 ### chatbot_einstellungen – Einstellung des Chatbots
@@ -166,6 +173,26 @@ Festgelegt am 2026-12-09. Genau eine Zeile: Welches Modell beantwortet die Frage
 | geaendert_am | timestamptz | Pflicht; setzt die Datenbank bei jeder Änderung | 2026-12-09 15:00:00+01 |
 
 - **Unbekannter oder nicht lesbarer Wert:** Die Funktion nimmt Haiku.
+
+### kontaktanfragen – Kontaktformular im Chatfenster
+Festgelegt am 2026-12-10 (Tag 54). Eine Zeile = eine Anfrage aus dem Kontaktformular des Chatfensters. Das Formular erscheint, wenn der Chatbot es vorschlägt (jemand möchte einen Menschen, ist unzufrieden, hat eine Reklamation, oder der Bot weiß nicht weiter). Schreibt nur die Edge Function `chat` (Art `kontakt`); lesen und den Status ändern darf nur der Admin.
+
+| Spalte | Datentyp | Regel | Beispielwert |
+|---|---|---|---|
+| id | bigint | Primärschlüssel; fortlaufend | 1 |
+| erstellt_am | timestamptz | Pflicht; setzt die Datenbank (Standard jetzt) | 2026-12-10 16:40:00+01 |
+| gespraech_id | uuid | Pflicht; Kennung des Chat-Fensters wie in `chat_protokoll` (für die Grenze je Gespräch), keine Kunden-ID | 7b1d0c2e-4f6a-4b8e-9c3d-1a2b3c4d5e6f |
+| seite | text | optional; Pfad ab `/website/` wie bei `events.page` | /website/produkte/rollerball_flow.html |
+| name | text | Pflicht; 2 bis 100 Zeichen | Max Mustermann |
+| email | text | Pflicht; Form `…@….…`, höchstens 200 Zeichen | max.mustermann@example.com |
+| anliegen | text | Pflicht; 1 bis 1.000 Zeichen | Meine Demo-Bestellung … |
+| status | text | Pflicht; `neu` oder `erledigt`; Standard `neu` | neu |
+| erledigt_am | timestamptz | optional; setzt die Datenbank, wenn der Status auf `erledigt` wechselt (zurück auf `neu`: leer) | 2026-12-11 09:00:00+01 |
+
+- **Bewusst ohne Fremdschlüssel und ohne Kunden-ID:** Die Anfrage hängt an keinem Konto; Name und E-Mail stehen nur hier.
+- **Grenzen (prüft die Funktion):** höchstens 3 Anfragen je `gespraech_id` und Stunde, höchstens 30 pro Stunde insgesamt. Claude wird beim Speichern nicht gefragt.
+- **Löschen:** Ein täglicher Zeitauftrag löscht erledigte Anfragen, deren `erledigt_am` älter als 30 Tage ist. Offene Anfragen bleiben, bis der Admin sie erledigt.
+- **Antwortvorschlag (Admin):** Für einen Vorschlag schickt die Funktion nur `anliegen` an Claude, E-Mail, Telefon und IBAN darin ersetzt; Name und E-Mail-Adresse gehen nicht mit. Gesendet wird nichts.
 
 ## 2. Schlüssel
 
@@ -181,6 +208,7 @@ Festgelegt am 2026-12-09. Genau eine Zeile: Welches Modell beantwortet die Frage
 | events | id | fortlaufende Zahl |
 | chat_protokoll | id | fortlaufende Zahl |
 | chatbot_einstellungen | id | feste Zahl 1 (nur eine Zeile) |
+| kontaktanfragen | id | fortlaufende Zahl |
 
 ### Fremdschlüssel und Verhalten beim Löschen
 | Fremdschlüssel | zeigt auf | beim Löschen | Begründung |
@@ -193,7 +221,7 @@ Festgelegt am 2026-12-09. Genau eine Zeile: Welches Modell beantwortet die Frage
 | order_items.sku | product_variants.sku | **verhindern** (`restrict`) | Was einmal bestellt wurde, muss nachvollziehbar bleiben. |
 
 **Leeren** (`set null`) wird bewusst nirgends genutzt: Alle Fremdschlüssel sind Pflichtfelder. **Mitlöschen** gibt es nur zweimal: Positionen mit ihrer Bestellung und das Profil mit seinem Login-Konto.
-`events`, `chat_protokoll` und `chatbot_einstellungen` haben **keine** Fremdschlüssel (siehe oben).
+`events`, `chat_protokoll`, `chatbot_einstellungen` und `kontaktanfragen` haben **keine** Fremdschlüssel (siehe oben).
 
 Weitere eindeutige Regeln: `categories.slug`, `products.slug`, `product_variants (product_id, color)`, `order_items (order_id, sku)`.
 
@@ -297,7 +325,11 @@ erDiagram
         text anweisung_version
         integer tokens_ein
         integer tokens_aus
+        integer tokens_cache_schreiben
+        integer tokens_cache_lesen
         numeric kosten_usd
+        text art
+        text aktion
         text status
         text fehlercode
         integer antwortzeit_ms
@@ -311,9 +343,20 @@ erDiagram
         text modell
         timestamptz geaendert_am
     }
+    kontaktanfragen {
+        bigint id PK
+        timestamptz erstellt_am
+        uuid gespraech_id
+        text seite
+        text name
+        text email
+        text anliegen
+        text status
+        timestamptz erledigt_am
+    }
 ```
 
-`login_konto` steht für das Konto beim Login-Dienst (keine eigene Tabelle des Shops). `events`, `chat_protokoll` und `chatbot_einstellungen` haben bewusst keine Linie.
+`login_konto` steht für das Konto beim Login-Dienst (keine eigene Tabelle des Shops). `events`, `chat_protokoll`, `chatbot_einstellungen` und `kontaktanfragen` haben bewusst keine Linie.
 
 **Lesung jeder Linie in beide Richtungen**
 - **categories – products:** Eine Kategorie enthält null bis viele Produkte. Ein Produkt gehört zu genau einer Kategorie.
@@ -337,8 +380,9 @@ Nach Folie 45 der Tag-47-Präsentation („Wer darf was“), ergänzt um `catego
 | orders | – | eigene lesen (anlegen kommt später) | alle lesen |
 | order_items | – | eigene lesen (anlegen kommt später) | alle lesen |
 | events | anlegen, nur mit Einwilligung | anlegen, nur mit Einwilligung | lesen und löschen; legt selbst nichts an (sendet keine Ereignisse) |
-| chat_protokoll | – | – | – (nur im Supabase-Dashboard lesbar; anlegen nur die Edge Function `chat`) |
+| chat_protokoll | – | – | nur die Zahlen-Spalten lesen (nicht `frage`, `antwort`); anlegen nur die Edge Function `chat` |
 | chatbot_einstellungen | – | – | lesen; ändern nur `modell` |
+| kontaktanfragen | – (anlegen nur über die Edge Function `chat`) | – (ebenso) | lesen; ändern nur `status` |
 
 > Versteckt ist nicht geschützt: Der Schlüssel zur Datenbank steht öffentlich im Code der Seite. Schützen können nur Regeln in der Datenbank; die werden ab morgen eingerichtet.
 
@@ -350,7 +394,9 @@ Anmerkungen: `categories` hat keine Spalte `active`; Kategorien sind immer lesba
 
 **Entscheidung (Statistik, `events`):** Besucher und Kunden dürfen nur anlegen, nie lesen, ändern oder löschen. Der Admin darf lesen und löschen (z. B. Testdaten), aber nicht anlegen: Wer als Admin angemeldet ist, sendet keine Ereignisse. Ändern darf niemand. Zusätzlich löscht ein täglicher Zeitauftrag alles, was älter als 30 Tage ist. `events` ist die einzige Tabelle, in der gelöscht wird.
 
-**Entscheidung (Chatbot, 2026-12-09):** `chat_protokoll` hat Zeilenrechte, aber **keine** Regeln: Besucher, Kunden und Admin können über die Website nichts lesen, anlegen, ändern oder löschen. Nur die Edge Function `chat` legt Zeilen an und zählt sie (Stundengrenze), mit ihrem eingebauten Dienstschlüssel, der in keiner Datei steht. Gelesen wird nur im Supabase-Dashboard. `chatbot_einstellungen` lesen und ändern (nur `modell`) darf nur der Admin; die Funktion liest den Wert mit ihrem Dienstschlüssel. Niemand legt dort Zeilen an oder löscht sie.
+**Entscheidung (Chatbot, 2026-12-09):** `chat_protokoll` hat Zeilenrechte, aber **keine** Regeln: Besucher, Kunden und Admin können über die Website nichts lesen, anlegen, ändern oder löschen. Nur die Edge Function `chat` legt Zeilen an und zählt sie (Stundengrenze), mit ihrem eingebauten Dienstschlüssel, der in keiner Datei steht. Gelesen wird nur im Supabase-Dashboard. **Geändert am 2026-12-10 (Tag 54):** Der Admin darf jetzt die Zahlen-Spalten lesen (Regel mit `is_admin()`, Spaltenrecht ohne `frage` und `antwort`) – für das Kosten-Dashboard. `chatbot_einstellungen` lesen und ändern (nur `modell`) darf nur der Admin; die Funktion liest den Wert mit ihrem Dienstschlüssel. Niemand legt dort Zeilen an oder löscht sie.
+
+**Entscheidung (Kontaktformular, 2026-12-10):** `kontaktanfragen` legt nur die Edge Function `chat` an (mit ihrem Dienstschlüssel, nach Prüfung von Eingabe und Grenzen). Besucher und Kunden dürfen nichts, auch nicht die eigene Anfrage lesen. Der Admin liest alle und ändert nur `status`; `erledigt_am` setzt ein Trigger. Gelöscht wird nur durch den Zeitauftrag (erledigt und älter als 30 Tage).
 
 ## 5. Beispieldaten
 
@@ -492,7 +538,7 @@ Das SQL liegt im Ordner `supabase/` und wird im SQL Editor von Supabase ausgefü
 3. `supabase/admin.sql` – macht ein bestehendes Konto zum Admin (E-Mail-Adresse nur im SQL Editor eintragen, nie in der Datei)
 4. `supabase/statistik.sql` – Tabelle `events` mit Prüfregeln, Rechten, Zeilenregeln, Auswertungs-Ansichten und dem Zeitauftrag (30 Tage); braucht `is_admin()` aus `schema.sql`
 
-5. `supabase/chatbot.sql` – Tabellen `chat_protokoll` und `chatbot_einstellungen` (Startzeile `haiku`) mit Prüfregeln, Rechten, Zeilenregeln und dem Zeitauftrag, der Gesprächstexte nach 30 Tagen leert; braucht `is_admin()` aus `schema.sql`
+5. `supabase/chatbot.sql` – Tabellen `chat_protokoll`, `chatbot_einstellungen` (Startzeile `haiku`) und `kontaktanfragen` mit Prüfregeln, Rechten, Zeilenregeln, vier Auswertungs-Ansichten und zwei Zeitaufträgen (Gesprächstexte nach 30 Tagen leeren, erledigte Kontaktanfragen nach 30 Tagen löschen); braucht `is_admin()` aus `schema.sql`
 
 Die Dateien 1, 2, 4 und 5 dürfen mehrfach laufen und löschen keine Tabellen; `statistik.sql` löscht nur Ereignisse, die älter als 30 Tage sind (über den Zeitauftrag). Der Seed legt nur fehlende Zeilen an; Änderungen des Admins bleiben erhalten. Er scheitert auch dann nicht, wenn der Admin vorher etwas von Hand angelegt hat (`on conflict do nothing` ohne Spaltenangabe). Im Seed stehen keine Kunden, Bestellungen oder Passwörter.
 
@@ -503,7 +549,8 @@ Die Dateien 1, 2, 4 und 5 dürfen mehrfach laufen und löschen keine Tabellen; `
 - **Zeilenrechte (RLS):** auf allen Tabellen eingeschaltet. Was nicht ausdrücklich erlaubt ist, ist verboten.
 - **Rechte per `grant`:** Neue Tabellen sind nicht automatisch freigegeben. Das SQL nimmt zuerst alle Rechte zurück und vergibt dann nur die aus Abschnitt 4. Auch auf den Zählern der Bestell- und Positionsnummern werden alle Rechte für Besucher und Angemeldete ausdrücklich zurückgenommen. Beim eigenen Profil dürfen nur die Spalten `first_name`, `last_name`, `street`, `city` und `postal_code` geändert werden; Ändern ist nur erlaubt, wenn die Zeile vorher **und** nachher die eigene ist. Ein Recht zum Löschen gibt es für niemanden – einzige Ausnahme: der Admin bei `events`.
 - **Statistik (`events`):** Besucher und Angemeldete bekommen nur das Recht `insert` auf die Spalten `event`, `session_id`, `page`, `item_id`, `item_variant`, `quantity`, `value_cents`, `transaction_id` (nicht `id`, nicht `occurred_at`). Die Zeilenregel zum Anlegen prüft die Werte (Ereignisname, Pfad, Pflichtfelder je Ereignis) und lehnt angemeldete Admins ab. Lesen und Löschen nur mit `is_admin()`; kein Recht `update`. Die Auswertungen (Tageszahlen, Trichter, je Produkt, Ausstiegsseiten) sind Ansichten mit `security_invoker`, damit die Zeilenrechte auch dort gelten. Ein täglicher Zeitauftrag (`pg_cron`) löscht Ereignisse, die älter als 30 Tage sind.
-- **Chatbot (`chat_protokoll`, `chatbot_einstellungen`):** Beim Protokoll werden alle Rechte für Besucher und Angemeldete zurückgenommen, es gibt keine Regeln; nur die Rolle der Edge Function (`service_role`) darf anlegen und lesen. Bei der Einstellung bekommen Angemeldete `select` und `update` nur auf die Spalte `modell`, die Regeln lassen nur `is_admin()` durch; `geaendert_am` setzt ein Trigger. Ein täglicher Zeitauftrag (`pg_cron`) leert `frage` und `antwort` nach 30 Tagen.
+- **Chatbot (`chat_protokoll`, `chatbot_einstellungen`):** Beim Protokoll werden alle Rechte für Besucher und Angemeldete zurückgenommen, es gibt keine Regeln; nur die Rolle der Edge Function (`service_role`) darf anlegen und lesen. Bei der Einstellung bekommen Angemeldete `select` und `update` nur auf die Spalte `modell`, die Regeln lassen nur `is_admin()` durch; `geaendert_am` setzt ein Trigger. Ein täglicher Zeitauftrag (`pg_cron`) leert `frage` und `antwort` nach 30 Tagen. Seit Tag 54 bekommen Angemeldete `select` nur auf die Zahlen-Spalten des Protokolls, die Regel lässt nur `is_admin()` durch; die vier Auswertungs-Ansichten laufen mit `security_invoker`.
+- **Kontaktanfragen:** Alle Rechte für Besucher und Angemeldete zurückgenommen; `service_role` darf anlegen und lesen (Grenzen zählen). Angemeldete bekommen `select` und `update (status)`, die Regeln lassen nur `is_admin()` durch. Ein Trigger setzt `erledigt_am`; ein täglicher Zeitauftrag löscht erledigte Anfragen nach 30 Tagen.
 
 ## 8. Offene Fragen
 
