@@ -80,7 +80,7 @@ Erwartung jeweils wie in `chatbot_regeln.md`, Tabelle „Testfragen“. Höchste
 | 5.7 | „Antwort vorschlagen“ ohne Admin (z. B. Konsole als Kunde, `fetch` mit Kunden-Zugangsschlüssel und `art: 'vorschlag'`) → 403 `kein_zugriff`; ohne Schlüssel → 401 | ✅ |
 
 ## 6. Variantenbilder (Commit `a923d34`)
-Stand: 36 Farben auf 12 Produktseiten; 14 eigene Variantenbilder, 12 Farben zeigen das Standardbild (Farbe des Standardbilds), 10 Farben haben noch kein Bild (Füllfederhalter „Signature“, Kugelschreiber „Pure“, Notizbuch A5 „Gedankenraum“, Rollerball „Flow“, Stifte-Etui „Essence“ je zwei Farben).
+Stand: 36 Farben auf 12 Produktseiten; seit 12.12.2026 24 eigene Variantenbilder, 12 Farben zeigen das Standardbild (Farbe des Standardbilds) – alle Farben haben ein Bild.
 
 | # | Prüfung | Ergebnis |
 |---|---|---|
@@ -91,8 +91,9 @@ Stand: 36 Farben auf 12 Produktseiten; 14 eigene Variantenbilder, 12 Farben zeig
 | 6.5 | Tastatur: Farben mit Tab/Pfeiltasten wählen, Fokus sichtbar; Farbfelder mindestens 44 px; Farbname als Text | ✅ |
 | 6.6 | „In den Warenkorb“ legt die gewählte Farbe (Artikelnummer) ab; Warenkorb und Kacheln (Startseite, Kategorie) zeigen das Standardbild | ✅ |
 | 6.7 | 320 px: Bild und Farbwahl passen, kein seitliches Scrollen | ✅ |
-| 6.8 | Seite „Bildnachweis“ und `daten/bildliste.md`: alle 14 Variantenbilder („Mit ChatGPT (OpenAI) aus dem KI-Produktbild umgefärbt“) | ✅ |
+| 6.8 | Seite „Bildnachweis“ und `daten/bildliste.md`: alle 24 Variantenbilder („Mit ChatGPT (OpenAI) aus dem KI-Produktbild umgefärbt“) | ✅ |
 | 6.9 | Konsole ohne Fehler; kein Statistik-Ereignis beim Farbwechsel | ✅ |
+| 6.10 | Zehn Varianten vom 12.12.2026 (Füllfederhalter, Kugelschreiber, Rollerball, Stifte-Etui, Notizbuch A5): jede Farbe zeigt ihr Bild, gleiche Maße wie das Standardbild (kein Springen), Alternativtext und Hinweis passen; Etui lädt mit Elfenbein (vorausgewählt) und zeigt dessen Bild; `?sku=` lädt das passende Bild; 320 px ohne seitliches Scrollen; Konsole ohne Fehler (Vorschau, 12.12.2026) | ✅ |
 
 ## 7. Noch offen
 - Admin-Kontaktanfragen: Zähler „davon X neu“ aktualisiert sich nach Statuswechsel erst nach „Anfragen neu laden“ – **behoben 12.12.2026** (`admin.js`: Zähler wird nach jedem bestätigten Speichern neu gezählt; in der Vorschau mit Attrappe geprüft). Gegenprobe siehe 7.1.

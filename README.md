@@ -159,7 +159,6 @@ CLAUDE.md                   Regeln für Claude Code
 - Aufbewahrungsfrist des Anmeldeprotokolls festlegen
 - Auftragsverarbeitungsverträge mit Supabase und Anthropic für einen echten Betrieb
 - AGB fehlen (Platzhalter in der Fußzeile)
-- 10 Farbvarianten haben noch kein eigenes Bild
 - Bekannte Grenzen: Statistik-Ereignisse und Chat-Anfragen lassen sich mit dem öffentlichen Schlüssel fälschen
   (Mengengrenzen begrenzen das); die Erkennung persönlicher Daten im Chat arbeitet mit Mustern
 
