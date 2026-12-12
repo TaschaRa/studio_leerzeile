@@ -777,7 +777,8 @@
     nicht_gefunden: 'Diese Anfrage gibt es nicht mehr.'
   };
 
-  function anfrageKarte(a) {
+  /* beiAenderung(neuerStatus): nur nach bestätigtem Speichern – hält den Zähler „davon X neu“ aktuell */
+  function anfrageKarte(a, beiAenderung) {
     var nr = a.id;
     var stand = a.status;
     var statusText = el('p', { class: 'admin-meta' });
@@ -823,6 +824,7 @@
           if (ok) {
             stand = ok;
             zeigen();
+            if (beiAenderung) beiAenderung(ok);
             meldung.textContent = 'Gespeichert: Status ist jetzt „' + ok + '“.' + (ok === 'erledigt' ? ' Erledigte Anfragen löscht die Datenbank nach 30 Tagen.' : '');
           } else {
             meldung.textContent = '';
@@ -906,9 +908,14 @@
           inhalt.textContent = '';
           if (!liste) { ladeStatus.textContent = 'Die Anfragen konnten nicht geladen werden. Bitte versuchen Sie es später noch einmal.'; return; }
           var gueltig = liste.filter(function (a) { return a && Number.isInteger(a.id) && (a.status === 'neu' || a.status === 'erledigt'); });
-          var offen = gueltig.filter(function (a) { return a.status === 'neu'; }).length;
-          ladeStatus.textContent = gueltig.length ? anzahlText(gueltig.length) + (gueltig.length === 1 ? ' Anfrage' : ' Anfragen') + ', davon ' + anzahlText(offen) + ' neu.' : '';
-          inhalt.appendChild(gueltig.length ? el('ul', { class: 'admin-liste' }, gueltig.map(anfrageKarte))
+          function zaehlerZeigen() {
+            var offen = gueltig.filter(function (a) { return a.status === 'neu'; }).length;
+            ladeStatus.textContent = gueltig.length ? anzahlText(gueltig.length) + (gueltig.length === 1 ? ' Anfrage' : ' Anfragen') + ', davon ' + anzahlText(offen) + ' neu.' : '';
+          }
+          zaehlerZeigen();
+          inhalt.appendChild(gueltig.length ? el('ul', { class: 'admin-liste' }, gueltig.map(function (a) {
+            return anfrageKarte(a, function (neuerStatus) { a.status = neuerStatus; zaehlerZeigen(); });
+          }))
             : el('p', { class: 'konto-text', text: 'Keine Kontaktanfragen.' }));
         });
     }

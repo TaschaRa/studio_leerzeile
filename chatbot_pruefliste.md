@@ -95,4 +95,8 @@ Stand: 36 Farben auf 12 Produktseiten; 14 eigene Variantenbilder, 12 Farben zeig
 | 6.9 | Konsole ohne Fehler; kein Statistik-Ereignis beim Farbwechsel | ✅ |
 
 ## 7. Noch offen
-- Admin-Kontaktanfragen: Zähler „davon X neu“ aktualisiert sich nach Statuswechsel erst nach „Anfragen neu laden“ – Wochenende.
+- Admin-Kontaktanfragen: Zähler „davon X neu“ aktualisiert sich nach Statuswechsel erst nach „Anfragen neu laden“ – **behoben 12.12.2026** (`admin.js`: Zähler wird nach jedem bestätigten Speichern neu gezählt; in der Vorschau mit Attrappe geprüft). Gegenprobe siehe 7.1.
+
+| Nr. | Prüfung | Ergebnis |
+|---|---|---|
+| 7.1 | Admin → Reiter „Chatbot“ → Kontaktanfragen: „Als erledigt markieren“ senkt „davon X neu“ sofort um 1, „Wieder auf „neu“ setzen“ erhöht ihn sofort; scheitert das Speichern, bleibt die Zahl; „Anfragen neu laden“ zeigt dieselbe Zahl | ✅ 12.12.2026, localhost, bestanden |

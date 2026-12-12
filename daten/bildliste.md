@@ -56,6 +56,7 @@ Die Produktseite zeigt beim Wechsel der Farbe das Bild der gewählten Variante. 
 |---|---|
 | Herkunft | aus dem KI-Produktbild des Artikels (ChatGPT, 25.11.2026) mit ChatGPT umgefärbt |
 | Umgefärbt mit | ChatGPT (OpenAI) (laut Angabe der Shop-Betreiberin, 10.12.2026) |
+| Tarif | ChatGPT Plus (OpenAI), 10.12.2026 |
 | Umgefärbt am | 10.12.2026 (laut Angabe der Shop-Betreiberin) |
 | Originale | `bilder-original/varianten/<Artikelnummer>-<Farbcode>.png` (960 × 760, nicht im Repository), Zuordnung in `bilder-original/varianten/varianten_bilder.json` |
 | Änderungen | genau wie das Standardbild des Artikels zugeschnitten (gleicher Ausschnitt, gleiche Maße, damit beim Farbwechsel nichts springt), im Browser als WebP gespeichert (Qualität 88), 10.12.2026 |
