@@ -52,6 +52,7 @@ Demo-Shop **studio.leerzeile**: kleine Papeterie (Schreibwaren, Notizbücher, Or
 - `sicherung/index.html` – unveränderte Kopie des ersten Entwurfs
 - `sicherung/stand-2026-11-25-vor-import/` – Stand von `website/` und `CLAUDE.md` vor dem Produktimport
 - `Claude outputs/` – Farbvergleiche und Entwurfsbilder
+- `README.md` + `doku/screenshots/` – Projektpräsentation für den Dozenten; Bilder PNG, höchstens 300 KB, nur erfundene Daten, ohne Zusatzangaben.
 - `studio-leerzeile_Konzept-und-Anweisungen.md` – Projektkonzept
 - `werkzeuge/vorschau-server.js` – lokaler Vorschau-Server (Hilfswerkzeug für Claude, gehört nicht zur Website)
 - `.claude/launch.json` – startet den Vorschau-Server (`http://localhost:8080/website/index.html`)
