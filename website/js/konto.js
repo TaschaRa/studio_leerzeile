@@ -236,6 +236,14 @@
     bereich.appendChild(passwortHinweis());
     bereich.appendChild(el('p', { class: 'konto-text', text: 'Bitte verwenden Sie nur erfundene Namen.',
       'data-einfach': 'Bitte schreiben Sie keinen echten Namen. Denken Sie sich einen Namen aus.' }));
+    /* Information bei der Erhebung (Art. 13 DSGVO): Link zum Abschnitt „Kundenkonto“ der Datenschutzerklärung.
+       Der Satz steht in einem eigenen span, damit app.js ihn in Einfache Sprache tauschen kann (Link bleibt). */
+    bereich.appendChild(el('p', { class: 'konto-text konto-datenschutz' }, [
+      el('span', { text: 'Wie wir Ihre Daten verarbeiten, lesen Sie in der ',
+        'data-einfach': 'Was wir mit Ihren Daten machen, steht in der ' }),
+      el('a', { class: 'textlink', href: 'datenschutz.html#konto', text: 'Datenschutzerklärung' }),
+      '.'
+    ]));
     bereich.appendChild(f.form);
     bereich.appendChild(el('p', { class: 'konto-wechsel' }, [
       'Sie haben schon ein Kundenkonto? ', el('a', { class: 'textlink', href: 'anmelden.html', text: 'Zur Anmeldung' })

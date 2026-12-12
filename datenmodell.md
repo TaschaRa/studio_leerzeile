@@ -131,13 +131,13 @@ Festgelegt am 2026-12-04, Einzelheiten in `implementierungsplan.md`. Eine Zeile 
 - **Ab Montag** kommt eine Spalte für die A/B-Variante hinzu (Name und Werte dann hier eintragen).
 
 ### chat_protokoll – Protokoll des Chatbots
-Festgelegt am 2026-12-09 (Tag 53, KI-Produktberater), erweitert am 2026-12-10 (Tag 54: Cache-Tokens, Art, Aktion, Admin-Dashboard). Eine Zeile = eine Anfrage an die Edge Function `chat`, die Claude fragt oder fragen wollte (Chat-Frage oder Antwortvorschlag; Kontaktanfragen stehen in `kontaktanfragen`). Schreibt nur die Funktion (mit ihrem eingebauten Dienstschlüssel). Der Admin liest über die Website **nur die Zahlen-Spalten** (nicht `frage` und `antwort`); die Texte sind nur im Supabase-Dashboard lesbar.
+Festgelegt am 2026-12-09 (Tag 53, KI-Produktberater), erweitert am 2026-12-10 (Tag 54: Cache-Tokens, Art, Aktion, Admin-Dashboard) und am 2026-12-11 (Tag 55: nach 30 Tagen ohne Bezug zu einem Gespräch). Eine Zeile = eine Anfrage an die Edge Function `chat`, die Claude fragt oder fragen wollte (Chat-Frage oder Antwortvorschlag; Kontaktanfragen stehen in `kontaktanfragen`). Schreibt nur die Funktion (mit ihrem eingebauten Dienstschlüssel). Der Admin liest über die Website **nur die Zahlen-Spalten** (nicht `frage` und `antwort`); die Texte sind nur im Supabase-Dashboard lesbar.
 
 | Spalte | Datentyp | Regel | Beispielwert |
 |---|---|---|---|
 | id | bigint | Primärschlüssel; fortlaufend | 1 |
 | erstellt_am | timestamptz | Pflicht; setzt die Datenbank (Standard jetzt) | 2026-12-09 15:02:11+01 |
-| gespraech_id | uuid | Pflicht; zufällige Kennung eines Chat-Fensters (neu bei jedem Laden der Seite), keine Kunden-ID | 7b1d0c2e-4f6a-4b8e-9c3d-1a2b3c4d5e6f |
+| gespraech_id | uuid | Pflicht; zufällige Kennung eines Chat-Fensters (neu bei jedem Laden der Seite), keine Kunden-ID; nach 30 Tagen durch eine neue Zufallskennung ersetzt | 7b1d0c2e-4f6a-4b8e-9c3d-1a2b3c4d5e6f |
 | frage_nr | smallint | Pflicht; Nummer der Frage im Gespräch, 1 bis 50 | 1 |
 | modell | text | optional; `claude-haiku-5-5` oder `claude-sonnet-5-5`; leer, wenn kein Modell gefragt wurde | claude-haiku-5-5 |
 | anweisung_version | text | Pflicht; Version der Systemanweisung aus `chatbot_regeln.md`, Form `regeln-v<Zahl>` | regeln-v1 |
@@ -151,17 +151,18 @@ Festgelegt am 2026-12-09 (Tag 53, KI-Produktberater), erweitert am 2026-12-10 (T
 | status | text | Pflicht; `ok`, `rueckfall` (Antwort von Haiku nach Fehler bei Sonnet oder ohne lesbare Einstellung), `fehler` oder `abgewiesen` (nicht an Claude gesendet) | ok |
 | fehlercode | text | optional; kurzer Code aus Kleinbuchstaben und `_` (z. B. `personendaten`, `stundengrenze`, `minutengrenze`, `zeitueberschreitung`, `produkte`) | personendaten |
 | antwortzeit_ms | integer | optional; 0 bis 120.000 | 1840 |
-| seite | text | optional; Pfad ab `/website/` wie bei `events.page` | /website/produkte/rollerball_flow.html |
-| geraet | text | optional; `handy` oder `desktop` | desktop |
+| seite | text | optional; Pfad ab `/website/` wie bei `events.page`; wird nach 30 Tagen geleert | /website/produkte/rollerball_flow.html |
+| geraet | text | optional; `handy` oder `desktop`; wird nach 30 Tagen geleert | desktop |
 | frage | text | optional; letzte Frage, E-Mail, Telefon und IBAN ersetzt durch `[E-Mail]`, `[Telefon]`, `[IBAN]`; höchstens 500 Zeichen; wird nach 30 Tagen geleert | Welche Farben hat das Journal? |
 | antwort | text | optional; Antwort, ebenso ersetzt; höchstens 1.500 Zeichen; wird nach 30 Tagen geleert | Das Journal „Daily Moments“ gibt es in Elfenbein … |
+| anonymisiert_am | timestamptz | optional; wann der Zeitauftrag die Zeile vom Gespräch gelöst hat (seit 2026-12-11); leer = noch nicht | 2027-01-10 03:27:00+01 |
 
 - **Bewusst ohne Fremdschlüssel, ohne Kunden-ID und ohne IP-Adresse:** Eine Zeile gehört zu keiner Person.
 - **Stundengrenze:** Höchstens 100 Antworten (`status` `ok` oder `rueckfall`, Chat und Vorschläge zusammen) pro Stunde insgesamt, gezählt in dieser Tabelle. Ist sie erreicht, fragt die Funktion Claude nicht und protokolliert `abgewiesen` mit `stundengrenze`.
 - **Minutengrenze (seit 2026-12-10):** Höchstens 10 Fragen je Minute und `gespraech_id` (gezählt: alle Zeilen dieses Gesprächs der letzten 60 Sekunden außer denen mit `minutengrenze`). Darüber Status 429, Protokoll `abgewiesen` mit `minutengrenze`. Die Kennung wählt der Browser; wer sie wechselt, umgeht die Minutengrenze – dagegen hilft die Stundengrenze.
 - **Produktdaten:** Die Funktion liest bei jeder Frage die aktiven Produkte mit dem Publishable Key (Zeilenregeln wie bei Besuchern). Gelingt das nicht, antwortet sie ohne Produktdaten und protokolliert `rueckfall` mit `produkte`.
 - **Auswertung (Admin-Dashboard):** vier Ansichten mit `security_invoker` (`chatbot_ueberblick`, `chatbot_tage`, `chatbot_seiten_geraete`, `chatbot_modelle_versionen`), Zeiten in Europe/Berlin. Sie nutzen nur die Zahlen-Spalten.
-- **30 Tage:** Ein täglicher Zeitauftrag leert `frage` und `antwort` in Zeilen, die älter als 30 Tage sind. Die Zahlen bleiben für die Kostenübersicht.
+- **30 Tage (seit 2026-12-11):** Ein täglicher Zeitauftrag löst Zeilen, die älter als 30 Tage sind, vom Gespräch: `frage`, `antwort`, `seite` und `geraet` werden geleert, `gespraech_id` bekommt je Gespräch eine neue Zufallskennung (Pflichtfeld, die Zeilen eines alten Gesprächs bleiben für „Kosten je Gespräch“ zusammen), `anonymisiert_am` wird gesetzt. Danach führt nichts mehr zu einem Chatfenster oder zu einer Kontaktanfrage (dort steht die alte Kennung). Die Zahlen bleiben für die Kostenübersicht.
 
 ### chatbot_einstellungen – Einstellung des Chatbots
 Festgelegt am 2026-12-09. Genau eine Zeile: Welches Modell beantwortet die Fragen? Der Admin wählt es auf `admin.html` (Reiter „Chatbot“), die Funktion liest es bei jeder Anfrage.
@@ -337,6 +338,7 @@ erDiagram
         text geraet
         text frage
         text antwort
+        timestamptz anonymisiert_am
     }
     chatbot_einstellungen {
         smallint id PK
@@ -538,7 +540,9 @@ Das SQL liegt im Ordner `supabase/` und wird im SQL Editor von Supabase ausgefü
 3. `supabase/admin.sql` – macht ein bestehendes Konto zum Admin (E-Mail-Adresse nur im SQL Editor eintragen, nie in der Datei)
 4. `supabase/statistik.sql` – Tabelle `events` mit Prüfregeln, Rechten, Zeilenregeln, Auswertungs-Ansichten und dem Zeitauftrag (30 Tage); braucht `is_admin()` aus `schema.sql`
 
-5. `supabase/chatbot.sql` – Tabellen `chat_protokoll`, `chatbot_einstellungen` (Startzeile `haiku`) und `kontaktanfragen` mit Prüfregeln, Rechten, Zeilenregeln, vier Auswertungs-Ansichten und zwei Zeitaufträgen (Gesprächstexte nach 30 Tagen leeren, erledigte Kontaktanfragen nach 30 Tagen löschen); braucht `is_admin()` aus `schema.sql`
+5. `supabase/chatbot.sql` – Tabellen `chat_protokoll`, `chatbot_einstellungen` (Startzeile `haiku`) und `kontaktanfragen` mit Prüfregeln, Rechten, Zeilenregeln, vier Auswertungs-Ansichten und zwei Zeitaufträgen (Protokollzeilen nach 30 Tagen vom Gespräch lösen, erledigte Kontaktanfragen nach 30 Tagen löschen); braucht `is_admin()` aus `schema.sql`
+
+6. `supabase/chat_protokoll_anonymisieren.sql` – einmalig für bestehende Projekte (Tag 55): Spalte `anonymisiert_am` anlegen und den Zeitauftrag in `chat_protokoll` auf „nach 30 Tagen vom Gespräch lösen“ umstellen; mehrfach ausführbar. Neue Projekte brauchen sie nicht (steht auch in `chatbot.sql`).
 
 Die Dateien 1, 2, 4 und 5 dürfen mehrfach laufen und löschen keine Tabellen; `statistik.sql` löscht nur Ereignisse, die älter als 30 Tage sind (über den Zeitauftrag). Der Seed legt nur fehlende Zeilen an; Änderungen des Admins bleiben erhalten. Er scheitert auch dann nicht, wenn der Admin vorher etwas von Hand angelegt hat (`on conflict do nothing` ohne Spaltenangabe). Im Seed stehen keine Kunden, Bestellungen oder Passwörter.
 

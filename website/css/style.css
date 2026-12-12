@@ -343,6 +343,22 @@ section{padding:clamp(60px,9vw,130px) 0;}
 .textspalte h2{font-family:var(--serif);font-weight:normal;font-size:clamp(22px,2.4vw,28px);margin:2em 0 .6em;}
 .textliste{margin:0 0 1.2em;padding-left:1.2em;}
 .textliste li{margin-bottom:.6em;}
+/* Rechtstexte (Datenschutz, Impressum) – Tag 55 */
+.ds-demo{margin:0 0 1.2em;}
+.ds-stand{color:var(--salbei);font-size:16px;}
+.ds-inhalt{border-top:1px solid var(--salbei);border-bottom:1px solid var(--salbei);padding:8px 0 4px;margin:0 0 1.6em;}
+.textspalte .ds-inhalt-titel{font-family:var(--sans);font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--salbei);margin:.6em 0 .4em;}
+.ds-inhalt ol{margin:0 0 .8em;padding-left:1.4em;}
+.ds-inhalt li{margin:0;}
+.ds-inhalt a{display:inline-block;padding:10px 0;}
+.ds-angaben{margin:0 0 1.4em;border-top:1px solid var(--flaeche);}
+.ds-angaben dt{font-weight:bold;margin:12px 0 2px;}
+.ds-angaben dd{margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid var(--flaeche);overflow-wrap:anywhere;}
+.textspalte code{font-size:15px;overflow-wrap:anywhere;}
+.ds-widerspruch{border:2px solid var(--anthrazit);background:var(--flaeche);padding:4px clamp(14px,3vw,24px) 8px;margin:2.4em 0 1.6em;}
+.textspalte .ds-widerspruch h2{margin-top:.8em;}
+.textspalte [id]{scroll-margin-top:140px;}
+@media (max-width:900px){.textspalte [id]{scroll-margin-top:16px;}}
 .unterseite .ende{text-align:center;margin:clamp(32px,4vw,48px) 0 0;}
 /* Textlink mit ausreichend großer Tippfläche */
 .textlink{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px;}

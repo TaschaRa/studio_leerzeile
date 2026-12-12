@@ -58,73 +58,291 @@
       </header>
 
       <div class="textspalte">
-        <p>
-          Bitte beachten Sie: studio.leerzeile ist ein Demo-Shop im Rahmen einer Weiterbildung.
-          Die Angaben auf dieser Seite sind nicht echt. Hier steht später die Datenschutzerklärung.
+        <p class="demo-box ds-demo" data-einfach="Achtung: Das ist ein Übungs-Shop. Er gehört zu einer Weiterbildung. Sie können hier nichts kaufen. Angaben in eckigen Klammern sind noch nicht ausgefüllt. Bitte geben Sie nur erfundene Daten ein.">
+          Bitte beachten Sie: studio.leerzeile ist ein Demo-Shop im Rahmen einer Weiterbildung. Es gibt keine
+          echten Bestellungen. Angaben in eckigen Klammern sind Platzhalter. Bitte geben Sie im Shop nur erfundene Daten ein.
         </p>
 
-        <p data-einfach="Sie sind angemeldet? Dann liest die Kasse Ihren Namen und Ihre Adresse aus Ihrem Konto. Die Kasse ändert dabei nichts. Sie speichert nichts.">
-          Kasse: Wenn Sie angemeldet sind, liest die Kasse Ihre eigenen Profilangaben (Name und Adresse), um die Felder
-          auszufüllen. Sie liest nur und schreibt nichts in die Datenbank.
-        </p>
+        <p class="ds-stand">Stand: 12. Dezember 2026</p>
 
-        <h2 id="statistik">Statistik – nur mit Ihrer Einwilligung</h2>
-        <p>
-          Wenn Sie im Hinweis „Statistik im Demo-Shop“ auf „Annehmen“ klicken, zählen wir anonym,
-          welche Seiten und Produkte angesehen, in den Warenkorb gelegt, wieder entfernt und als
-          Demo-Bestellung abgeschickt werden. So sehen wir, was gefällt.
+        <nav class="ds-inhalt" aria-labelledby="ds-inhalt-titel">
+          <h2 id="ds-inhalt-titel" class="ds-inhalt-titel" data-einfach="Inhalt">Inhalt</h2>
+          <ol>
+            <li><a class="textlink" href="#verantwortlicher">Verantwortlicher und Datenschutzbeauftragter</a></li>
+            <li><a class="textlink" href="#ueberblick">Überblick</a></li>
+            <li><a class="textlink" href="#hosting">Aufruf der Website (GitHub Pages)</a></li>
+            <li><a class="textlink" href="#supabase">Datenbank und Server (Supabase)</a></li>
+            <li><a class="textlink" href="#browser-speicher">Speicher in Ihrem Browser</a></li>
+            <li><a class="textlink" href="#statistik">Statistik – nur mit Ihrer Einwilligung</a></li>
+            <li><a class="textlink" href="#konto">Kundenkonto und Anmeldung</a></li>
+            <li><a class="textlink" href="#kasse">Warenkorb und Demo-Kasse</a></li>
+            <li><a class="textlink" href="#chatbot">Produktberater (Chat mit einer KI)</a></li>
+            <li><a class="textlink" href="#kontaktformular">Kontaktformular im Chatfenster</a></li>
+            <li><a class="textlink" href="#rechte">Ihre Rechte</a></li>
+            <li><a class="textlink" href="#widerspruch">Ihr Widerspruchsrecht</a></li>
+            <li><a class="textlink" href="#beschwerde">Beschwerde bei einer Aufsichtsbehörde</a></li>
+            <li><a class="textlink" href="#pflicht">Pflicht zur Angabe, keine automatisierte Entscheidung</a></li>
+          </ol>
+        </nav>
+
+        <h2 id="verantwortlicher" data-einfach="Wer ist verantwortlich?">Verantwortlicher und Datenschutzbeauftragter</h2>
+        <p data-einfach="Diese Firma ist für Ihre Daten im Shop verantwortlich. Die genauen Angaben fehlen noch, weil das ein Übungs-Shop ist.">
+          Verantwortlich für die Verarbeitung Ihrer Daten in diesem Shop (Art. 4 Nr. 7 DSGVO) ist:
+        </p>
+        <dl class="ds-angaben">
+          <dt>Verantwortlicher</dt>
+          <dd>[Name bzw. Firma und Rechtsform]</dd>
+          <dt>Anschrift</dt>
+          <dd>[Straße und Hausnummer, Postleitzahl, Ort]</dd>
+          <dt>E-Mail</dt>
+          <dd>[E-Mail-Adresse]</dd>
+          <dt>Telefon</dt>
+          <dd>[Telefonnummer]</dd>
+          <dt>Datenschutzbeauftragter</dt>
+          <dd>[Name, Kontakt des Datenschutzbeauftragten]</dd>
+        </dl>
+        <p data-einfach="Sie haben Fragen zum Datenschutz? Dann schreiben Sie dem Datenschutzbeauftragten. Weitere Angaben zur Firma stehen im Impressum.">
+          Bei Fragen zum Datenschutz können Sie sich jederzeit an unseren Datenschutzbeauftragten wenden.
+          Weitere Angaben zum Anbieter finden Sie im Impressum.
+        </p>
+        <p><a class="textlink" href="impressum.html">Zum Impressum</a></p>
+
+        <h2 id="ueberblick" data-einfach="Das Wichtigste in Kürze">Überblick</h2>
+        <ul class="textliste">
+          <li data-einfach="Sie können den Shop ansehen, ohne Daten einzugeben.">Sie können den Shop ansehen, ohne Angaben zu machen. Technisch nötig sind nur die Verbindungsdaten beim Aufruf der Seiten.</li>
+          <li data-einfach="Wir nutzen keine Werbung. Wir nutzen keine Cookies von anderen Firmen.">Wir nutzen keine Werbung, keine Cookies, keine Analyse-Dienste anderer Anbieter, keine sozialen Netzwerke, keine Karten, keine Schriften von fremden Servern und keinen Zahlungsdienst.</li>
+          <li data-einfach="Wir zählen Besuche nur, wenn Sie Ja sagen.">Eine Statistik gibt es nur, wenn Sie einwilligen.</li>
+          <li data-einfach="Wir verkaufen Ihre Daten nicht.">Wir verkaufen Ihre Daten nicht und geben sie nur an die unten genannten Dienstleister weiter.</li>
+          <li data-einfach="Alle Verbindungen sind verschlüsselt.">Alle Verbindungen sind verschlüsselt (HTTPS).</li>
+        </ul>
+
+        <h2 id="hosting" data-einfach="Wenn Sie die Website öffnen">Aufruf der Website (GitHub Pages)</h2>
+        <p data-einfach="Die Seiten des Shops liegen bei der Firma GitHub. Wenn Sie eine Seite öffnen, sieht GitHub Ihre IP-Adresse. Das ist die Adresse Ihres Geräts im Internet. Ohne sie kann keine Seite zu Ihnen kommen.">
+          Die Seiten des Shops liegen bei GitHub Pages. Wenn Sie eine Seite aufrufen, sendet Ihr Browser
+          technisch nötige Daten an den Server von GitHub.
+        </p>
+        <dl class="ds-angaben">
+          <dt>Welche Daten</dt>
+          <dd>IP-Adresse, Zeitpunkt, aufgerufene Adresse, Browser und Betriebssystem (wie sie Ihr Browser mitsendet)</dd>
+          <dt>Zweck</dt>
+          <dd data-einfach="Damit die Seite zu Ihnen kommt. Und damit GitHub Angriffe erkennt.">Seiten ausliefern, den Dienst sicher und stabil betreiben, Angriffe erkennen</dd>
+          <dt>Rechtsgrundlage</dt>
+          <dd>Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse: den Shop zuverlässig und sicher bereitzustellen.</dd>
+          <dt>Empfänger</dt>
+          <dd>GitHub, Inc., USA. GitHub protokolliert die IP-Adressen der Besucher von GitHub-Pages-Seiten auch in eigener Verantwortung zu Sicherheitszwecken. Wir haben auf diese Protokolle keinen Zugriff.</dd>
+          <dt>Drittland</dt>
+          <dd>USA. GitHub, Inc. nimmt am EU-US Data Privacy Framework teil (Angemessenheitsbeschluss der EU-Kommission, Art. 45 DSGVO).</dd>
+          <dt>Speicherdauer</dt>
+          <dd>Wie lange GitHub die Protokolle speichert, legt GitHub fest (siehe Datenschutzerklärung von GitHub).</dd>
+        </dl>
+
+        <h2 id="supabase" data-einfach="Unsere Datenbank">Datenbank und Server (Supabase)</h2>
+        <p data-einfach="Unsere Datenbank liegt bei der Firma Supabase. Die Server stehen in Frankfurt am Main. Dort liegen zum Beispiel die Produkte, die Kundenkonten und die Statistik.">
+          Produkte, Kundenkonten, Anmeldung, Statistik, das Protokoll des Produktberaters und Kontaktanfragen
+          liegen in einer Datenbank bei Supabase. Supabase betreibt auch die Server-Funktion des Produktberaters.
+        </p>
+        <dl class="ds-angaben">
+          <dt>Ort der Server</dt>
+          <dd>Frankfurt am Main, Deutschland (Rechenzentrum von Amazon Web Services, Region eu-central-1)</dd>
+          <dt>Rolle</dt>
+          <dd>Supabase arbeitet für uns als Auftragsverarbeiter (Art. 28 DSGVO). Grundlage ist der Auftragsverarbeitungsvertrag (Data Processing Addendum) von Supabase.</dd>
+          <dt>Drittland</dt>
+          <dd>Supabase und seine Unterauftragnehmer können auch aus Ländern außerhalb der EU auf die Daten zugreifen, zum Beispiel aus den USA oder Singapur. Abgesichert ist das durch die Standardvertragsklauseln der EU-Kommission (Art. 46 Abs. 2 lit. c DSGVO) im Auftragsverarbeitungsvertrag.</dd>
+          <dt>Server-Protokolle</dt>
+          <dd>Supabase protokolliert jede Anfrage an die Datenbank, die Anmeldung und die Server-Funktion technisch mit IP-Adresse, Zeitpunkt und Browserkennung. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO, unser Interesse ist ein sicherer Betrieb und die Fehlersuche. In unserem Tarif werden diese Protokolle nach 1 Tag gelöscht.</dd>
+        </dl>
+
+        <h2 id="browser-speicher" data-einfach="Was Ihr Browser speichert">Speicher in Ihrem Browser</h2>
+        <p data-einfach="Der Shop speichert ein paar kleine Einträge in Ihrem Browser. Zum Beispiel den Warenkorb. Diese Einträge bleiben auf Ihrem Gerät. Cookies setzen wir nicht.">
+          Der Shop speichert einige Einträge im Speicher Ihres Browsers (localStorage und sessionStorage).
+          Sie bleiben auf Ihrem Gerät und werden nur gesendet, wenn das unten steht. Cookies setzt der Shop nicht.
         </p>
         <ul class="textliste">
-          <li><strong>Was gespeichert wird:</strong> die Art des Ereignisses (z. B. „Seite angesehen“), der Zeitpunkt,
-            die Seite (nur der Pfad, ohne Zusätze in der Adresse), Artikelnummer, Menge und Betrag,
-            eine zufällige Sitzungsnummer und bei Demo-Bestellungen eine zufällige Bestellnummer.</li>
-          <li><strong>Was nicht gespeichert wird:</strong> Name, E-Mail-Adresse, Anschrift, Kundenkonto,
-            Ihre Eingaben in Formularen und die Seite, von der Sie kommen. Die Statistik speichert keine IP-Adresse.</li>
-          <li><strong>Sitzungsnummer:</strong> eine Zufallszahl, die nur in diesem Browser-Tab liegt und beim
-            Schließen des Tabs verschwindet. Sie verbindet die Schritte eines Besuchs, aber mit keiner Person.</li>
-          <li><strong>Ihre Wahl</strong> („Annehmen“ oder „Ablehnen“) liegt nur in Ihrem Browser, nicht bei uns.</li>
-          <li><strong>Wo:</strong> in der Datenbank des Shops bei Supabase. Supabase protokolliert technisch die
-            IP-Adresse jeder Anfrage in eigenen Server-Protokollen; der Shop selbst speichert sie nicht.</li>
-          <li><strong>Wie lange:</strong> höchstens 30 Tage, danach wird automatisch gelöscht.</li>
-          <li><strong>Wer die Zahlen sieht:</strong> nur wir, und nur zusammengefasst.</li>
-          <li><strong>Ohne Einwilligung</strong> wird nichts gezählt – ebenso, wenn Sie die Seiten als Datei
-            auf Ihrem Rechner öffnen.</li>
+          <li><strong>Warenkorb</strong> (<code>studio-leerzeile-warenkorb</code>): Artikel, Farbe, Preis, Menge – keine Angaben zu Ihrer Person. Wird gelöscht, sobald der Warenkorb leer ist.</li>
+          <li><strong>Einfache Sprache</strong> (<code>studio-leerzeile-sprache</code>): „einfach“ oder „normal“, erst nach einem Klick auf den Schalter.</li>
+          <li><strong>Ihre Wahl zur Statistik</strong> (<code>studio-leerzeile-statistik</code>): „ja“ oder „nein“.</li>
+          <li><strong>Sitzungsnummer der Statistik</strong> (<code>studio-leerzeile-sitzung</code>, sessionStorage): eine Zufallszahl, nur nach „Annehmen“. Sie verschwindet beim Schließen des Tabs und sofort bei „Ablehnen“.</li>
+          <li><strong>Anmeldung</strong> (<code>sb-…-auth-token</code>, von Supabase): Zugangsschlüssel (etwa 1 Stunde gültig), Erneuerungsschlüssel, Ihre Konto-Nummer, E-Mail-Adresse, Vor- und Nachname. Nur wenn Sie angemeldet sind; „Abmelden“ löscht ihn. Beim Ändern der E-Mail-Adresse legt Supabase kurz einen einmaligen Prüfcode ab.</li>
+          <li><strong>Hinweis für die Verwaltung</strong> (<code>studio-leerzeile-admin</code>): nur im Browser der Shop-Verwaltung, damit deren Besuche nicht gezählt werden.</li>
         </ul>
-        <p>
-          Sie können Ihre Wahl jederzeit ändern: unten auf jeder Seite unter „Datenschutz-Einstellungen“.
-          Nach „Ablehnen“ wird nichts mehr gezählt. Bereits gezählte Schritte lassen sich Ihnen nicht
-          zuordnen und verschwinden spätestens nach 30 Tagen.
+        <dl class="ds-angaben">
+          <dt>Rechtsgrundlage</dt>
+          <dd>Für Speichern und Lesen auf Ihrem Gerät § 25 Abs. 2 Nr. 2 TDDDG (unbedingt erforderlich für den von Ihnen gewünschten Dienst); für die Sitzungsnummer der Statistik § 25 Abs. 1 TDDDG und Art. 6 Abs. 1 lit. a DSGVO (Ihre Einwilligung). Für die Angaben in der Anmeldung Art. 6 Abs. 1 lit. b DSGVO.</dd>
+          <dt>Löschen</dt>
+          <dd data-einfach="Sie können diese Einträge selbst löschen. Das geht in den Einstellungen Ihres Browsers.">Sie können alle Einträge jederzeit in den Einstellungen Ihres Browsers löschen (Websitedaten).</dd>
+        </dl>
+        <p data-einfach="Der Chat, das Formular im Chat und die Kasse speichern nichts in Ihrem Browser.">
+          Chatfenster, Kontaktformular und Kasse speichern nichts im Browser. Ihre Eingaben stehen dort nur,
+          solange die Seite offen ist.
         </p>
+
+        <h2 id="statistik" data-einfach="Statistik: nur wenn Sie Ja sagen">Statistik – nur mit Ihrer Einwilligung</h2>
+        <p data-einfach="Sie können Ja sagen. Dann zählen wir, welche Seiten und Produkte angesehen werden. Wir wissen dabei nicht, wer Sie sind.">
+          Wenn Sie im Hinweis „Statistik im Demo-Shop“ auf „Annehmen“ klicken, zählen wir, welche Seiten und
+          Produkte angesehen, in den Warenkorb gelegt, wieder entfernt und als Demo-Bestellung abgeschickt werden.
+        </p>
+        <dl class="ds-angaben">
+          <dt>Welche Daten</dt>
+          <dd>Art des Ereignisses (z. B. „Seite angesehen“), Zeitpunkt, Seite (nur der Pfad), Artikelnummer, Menge und Betrag, eine zufällige Sitzungsnummer, bei Demo-Bestellungen eine zufällige Bestellnummer. Nicht gespeichert werden Name, E-Mail-Adresse, Anschrift, Kundenkonto, Ihre Eingaben, die Seite, von der Sie kommen, und die IP-Adresse.</dd>
+          <dt>Zweck</dt>
+          <dd data-einfach="Wir wollen sehen, was im Shop gefällt.">Sehen, was im Shop gefällt und wo Besucher abbrechen</dd>
+          <dt>Rechtsgrundlage</dt>
+          <dd>Ihre Einwilligung: Art. 6 Abs. 1 lit. a DSGVO und § 25 Abs. 1 TDDDG</dd>
+          <dt>Empfänger</dt>
+          <dd>Supabase als Auftragsverarbeiter (siehe oben). Die Zahlen sieht nur die Shop-Verwaltung, zusammengefasst.</dd>
+          <dt>Speicherdauer</dt>
+          <dd data-einfach="Nach 30 Tagen löschen wir die Zahlen.">höchstens 30 Tage, danach automatisch gelöscht</dd>
+          <dt>Widerruf</dt>
+          <dd data-einfach="Sie können Ihr Ja jederzeit zurücknehmen. Unten auf jeder Seite steht dafür: Datenschutz-Einstellungen.">Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen (Art. 7 Abs. 3 DSGVO): unten auf jeder Seite unter „Datenschutz-Einstellungen“. Nach „Ablehnen“ wird nichts mehr gezählt.</dd>
+        </dl>
+        <p data-einfach="Ohne Ihr Ja zählen wir nichts.">
+          Ohne Einwilligung wird nichts gezählt – ebenso, wenn Sie die Seiten als Datei auf Ihrem Rechner öffnen.
+        </p>
+
+        <h2 id="konto" data-einfach="Ihr Kundenkonto">Kundenkonto und Anmeldung</h2>
+        <p data-einfach="Sie können ein Kundenkonto anlegen. Das ist freiwillig. Sie brauchen dafür Ihren Namen, Ihre E-Mail-Adresse und ein Passwort.">
+          Ein Kundenkonto ist freiwillig. Bei der Registrierung geben Sie Vorname, Nachname, E-Mail-Adresse und
+          ein Passwort an. In „Mein Konto“ können Sie eine Adresse speichern.
+        </p>
+        <dl class="ds-angaben">
+          <dt>Welche Daten</dt>
+          <dd>Vorname, Nachname, E-Mail-Adresse, Passwort (nur verschlüsselt als Prüfwert, nie lesbar), freiwillig Straße, Postleitzahl und Ort, Zeitpunkt der Registrierung und der Anmeldungen. Je Anmeldung speichert Supabase außerdem IP-Adresse und Browserkennung, um die Sitzung zu verwalten, und führt ein Anmeldeprotokoll (z. B. Anmeldung, Abmeldung, Änderung der E-Mail-Adresse, mit IP-Adresse).</dd>
+          <dt>Zweck</dt>
+          <dd data-einfach="Damit Sie sich anmelden können. Und damit die Kasse Ihre Adresse kennt.">Anmeldung, „Mein Konto“, Ausfüllen der Kasse, Schutz des Kontos vor Missbrauch</dd>
+          <dt>Rechtsgrundlage</dt>
+          <dd>Art. 6 Abs. 1 lit. b DSGVO (Nutzung des Kundenkontos); für Sitzungsdaten und Anmeldeprotokoll Art. 6 Abs. 1 lit. f DSGVO, unser Interesse ist die Sicherheit der Konten.</dd>
+          <dt>Empfänger</dt>
+          <dd>Supabase als Auftragsverarbeiter (Anmeldedienst und Datenbank). In der Verwaltung des Shops sieht nur der Admin Name, Ort und Rolle – keine E-Mail-Adressen und keine Passwörter.</dd>
+          <dt>E-Mails</dt>
+          <dd data-einfach="Sie legen ein Konto an? Dann bekommen Sie keine E-Mail. Sie wollen Ihre E-Mail-Adresse ändern? Dann schickt Supabase zwei E-Mails: eine an die alte Adresse und eine an die neue Adresse. Sie bestätigen die Änderung. Erst dann gilt die neue Adresse.">Bei der Registrierung verschickt der Shop keine E-Mail. Bei einer Änderung der E-Mail-Adresse verschickt Supabase je eine Bestätigungs-E-Mail an die alte und die neue Adresse; erst nach Bestätigung wird die Adresse geändert.</dd>
+          <dt>Speicherdauer</dt>
+          <dd>Bis Sie Ihr Konto löschen lassen. Schreiben Sie dazu an [E-Mail-Adresse des Verantwortlichen]; wir löschen dann Konto und Profil. Sitzungsdaten verfallen mit dem Abmelden oder dem Ablauf der Sitzung. Das Anmeldeprotokoll bewahrt Supabase [Frist festlegen] auf.</dd>
+        </dl>
+
+        <h2 id="kasse" data-einfach="Warenkorb und Kasse">Warenkorb und Demo-Kasse</h2>
+        <p data-einfach="Der Warenkorb bleibt in Ihrem Browser. Die Kasse speichert keine Bestellung. Sie schickt Ihre Angaben nirgendwohin.">
+          Der Warenkorb liegt nur in Ihrem Browser (siehe oben). Die Demo-Kasse speichert keine Bestellung und
+          sendet Ihre Eingaben nicht. Nach dem Abschicken sehen Sie eine Bestätigung, danach werden Felder und
+          Warenkorb geleert.
+        </p>
+        <dl class="ds-angaben">
+          <dt>Angemeldet</dt>
+          <dd data-einfach="Sie sind angemeldet? Dann liest die Kasse Ihren Namen und Ihre Adresse aus Ihrem Konto. Die Kasse ändert dabei nichts. Sie speichert nichts.">Die Kasse liest Ihre eigenen Profilangaben (Name und Adresse) aus der Datenbank, um die Felder auszufüllen. Sie liest nur und schreibt nichts. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.</dd>
+          <dt>Statistik</dt>
+          <dd>Nur mit Ihrer Einwilligung wird eine Demo-Bestellung als Ereignis gezählt – nur Artikelnummer, Menge und Betrag (siehe Statistik).</dd>
+        </dl>
 
         <h2 id="chatbot" data-einfach="Der Chat mit der KI">Produktberater (Chat mit einer KI)</h2>
         <p data-einfach="Unten rechts auf der Seite gibt es einen runden Knopf. Damit öffnen Sie einen Chat. Dort antwortet eine KI auf Ihre Fragen zum Shop. Eine KI ist ein Computer-Programm. Die Antworten können falsch sein.">
           Unten rechts auf jeder Seite öffnet ein runder Knopf den Produktberater. Er ist ein KI-Assistent:
-          Ein Sprachmodell beantwortet Ihre Fragen zu Produkten, Geschenken, Versand und Rückgabe.
-          Antworten können Fehler enthalten.
+          Ein Sprachmodell beantwortet Ihre Fragen zu Produkten, Geschenken, Versand und Rückgabe. Vor der ersten
+          Frage weist das Fenster darauf hin, dass Sie mit einer KI chatten. Antworten können Fehler enthalten.
         </p>
-        <ul class="textliste">
-          <li data-einfach="Wir speichern Ihre Frage und die Antwort. Wir speichern auch ein paar Zahlen: welche KI geantwortet hat, wie lange es gedauert hat, was es gekostet hat, auf welcher Seite Sie waren und ob Sie ein Handy oder einen Computer nutzen.">Was anfällt: Ihre Fragen und die Antworten, dazu Zahlen wie das genutzte Modell, die Zahl der Tokens (Textbausteine), die Kosten, die Antwortzeit, die Seite (nur der Pfad) und die Geräteart (Handy oder Desktop) sowie eine zufällige Gesprächsnummer, die beim Neuladen der Seite neu entsteht.</li>
-          <li data-einfach="Ihre Frage geht zuerst an unseren Server bei Supabase. Von dort geht sie an die Firma Anthropic in den USA. Anthropic macht die KI. Die Antwort kommt auf demselben Weg zurück.">Der Weg: Das Chatfenster schickt Ihre Frage an eine Funktion des Shops bei Supabase. Diese gibt die Frage und den bisherigen Gesprächsverlauf (höchstens die letzten zehn Nachrichten) an Anthropic in den USA weiter, den Anbieter des Sprachmodells Claude, und schickt Ihnen nur den Text der Antwort zurück (und ob unter der Antwort das Kontaktformular erscheinen soll).</li>
-          <li data-einfach="Die KI bekommt auch die Liste unserer Produkte mit Preisen und Farben. Diese Liste ist für alle Besucher sichtbar. Die KI bekommt keine Daten über Kundinnen, Kunden oder Bestellungen.">Was das Sprachmodell zusätzlich erhält: die aktuelle Liste der Produkte im Shop (Name, Preis, Farben, Kurztext, Material, technische Angaben), so wie sie jeder Besucher sieht. Daten über Kundinnen und Kunden, Kundenkonten oder Bestellungen erhält es nicht.</li>
-          <li data-einfach="Steht in Ihrer Frage eine E-Mail-Adresse, eine Telefonnummer oder eine Kontonummer (IBAN)? Dann schicken wir die Frage nicht an die KI. In unserer Liste ersetzen wir diese Angaben durch Platzhalter.">Maskierung: Erkennt der Shop in Ihrer Frage eine E-Mail-Adresse, Telefonnummer oder IBAN, geht die Frage nicht an das Sprachmodell. Im Protokoll stehen solche Angaben nur ersetzt, zum Beispiel als „[E-Mail]“. Die Erkennung arbeitet mit Mustern und findet nicht alles, zum Beispiel keine Namen.</li>
-          <li data-einfach="Wir speichern keine IP-Adresse und kein Kundenkonto zum Chat. Wir wissen also nicht, wer gefragt hat.">Nicht im Protokoll: IP-Adresse, Kundenkonto, Name. Der Chat speichert nichts in Ihrem Browser. Supabase protokolliert technisch die IP-Adresse jeder Anfrage in eigenen Server-Protokollen; der Shop selbst speichert sie nicht.</li>
-          <li data-einfach="Nach 30 Tagen löschen wir Ihre Frage und die Antwort. Nur die Zahlen bleiben, zum Beispiel die Kosten.">Wie lange: Fragen und Antworten werden nach 30 Tagen automatisch geleert. Die Zahlen (zum Beispiel Kosten und Antwortzeit) bleiben für die Kostenübersicht.</li>
-          <li data-einfach="Die Verwaltung des Shops sieht nur Zahlen, zum Beispiel die Kosten. Ihre Fragen und die Antworten sieht sie auf der Website nicht.">Wer was sieht: Auf der Verwaltungsseite des Shops sind nur Zahlen sichtbar (zum Beispiel Kosten, Zahl der Fragen, Seiten und Geräte). Fragen und Antworten sind dort nicht zu sehen.</li>
-          <li data-einfach="Bitte schreiben Sie keine persönlichen Daten in den Chat. Also keinen Namen, keine Adresse, keine Telefonnummer und keine Bankdaten.">Bitte geben Sie im Chat keine persönlichen Daten ein, also keinen Namen, keine Anschrift, keine E-Mail-Adresse, keine Telefonnummer und keine Bankdaten.</li>
-        </ul>
+        <dl class="ds-angaben">
+          <dt>Welche Daten</dt>
+          <dd>Ihre Frage und der bisherige Gesprächsverlauf (höchstens die letzten zehn Nachrichten), eine zufällige Gesprächsnummer (neu bei jedem Laden der Seite), die Nummer der Frage, die Seite (nur der Pfad) und die Geräteart (Handy oder Desktop). Dazu im Protokoll: Modell, Zahl der Tokens (Textbausteine), Kosten, Antwortzeit und Status.</dd>
+          <dt>Zweck</dt>
+          <dd data-einfach="Damit die KI Ihnen hilft. Und damit wir die Kosten und Fehler im Blick haben.">Sie beraten; Kosten begrenzen, Missbrauch verhindern (Grenzen je Minute und Stunde), Fehler finden</dd>
+          <dt>Rechtsgrundlage</dt>
+          <dd>Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse: Besucherinnen und Besucher schnell zu beraten und den Dienst wirtschaftlich und sicher zu betreiben. Wenn Ihre Frage einer Bestellung dient, zusätzlich Art. 6 Abs. 1 lit. b DSGVO.</dd>
+          <dt>Schutz</dt>
+          <dd data-einfach="Steht in Ihrer Frage eine E-Mail-Adresse, eine Telefonnummer oder eine Kontonummer (IBAN)? Dann schicken wir die Frage nicht an die KI.">Erkennt der Shop in Ihrer Frage eine E-Mail-Adresse, Telefonnummer oder IBAN, geht sie nicht an das Sprachmodell. Im Protokoll stehen solche Angaben nur ersetzt, zum Beispiel als „[E-Mail]“. Die Erkennung arbeitet mit Mustern und findet nicht alles, zum Beispiel keine Namen. Bitte geben Sie im Chat keine persönlichen Daten ein.</dd>
+          <dt>Was die KI erhält</dt>
+          <dd>Ihre Frage und den Verlauf, unsere Anweisung für den Berater und die aktuelle Produktliste des Shops (Name, Preis, Farben, Beschreibung) – keine Daten über Kundinnen und Kunden, Konten oder Bestellungen und nicht Ihre IP-Adresse, weil unser Server die Anfrage stellt.</dd>
+          <dt>Empfänger</dt>
+          <dd>Supabase (Server-Funktion und Protokoll, siehe oben) und Anthropic als Auftragsverarbeiter für das Sprachmodell Claude. Vertragspartner ist Anthropic Ireland, Limited (Irland); verarbeitet werden die Daten auch durch Anthropic, PBC in den USA. Anthropic nutzt die Daten nach seinen Geschäftsbedingungen nicht zum Training seiner Modelle.</dd>
+          <dt>Drittland</dt>
+          <dd>USA. Abgesichert durch die Standardvertragsklauseln der EU-Kommission (Art. 46 Abs. 2 lit. c DSGVO) im Auftragsverarbeitungsvertrag von Anthropic.</dd>
+          <dt>Speicherdauer</dt>
+          <dd>Bei uns: Frage und Antwort 30 Tage. Danach löst ein täglicher Auftrag die Zeile vom Gespräch: Texte, Seite und Geräteart werden geleert, die Gesprächsnummer ersetzt. Übrig bleiben nur Zahlen für die Kostenübersicht, die sich keiner Person zuordnen lassen. Bei Anthropic: Eingaben und Antworten werden innerhalb von 30 Tagen gelöscht; verstößt ein Gespräch gegen die Nutzungsrichtlinien von Anthropic, kann Anthropic es bis zu 2 Jahre aufbewahren.</dd>
+          <dt>Wer was sieht</dt>
+          <dd data-einfach="Die Verwaltung des Shops sieht nur Zahlen, zum Beispiel die Kosten. Ihre Fragen und die Antworten sieht sie auf der Website nicht.">Auf der Verwaltungsseite des Shops sind nur Zahlen sichtbar (zum Beispiel Kosten, Zahl der Fragen, Seiten und Geräte). Fragen und Antworten sind dort nicht zu sehen.</dd>
+        </dl>
+        <p data-einfach="Der Chat speichert nichts in Ihrem Browser. Laden Sie die Seite neu, beginnt ein neues Gespräch.">
+          Der Chat speichert nichts in Ihrem Browser. Wenn Sie die Seite neu laden, beginnt ein neues Gespräch.
+        </p>
 
         <h2 id="kontaktformular" data-einfach="Das Formular im Chat">Kontaktformular im Chatfenster</h2>
         <p data-einfach="Manchmal kann die KI nicht helfen. Oder Sie möchten mit einem Menschen sprechen. Dann zeigt der Chat ein Formular. Dort können Sie uns eine Nachricht schreiben.">
           Möchten Sie mit einem Menschen sprechen, haben Sie eine Reklamation oder kann der Produktberater
           nicht weiterhelfen, erscheint im Chatfenster ein Kontaktformular. Es ist freiwillig.
         </p>
+        <dl class="ds-angaben">
+          <dt>Welche Daten</dt>
+          <dd>Ihr Name, Ihre E-Mail-Adresse und Ihr Anliegen (höchstens 1.000 Zeichen), dazu Zeitpunkt, Seite (nur der Pfad) und die zufällige Gesprächsnummer des Chats</dd>
+          <dt>Zweck</dt>
+          <dd data-einfach="Wir brauchen die Angaben nur, um Ihnen zu antworten.">Ihr Anliegen bearbeiten und Ihnen antworten</dd>
+          <dt>Rechtsgrundlage</dt>
+          <dd>Art. 6 Abs. 1 lit. b DSGVO, wenn es um einen Kauf oder eine Bestellung geht; sonst Art. 6 Abs. 1 lit. f DSGVO, unser Interesse ist, Anfragen zu beantworten.</dd>
+          <dt>Empfänger</dt>
+          <dd>Supabase als Auftragsverarbeiter. Lesen kann die Anfrage nur die Shop-Verwaltung. Es wird keine E-Mail verschickt.</dd>
+          <dt>Antwortvorschlag</dt>
+          <dd>Für einen Antwortentwurf kann die Verwaltung den Text Ihres Anliegens an das Sprachmodell Claude von Anthropic geben (Empfänger und Drittland wie beim Produktberater) – ohne Ihren Namen, ohne Ihre E-Mail-Adresse und ohne die Seite; E-Mail-Adressen, Telefonnummern und IBANs im Text werden vorher ersetzt. Der Entwurf wird nicht gespeichert und nicht automatisch verschickt; ein Mensch prüft ihn. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO, unser Interesse ist, Anfragen schnell und gut zu beantworten.</dd>
+          <dt>Speicherdauer</dt>
+          <dd data-einfach="Wir löschen Ihre Nachricht 30 Tage nachdem wir sie erledigt haben.">bis Ihr Anliegen erledigt ist, danach wird die Anfrage nach 30 Tagen automatisch gelöscht</dd>
+        </dl>
+        <p data-einfach="Dies ist ein Übungs-Shop. Bitte schreiben Sie nur erfundene Angaben in das Formular.">
+          Übungs-Shop: Bitte verwenden Sie nur erfundene Angaben.
+        </p>
+
+        <h2 id="rechte" data-einfach="Ihre Rechte">Ihre Rechte</h2>
+        <p data-einfach="Sie haben Rechte. Sie können zum Beispiel fragen, welche Daten wir über Sie haben. Sie können verlangen, dass wir falsche Daten ändern. Und Sie können verlangen, dass wir Daten löschen.">
+          Sie haben gegenüber uns folgende Rechte zu den Daten, die wir über Sie verarbeiten:
+        </p>
         <ul class="textliste">
-          <li data-einfach="Wir speichern Ihren Namen, Ihre E-Mail-Adresse und Ihre Nachricht. Wir speichern auch die Seite, auf der Sie waren, und die Uhrzeit.">Was gespeichert wird: Ihr Name, Ihre E-Mail-Adresse und Ihr Anliegen (höchstens 1.000 Zeichen), dazu der Zeitpunkt, die Seite (nur der Pfad) und die zufällige Gesprächsnummer des Chats.</li>
-          <li data-einfach="Wir brauchen die Angaben nur, um Ihnen zu antworten. Wir nutzen sie für nichts anderes.">Zweck: Wir nutzen die Angaben nur, um Ihr Anliegen zu bearbeiten und Ihnen zu antworten.</li>
-          <li data-einfach="Ihre Nachricht geht an unseren Server bei Supabase. Nur die Verwaltung des Shops kann sie lesen. Die KI bekommt Ihren Namen und Ihre E-Mail-Adresse nicht.">Wo und wer: Die Angaben werden über eine Funktion des Shops bei Supabase in einer Tabelle gespeichert, die nur die Verwaltung des Shops lesen kann. Für einen Antwortentwurf kann die Verwaltung den Text Ihres Anliegens an das Sprachmodell Claude von Anthropic (USA) geben – ohne Ihren Namen und ohne Ihre E-Mail-Adresse, weitere E-Mail-Adressen, Telefonnummern und IBANs im Text werden vorher ersetzt. Der Entwurf wird nicht gespeichert und nicht automatisch verschickt.</li>
-          <li data-einfach="Ist Ihr Anliegen erledigt, löschen wir die Nachricht nach 30 Tagen.">Wie lange: Ist Ihr Anliegen erledigt, wird die Anfrage 30 Tage später automatisch gelöscht.</li>
-          <li data-einfach="Dies ist ein Übungs-Shop. Bitte schreiben Sie nur erfundene Angaben in das Formular. Wir schicken keine E-Mail.">Übungs-Shop: Bitte verwenden Sie nur erfundene Angaben. In diesem Demo-Shop wird keine E-Mail verschickt.</li>
+          <li>Auskunft (Art. 15 DSGVO)</li>
+          <li>Berichtigung (Art. 16 DSGVO)</li>
+          <li>Löschung (Art. 17 DSGVO)</li>
+          <li>Einschränkung der Verarbeitung (Art. 18 DSGVO)</li>
+          <li>Datenübertragbarkeit (Art. 20 DSGVO)</li>
+          <li>Widerruf einer Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO)</li>
+          <li>Widerspruch (Art. 21 DSGVO, siehe unten)</li>
         </ul>
+        <p data-einfach="Schreiben Sie uns dafür eine E-Mail. Die Adresse steht oben bei: Wer ist verantwortlich?">
+          Wenden Sie sich dafür an die oben genannten Kontaktdaten des Verantwortlichen oder des Datenschutzbeauftragten.
+        </p>
+
+        <section class="ds-widerspruch" aria-labelledby="widerspruch">
+          <h2 id="widerspruch" data-einfach="Sie können widersprechen">Ihr Widerspruchsrecht (Art. 21 DSGVO)</h2>
+          <p data-einfach="Manche Daten verarbeiten wir, weil wir ein berechtigtes Interesse haben. Zum Beispiel beim Chat. Dagegen können Sie jederzeit Nein sagen. Dann hören wir damit auf. Es sei denn, wir haben sehr wichtige Gründe.">
+            Verarbeiten wir Ihre Daten auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse), können
+            Sie jederzeit aus Gründen, die sich aus Ihrer besonderen Situation ergeben, Widerspruch einlegen. Das betrifft
+            hier die Server-Protokolle, den Produktberater, das Anmeldeprotokoll und den Antwortvorschlag zu Kontaktanfragen.
+            Wir verarbeiten Ihre Daten dann nicht mehr, es sei denn, wir können zwingende schutzwürdige Gründe nachweisen,
+            die Ihre Interessen, Rechte und Freiheiten überwiegen, oder die Verarbeitung dient der Geltendmachung,
+            Ausübung oder Verteidigung von Rechtsansprüchen.
+          </p>
+          <p data-einfach="Wir machen keine Werbung mit Ihren Daten.">
+            Für Werbung nutzen wir Ihre Daten nicht.
+          </p>
+          <p data-einfach="Wollen Sie widersprechen? Dann schreiben Sie eine E-Mail. Die Adresse steht oben bei: Wer ist verantwortlich?">
+            Ihren Widerspruch können Sie formlos an die oben genannten Kontaktdaten richten.
+          </p>
+        </section>
+
+        <h2 id="beschwerde" data-einfach="Sie können sich beschweren">Beschwerde bei einer Aufsichtsbehörde</h2>
+        <p data-einfach="Sie finden, dass wir Ihre Daten falsch verarbeiten? Dann können Sie sich bei einer Behörde für Datenschutz beschweren.">
+          Sie haben das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO), insbesondere
+          in dem Mitgliedstaat Ihres Aufenthaltsorts, Ihres Arbeitsplatzes oder des Orts des mutmaßlichen Verstoßes.
+          Für uns zuständig ist: [Name und Anschrift der zuständigen Aufsichtsbehörde].
+        </p>
+
+        <h2 id="pflicht" data-einfach="Müssen Sie Daten angeben?">Pflicht zur Angabe, keine automatisierte Entscheidung</h2>
+        <p data-einfach="Sie müssen keine Daten angeben. Ohne Angaben können Sie den Shop ansehen. Für ein Konto brauchen wir aber Ihre E-Mail-Adresse und ein Passwort.">
+          Sie sind weder gesetzlich noch vertraglich verpflichtet, uns Daten zu geben. Ohne Angaben können Sie den
+          Shop ansehen und den Produktberater nutzen. Für ein Kundenkonto brauchen wir Name, E-Mail-Adresse und
+          Passwort, für eine Antwort auf das Kontaktformular Name und E-Mail-Adresse.
+        </p>
+        <p data-einfach="Kein Computer trifft eine Entscheidung über Sie. Auch die KI im Chat entscheidet nichts. Sie gibt nur Antworten.">
+          Eine automatisierte Entscheidung im Einzelfall einschließlich Profiling (Art. 22 DSGVO) findet nicht statt.
+          Auch der Produktberater entscheidet nichts über Sie; er beantwortet nur Fragen.
+        </p>
+
+        <h2 id="aenderungen" data-einfach="Änderungen">Änderungen dieser Datenschutzerklärung</h2>
+        <p data-einfach="Wenn sich im Shop etwas ändert, ändern wir auch diese Seite. Oben steht immer das Datum.">
+          Wir passen diese Datenschutzerklärung an, wenn sich der Shop oder die Rechtslage ändert. Es gilt die Fassung
+          mit dem Stand oben auf dieser Seite.
+        </p>
 
         <p><a class="textlink" href="index.html">Zurück zur Startseite</a></p>
       </div>
@@ -156,8 +374,8 @@
     <div>
       <h3>Rechtliches</h3>
       <ul>
-        <li><a href="impressum.html">Impressum (Platzhalter)</a></li>
-        <li><a href="datenschutz.html" aria-current="page">Datenschutzerklärung (Platzhalter)</a></li>
+        <li><a href="impressum.html">Impressum</a></li>
+        <li><a href="datenschutz.html" aria-current="page">Datenschutzerklärung</a></li>
         <li><a href="bildnachweis.html">Bildnachweis</a></li>
         <li><a href="#">AGB (Platzhalter)</a></li>
         <li hidden><button class="datenschutz-einstellungen" type="button">Datenschutz-Einstellungen</button></li>

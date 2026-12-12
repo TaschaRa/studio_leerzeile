@@ -2,6 +2,7 @@
 -- studio.leerzeile – Chatbot (Tabellen chat_protokoll, chatbot_einstellungen, kontaktanfragen) für Supabase
 -- Stand Tag 54 (2026-12-10): Cache-Tokens, Art und Aktion im Protokoll, Admin liest die Zahlen,
 -- Auswertungs-Ansichten fürs Dashboard, Kontaktanfragen mit Zeitauftrag.
+-- Tag 55 (2026-12-11): Protokollzeilen nach 30 Tagen vom Gespräch lösen (Spalte anonymisiert_am).
 -- Quelle: datenmodell.md (Tabellen chat_protokoll, chatbot_einstellungen, kontaktanfragen, Abschnitte 4 und 7)
 -- und chatbot_regeln.md. Änderungen zuerst dort.
 --
@@ -12,7 +13,8 @@
 --   - die Startzeile der Einstellung nur anlegen, wenn sie fehlt (eine Admin-Wahl bleibt erhalten)
 --   - Rechte erst zurücknehmen, dann ausdrücklich vergeben
 --   - neue Spalten nur anlegen, wenn sie fehlen (vorhandene Zeilen bleiben)
---   - Gelöscht wird nur durch die Zeitaufträge: Gesprächstexte (älter als 30 Tage) werden geleert,
+--   - Gelöscht wird nur durch die Zeitaufträge: Protokollzeilen (älter als 30 Tage) verlieren Texte,
+--     Seite, Gerät und ihre Gesprächskennung,
 --     erledigte Kontaktanfragen (seit mehr als 30 Tagen erledigt) gelöscht
 -- Keine Schlüssel, keine Passwörter, keine Personendaten in dieser Datei.
 -- Der API-Schlüssel für Claude steht nur als Secret ANTHROPIC_API_KEY bei den Edge Functions.
@@ -87,6 +89,7 @@ alter table public.chat_protokoll add column if not exists tokens_cache_schreibe
 alter table public.chat_protokoll add column if not exists tokens_cache_lesen     integer not null default 0;
 alter table public.chat_protokoll add column if not exists art                    text    not null default 'chat';
 alter table public.chat_protokoll add column if not exists aktion                 text;
+alter table public.chat_protokoll add column if not exists anonymisiert_am        timestamptz;
 
 alter table public.chat_protokoll drop constraint if exists chat_protokoll_frage_nr_check;
 alter table public.chat_protokoll add  constraint chat_protokoll_frage_nr_check check (frage_nr between 1 and 50);
@@ -387,16 +390,30 @@ create extension if not exists pg_cron with schema pg_catalog;
 
 
 -- ---------------------------------------------------------------------
--- 5. Täglich um 03:27 Uhr (UTC) Frage und Antwort leeren, wenn die Zeile älter als 30 Tage ist.
---    Die Zahlen (Modell, Tokens, Kosten, Status, Zeit, Seite, Gerät) bleiben.
+-- 5. Täglich um 03:27 Uhr (UTC) Zeilen, die älter als 30 Tage sind, vom Gespräch lösen (seit Tag 55):
+--    Frage, Antwort, Seite und Gerät leeren, gespraech_id je Gespräch durch eine neue Zufallskennung
+--    ersetzen (Pflichtfeld; die Zeilen eines alten Gesprächs bleiben zusammen), anonymisiert_am setzen.
+--    Die Zahlen (Modell, Version, Tokens, Kosten, Status, Zeit) bleiben für die Kostenübersicht.
+--    Der Name des Auftrags bleibt, damit er den alten Auftrag ersetzt.
 --    cron.schedule mit festem Namen ersetzt einen vorhandenen Auftrag gleichen Namens.
 --    Prüfen: select jobname, schedule, command from cron.job;
 -- ---------------------------------------------------------------------
 select cron.schedule(
   'chat_texte_nach_30_tagen_leeren',
   '27 3 * * *',
-  $$update public.chat_protokoll set frage = null, antwort = null
-    where erstellt_am < now() - interval '30 days' and (frage is not null or antwort is not null)$$
+  $$with alt as (
+      select distinct gespraech_id from public.chat_protokoll
+      where erstellt_am < now() - interval '30 days' and anonymisiert_am is null
+    ), neu as (
+      select gespraech_id, gen_random_uuid() as neue_id from alt
+    )
+    update public.chat_protokoll c
+       set frage = null, antwort = null, seite = null, geraet = null,
+           gespraech_id = neu.neue_id, anonymisiert_am = now()
+      from neu
+     where c.gespraech_id = neu.gespraech_id
+       and c.erstellt_am < now() - interval '30 days'
+       and c.anonymisiert_am is null$$
 );
 
 
