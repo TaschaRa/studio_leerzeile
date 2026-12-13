@@ -27,7 +27,7 @@ werden kann – datensparsam, barrierearm und mit klaren Regeln für die Arbeit 
 | Shop | Startseite, 4 Kategorieseiten, 12 Produktseiten. Name, Preis und Kurztext kommen aus der Datenbank; ohne Antwort bleibt das HTML als Rückfall | `website/`, `js/shop.js`, `werkzeuge/produktseiten_erzeugen.js` |
 | Variantenbilder | Bei Farbwahl wechselt das Produktbild ohne Neuladen; Hinweis unter dem Bild, dass die Farbe digital umgefärbt wurde | `js/shop.js` |
 | Warenkorb | Nur im Browser gespeichert, nur Artikel (keine Personendaten), Rechnen in ganzen Cent, Versand ab 50 € frei | `js/shop.js` |
-| Kasse ohne Bezahlung | Drei Schritte (Angaben → Prüfen → Fertig), Prüfung der Eingaben, Demo-Bestellnummer; nichts wird gespeichert oder gesendet | `kasse.html`, `js/shop.js` |
+| Kasse ohne Bezahlung | Drei Schritte (Angaben → Prüfen → Fertig), Prüfung der Eingaben, Demo-Bestellnummer; nichts wird gespeichert oder gesendet. Bestellungen werden bewusst nicht gespeichert (Demo, keine Personendaten); die Tabellen orders/order_items sind vorbereitet | `kasse.html`, `js/shop.js` |
 | Kundenkonto | Registrieren, Anmelden, Mein Konto (Name, E-Mail ändern, Adresse speichern, Abmelden) | `js/konto.js` |
 | Admin-Seite | Produkte (Name, Preis, „Im Shop“) ändern; jedes Speichern wird nachgelesen und verglichen | `admin.html`, `js/admin.js` |
 | Statistik mit Einwilligung | Banner mit gleichwertigen Knöpfen; gezählt wird nur nach „Annehmen“, ohne Personenbezug, 30 Tage | `js/statistik.js`, `supabase/statistik.sql` |
@@ -150,17 +150,27 @@ datenmodell.md              Datenmodell (Quelle der Übersichtsseite)
 datenmodell_seite/          erzeugte Übersichtsseite
 werkzeuge/                  Erzeugungsskripte und Vorschau-Server
 doku/screenshots/           Bilder für diese README
+doku/ab_test_konzept.md     Konzept für den A/B-Test (nicht durchgeführt)
 CLAUDE.md                   Regeln für Claude Code
 ```
 
+## A/B-Test (Konzept)
+
+Ein A/B-Test ist geplant, aber nicht durchgeführt: Der Demo-Shop hat zu wenige Besucher für ein belastbares Ergebnis. Getestet würde, ob der Hinweis „ab 50 € versandkostenfrei“ direkt beim Preis auf den Produktseiten die Warenkorb-Quote je Sitzung erhöht; die Bestellquote (Demo-Bestellungen) dient als Leitplanke. Teilnehmen würden nur Besucherinnen und Besucher, die der Statistik zugestimmt haben, zufällig 50 zu 50 verteilt; gemessen wird mit den vorhandenen Ereignissen in der Tabelle `events`. Hypothese, Aufbau, Stichprobengröße, Datenqualität und Entscheidungsregeln stehen in [doku/ab_test_konzept.md](doku/ab_test_konzept.md).
+
 ## Offene Punkte
 
+- Bestellungen werden bewusst nicht gespeichert (Demo, keine Personendaten); die Tabellen orders/order_items sind vorbereitet
 - Platzhalter in Impressum und Datenschutzerklärung (Betreiber, Datenschutzbeauftragter, Aufsichtsbehörde)
 - Aufbewahrungsfrist des Anmeldeprotokolls festlegen
 - Auftragsverarbeitungsverträge mit Supabase und Anthropic für einen echten Betrieb
 - AGB fehlen (Platzhalter in der Fußzeile)
 - Bekannte Grenzen: Statistik-Ereignisse und Chat-Anfragen lassen sich mit dem öffentlichen Schlüssel fälschen
   (Mengengrenzen begrenzen das); die Erkennung persönlicher Daten im Chat arbeitet mit Mustern
+
+## Reflexion
+
+Am meisten stolz bin ich auf das Design von studio.leerzeile und darauf, dass der Shop mit Datenbank und Chatbot wirklich funktioniert. Schwierig war für mich, dass ich nachmittags nicht am Unterricht teilnehmen konnte. Die Aufgaben habe ich deshalb neben meinem Beruf erarbeitet. Über KI habe ich gelernt: Mit ihr kann ich Dinge umsetzen, die ich allein nicht hätte programmieren können. Verstehen und prüfen muss ich sie trotzdem selbst. Als Nächstes möchte ich die Bestellungen in der Datenbank speichern, mit einer Übersicht im Admin-Bereich und unter „Mein Konto“. Außerdem fehlen im Shop noch Suche und Filter. Sobald genug Besucher da sind, möchte ich den A/B-Test tatsächlich durchführen.
 
 ## Bilder und Lizenzen
 
