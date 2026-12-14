@@ -201,15 +201,9 @@
         ])
       ].filter(Boolean))
     ]);
-    /* breiter Bildschirm: unten (bleibt beim Scrollen im Blick); schmal (Handy): oben im Seitenfluss,
-       damit er nicht dauerhaft mehr als die Hälfte des Bildschirms verdeckt */
-    var kopf = document.querySelector('header.kopf');
-    if (kopf && window.matchMedia && window.matchMedia('(max-width: 600px)').matches) {
-      banner.classList.add('oben');
-      kopf.parentNode.insertBefore(banner, kopf);
-    } else {
-      document.body.appendChild(banner);
-    }
+    /* immer ans Seitenende: per CSS unten über der Seite (sticky), schiebt nichts weg (keine Layout-Verschiebung);
+       am Handy höchstens 60 % des Bildschirms hoch, darüber scrollt der Banner in sich */
+    document.body.appendChild(banner);
     if (fokus) banner.querySelector('h2').focus();
   }
 

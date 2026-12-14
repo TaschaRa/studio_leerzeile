@@ -51,8 +51,9 @@
   }
 
   /* ---------- Aktionsbanner (nur Startseite) ---------- */
-  var main = document.body && document.body.getAttribute('data-seite') === 'start' ? document.getElementById('inhalt') : null;
-  if (main) {
+  /* liegt als Ebene oben auf dem Startbereich (CSS: position absolute) – nichts wird verschoben */
+  var start = document.body && document.body.getAttribute('data-seite') === 'start' ? document.querySelector('#inhalt > section.start') : null;
+  if (start) {
     db.aktionsbanner().then(function (b) {
       if (!b) return;
       var banner = document.createElement('aside');
@@ -75,7 +76,7 @@
         innen.appendChild(link);
       }
       banner.appendChild(innen);
-      main.insertBefore(banner, main.firstChild);
+      start.insertBefore(banner, start.firstChild);
       sprache(banner);
     }).catch(function () { /* kein Banner */ });
   }

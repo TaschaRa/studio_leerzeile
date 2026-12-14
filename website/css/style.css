@@ -309,11 +309,11 @@ section{padding:clamp(60px,9vw,130px) 0;}
 .statistik-banner p .textlink{display:inline;min-height:0;}   /* Link im Fließtext: keine 44-px-Zeile */
 .statistik-banner-knoepfe{display:flex;flex-wrap:wrap;gap:12px;}
 .statistik-banner-knoepfe .knopf{min-height:44px;min-width:150px;padding:12px 24px;}
-.statistik-banner.oben{position:static;border-top:0;border-bottom:1px solid var(--salbei);box-shadow:none;}
 @media (max-width:600px){
   .statistik-banner-innen{padding:14px var(--rand) 16px;}
   .statistik-banner p{font-size:16px;line-height:1.45;}
   .statistik-banner-knoepfe .knopf{flex:1 1 0;min-width:0;padding:12px 10px;}
+  .statistik-banner{max-height:60vh;max-height:60dvh;overflow-y:auto;overscroll-behavior:contain;}
 }
 
 .riesenmarke{margin:clamp(40px,6vw,72px) var(--rand) 0;display:flex;justify-content:center;}
@@ -796,6 +796,15 @@ section{padding:clamp(60px,9vw,130px) 0;}
 
 /* Mini-CMS (Tag 56): Aktionsbanner auf der Startseite (js/inhalte.js) – ruhiges Band, kein Terrakotta außer dem Link */
 .aktionsbanner{background:var(--flaeche);border-bottom:1px solid rgba(61,92,75,.2);}
+/* Startseite: als Ebene oben auf dem Startbereich, volle Breite, deckend – verschiebt nichts (CLS) */
+.start > .aktionsbanner{position:absolute;top:0;left:0;right:0;z-index:1;}
+.start > .aktionsbanner .aktionsbanner-text{margin:0;max-width:none;}   /* nicht die Regel .start p */
+/* Desktop: oben immer Platz für den Aktionsbanner (höchstens 1 Zeile, rund 73 px), damit er nie Text verdeckt; fest, ob mit oder ohne Banner */
+@media (min-width:901px){
+  .start{padding-top:96px;}
+  .start > .aktionsbanner .aktionsbanner-innen{flex-wrap:nowrap;}   /* Label, Text, Link in einer Reihe; langer Text bricht in sich um */
+  .start > .aktionsbanner .aktionsbanner-label,.start > .aktionsbanner .textlink{flex:none;}
+}
 .aktionsbanner-innen{max-width:1200px;margin:0 auto;padding:14px clamp(16px,4vw,32px);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 18px;text-align:center;}
 .aktionsbanner-label{font-family:var(--sans);font-size:var(--t-label);font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--salbei);padding:3px 0 3px .18em;border-top:1px solid var(--salbei);border-bottom:1px solid var(--salbei);line-height:1.4;}
 .aktionsbanner-text{margin:0;font-family:var(--serif);font-size:19px;line-height:1.4;color:var(--anthrazit);overflow-wrap:anywhere;}

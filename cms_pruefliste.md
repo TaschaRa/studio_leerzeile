@@ -59,3 +59,6 @@ Siehe `rechtstexte_pruefliste.md`, Abschnitt 5 (Stand, Supabase-Abschnitt, „Ä
 ## Später (nicht Teil dieses Zweigs)
 - Chatbot liest die veröffentlichten FAQ (Edge Function `chat`, neue Anweisungsversion, neu deployen) – nur auf Ansage.
 - Rückfall-HTML in `faq.html` bei größeren FAQ-Änderungen von Hand nachziehen.
+
+## Offene Punkte
+- Bannertexte am Handy kurz halten (bis ca. 100 Zeichen), sonst verdeckt der Banner den oberen Rand des Startkastens.
