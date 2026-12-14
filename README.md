@@ -128,6 +128,16 @@ Beispielwerten, Rechten und Entscheidungen beschrieben in [`datenmodell.md`](dat
 | ![Normale und Einfache Sprache nebeneinander](doku/screenshots/einfache_sprache.png) | ![Produktseite bei 320 px Breite](doku/screenshots/handy_320.png) |
 | Normale und Einfache Sprache | Handy-Ansicht bei 320 px |
 
+## Qualität (PageSpeed Insights)
+
+| | Leistung | Barrierefreiheit | Best Practices | SEO |
+|---|---|---|---|---|
+| Handy | 100 | 100 | 100 | 100 |
+| Desktop | 100 | 100 | 100 | 100 |
+
+Gemessen mit PageSpeed Insights (Lighthouse), Startseite, am 14.12.2026. Der Score prüft Technik, nicht das Ranking.
+
+Verbessert: Das Logo hat jetzt `width` und `height`; Statistik-Banner und Aktionsbanner erscheinen ohne Layout-Verschiebung. Damit sank der Cumulative Layout Shift am Handy von 0,366 auf 0 (in der Vorschau gemessen); Leistung am Handy von 82 auf 100.
 ## Tests
 
 Getestet wurde nach Prüflisten, zuerst in der lokalen Vorschau (mit Attrappen statt echter Datenbank bzw.
