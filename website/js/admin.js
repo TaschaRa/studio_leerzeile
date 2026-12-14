@@ -11,7 +11,10 @@
    - Nach jedem Speichern: update gibt die geänderten Zeilen zurück (es muss genau eine sein), danach wird die
      Zeile neu gelesen (select) und mit der Eingabe verglichen. Nur dann "Gespeichert", sonst Fehlermeldung.
    - Kundenkonten: Name, Ort, Rolle – nur ansehen. Die Rolle ist über die Website nicht änderbar.
-   - Reiter Produkte · Kundenkonten · Statistik · Chatbot (Tastatur: Pfeiltasten, Pos1, Ende).
+   - Reiter Produkte · Kundenkonten · Statistik · Chatbot · Inhalte (Tastatur: Pfeiltasten, Pos1, Ende).
+   - Inhalte (Mini-CMS, Tag 56): FAQ-Einträge und Aktionsbanner anlegen, ändern, Vorschau, veröffentlichen,
+     zurückziehen, löschen; Verlauf aus cms_protokoll. Speichern wie bei den Produkten (genau eine Zeile,
+     neu lesen, vergleichen), Löschen mit Rückfrage und Nachzählen.
    - Chatbot: Modell Haiku oder Sonnet (Tabelle chatbot_einstellungen, eine Zeile, id = 1), beim ersten Öffnen
      des Reiters geladen. Speichern wie bei den Produkten: update(...).eq('id', 1).select('id') muss genau eine
      Zeile liefern, danach neu lesen und vergleichen. Das Chatfenster selbst gibt es auf admin.html nicht.
@@ -932,7 +935,507 @@
     };
   }
 
-  /* ---------- Reiter: Produkte · Kundenkonten · Statistik · Chatbot ---------- */
+  /* ---------- Mini-CMS: Reiter „Inhalte“ (Tabellen faq_eintraege, aktionsbanner, cms_protokoll; supabase/cms.sql) ----------
+     - Neue Einträge sind Entwürfe. Kundinnen und Kunden sehen nur Veröffentlichtes (Banner nur im Zeitraum).
+     - Speichern, Anlegen, Veröffentlichen, Zurückziehen: genau eine Zeile, danach neu lesen und vergleichen.
+     - Löschen: Rückfrage in zwei Schritten, danach nachzählen (0 Zeilen mit dieser id).
+     - Vorschau: zeigt den Eintrag so wie im Shop, nur mit textContent (auch Script-Code erscheint als Text).
+     - Verlauf: Zeitpunkt und Aktion aus cms_protokoll (schreibt ein Trigger; die Konto-ID wird nicht angezeigt). */
+  var CMS_FELDER = {
+    faq: 'id,position,frage,antwort,frage_einfach,antwort_einfach,status,erstellt_am,geaendert_am,veroeffentlicht_am',
+    banner: 'id,text,text_einfach,link_ziel,link_text,start_am,ende_am,status,erstellt_am,geaendert_am,veroeffentlicht_am'
+  };
+  var CMS_TABELLE = { faq: 'faq_eintraege', banner: 'aktionsbanner' };
+  var CMS_AKTION = { anlegen: 'angelegt', aendern: 'geändert', veroeffentlichen: 'veröffentlicht', zurueckziehen: 'zurückgezogen', loeschen: 'gelöscht' };
+  var CMS_VERSAND = /versand|liefer|werktag|rückgabe|zurückgeb|mwst|mehrwertsteuer|steuer/i;
+  var CMS_LINK = /^(produkte\/[a-z0-9_]+\.html|[a-z0-9_-]+\.html|kategorie\.html\?id=(SCH|NP|OA|SG))$/;
+  var CMS_ZEIT = ['start_am', 'ende_am'];
+  var cmsZaehler = 0;
+
+  function leerZuNull(v) { var t = String(v || '').trim(); return t ? t : null; }
+  function zwei(n) { return (n < 10 ? '0' : '') + n; }
+  /* ISO-Zeit → Wert für <input type="datetime-local"> (Ortszeit) */
+  function lokalWert(iso) {
+    var d = typeof iso === 'string' ? new Date(iso) : null;
+    if (!d || isNaN(d.getTime())) return '';
+    return d.getFullYear() + '-' + zwei(d.getMonth() + 1) + '-' + zwei(d.getDate()) + 'T' + zwei(d.getHours()) + ':' + zwei(d.getMinutes());
+  }
+  function isoAusLokal(v) {
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v || '')) return null;
+    var d = new Date(v);
+    return isNaN(d.getTime()) ? null : d.toISOString();
+  }
+  function gleicherWert(schluessel, a, b) {
+    if (CMS_ZEIT.indexOf(schluessel) >= 0) return typeof a === 'string' && typeof b === 'string' && Date.parse(a) === Date.parse(b);
+    return a === b;
+  }
+  function zeileStimmt(zeile, werte) {
+    return !!zeile && Object.keys(werte).every(function (k) { return gleicherWert(k, zeile[k], werte[k]); });
+  }
+
+  /* neu lesen und vergleichen */
+  function cmsNeuLesen(art, id, werte) {
+    return mitWartezeit(db.from(CMS_TABELLE[art]).select(CMS_FELDER[art]).eq('id', id)).then(function (r) {
+      var z = !r.error && Array.isArray(r.data) && r.data.length === 1 ? r.data[0] : null;
+      return zeileStimmt(z, werte) ? z : null;
+    });
+  }
+  function cmsAendern(art, id, werte) {
+    return mitWartezeit(db.from(CMS_TABELLE[art]).update(werte).eq('id', id).select('id'))
+      .then(function (r) {
+        if (r.error || !Array.isArray(r.data) || r.data.length !== 1 || r.data[0].id !== id) return null;
+        return cmsNeuLesen(art, id, werte);
+      }).catch(function () { return null; });
+  }
+  function cmsAnlegen(art, werte) {
+    return mitWartezeit(db.from(CMS_TABELLE[art]).insert(werte).select('id'))
+      .then(function (r) {
+        if (r.error || !Array.isArray(r.data) || r.data.length !== 1 || !Number.isInteger(r.data[0].id)) return null;
+        return cmsNeuLesen(art, r.data[0].id, werte);
+      }).catch(function () { return null; });
+  }
+  function cmsLoeschen(art, id) {
+    return mitWartezeit(db.from(CMS_TABELLE[art]).delete().eq('id', id))
+      .then(function (r) {
+        if (r && r.error) return false;
+        return mitWartezeit(db.from(CMS_TABELLE[art]).select('id', { count: 'exact', head: true }).eq('id', id))
+          .then(function (r2) { return !r2.error && r2.count === 0; });
+      }).catch(function () { return false; });
+  }
+  function cmsVerlauf(art, id) {
+    return mitWartezeit(db.from('cms_protokoll').select('aktion,geaendert_am').eq('inhaltsart', art).eq('eintrag_id', id)
+      .order('geaendert_am', { ascending: false }).order('id', { ascending: false }).limit(20))
+      .then(function (r) { return !r.error && Array.isArray(r.data) ? r.data : null; }, function () { return null; });
+  }
+
+  /* Prüfregeln wie in supabase/cms.sql; liefert { werte, fehler: [{ schluessel, satz }] } */
+  function laenge(wert, min, max, name, pflicht) {
+    if (!wert) return pflicht ? 'Bitte geben Sie ' + name + ' ein.' : '';
+    if (wert.length < min) return name.charAt(0).toUpperCase() + name.slice(1) + ' braucht mindestens ' + min + (min === 1 ? ' Zeichen.' : ' Zeichen.');
+    if (wert.length > max) return name.charAt(0).toUpperCase() + name.slice(1) + ' darf höchstens ' + zahlFormat.format(max) + ' Zeichen haben.';
+    return '';
+  }
+  function cmsPruefen(art, e) {
+    var fehler = [], werte;
+    function f(schluessel, satz) { if (satz) fehler.push({ schluessel: schluessel, satz: satz }); }
+    if (art === 'faq') {
+      var pos = String(e.position || '').trim();
+      werte = { position: /^\d{1,3}$/.test(pos) ? parseInt(pos, 10) : null,
+        frage: leerZuNull(e.frage), antwort: leerZuNull(e.antwort),
+        frage_einfach: leerZuNull(e.frage_einfach), antwort_einfach: leerZuNull(e.antwort_einfach) };
+      f('position', werte.position === null || werte.position < 1 ? 'Bitte geben Sie eine ganze Zahl von 1 bis 999 ein.' : '');
+      f('frage', laenge(werte.frage, 5, 200, 'die Frage', true));
+      f('antwort', laenge(werte.antwort, 1, 1000, 'die Antwort', true));
+      f('frage_einfach', laenge(werte.frage_einfach, 5, 200, 'die Frage in Einfacher Sprache', false));
+      f('antwort_einfach', laenge(werte.antwort_einfach, 1, 1000, 'die Antwort in Einfacher Sprache', false));
+    } else {
+      werte = { text: leerZuNull(e.text), text_einfach: leerZuNull(e.text_einfach),
+        link_ziel: leerZuNull(e.link_ziel), link_text: leerZuNull(e.link_text),
+        start_am: isoAusLokal(e.start_am), ende_am: isoAusLokal(e.ende_am) };
+      f('text', laenge(werte.text, 5, 160, 'den Text', true));
+      f('text_einfach', laenge(werte.text_einfach, 5, 160, 'den Text in Einfacher Sprache', false));
+      if (werte.link_ziel && (!CMS_LINK.test(werte.link_ziel) || werte.link_ziel === 'admin.html'))
+        f('link_ziel', 'Bitte nur eine Seite des Shops angeben, zum Beispiel produkte/rollerball_flow.html oder kategorie.html?id=SCH.');
+      f('link_text', laenge(werte.link_text, 2, 40, 'den Linktext', false));
+      if (werte.link_ziel && !werte.link_text) f('link_text', 'Bitte geben Sie zum Link-Ziel auch einen Linktext ein.');
+      if (werte.link_text && !werte.link_ziel) f('link_ziel', 'Bitte geben Sie zum Linktext auch ein Link-Ziel ein.');
+      if (!werte.start_am) f('start_am', 'Bitte wählen Sie Datum und Uhrzeit für den Beginn.');
+      if (!werte.ende_am) f('ende_am', 'Bitte wählen Sie Datum und Uhrzeit für das Ende.');
+      if (werte.start_am && werte.ende_am && Date.parse(werte.ende_am) <= Date.parse(werte.start_am))
+        f('ende_am', 'Das Ende muss nach dem Beginn liegen.');
+    }
+    return { werte: werte, fehler: fehler };
+  }
+
+  function zeitraumText(z) {
+    var jetzt = Date.now(), start = Date.parse(z.start_am), ende = Date.parse(z.ende_am);
+    var spanne = zeitText(z.start_am) + ' bis ' + zeitText(z.ende_am);
+    if (z.status !== 'veroeffentlicht') return spanne;
+    if (jetzt < start) return spanne + ' · geplant (noch nicht sichtbar)';
+    if (jetzt >= ende) return spanne + ' · abgelaufen (nicht mehr sichtbar)';
+    return spanne + ' · läuft gerade (auf der Startseite sichtbar)';
+  }
+
+  /* Vorschau: wie im Shop (js/inhalte.js), nur mit textContent */
+  function vorschauFaq(frage, antwort) {
+    return el('div', { class: 'faq-liste' }, [el('details', { class: 'faq', open: '' }, [
+      el('summary', { text: frage || '(ohne Frage)' }), el('p', { text: antwort || '(ohne Antwort)' })])]);
+  }
+  function vorschauBanner(text, linkText) {
+    return el('div', { class: 'aktionsbanner' }, [el('div', { class: 'aktionsbanner-innen' }, [
+      el('p', { class: 'aktionsbanner-text', text: text || '(ohne Text)' }),
+      linkText ? el('span', { class: 'textlink', text: linkText }) : null])]);
+  }
+
+  function cmsKarte(art, zeile, abschnitt) {
+    var neu = !zeile;
+    var stand = zeile;
+    var nr = ++cmsZaehler;
+    var idTeil = 'cms-' + art + '-' + (neu ? 'neu' + nr : zeile.id);
+    var karte = el('li', { class: 'admin-karte' });
+    var titel = el('h3', { id: idTeil + '-titel', tabindex: '-1' });
+    var meta = el('p', { class: 'admin-meta' });
+    var warnung = el('p', { class: 'cms-warnung', hidden: '',
+      text: 'Achtung: Versand, Lieferzeit, Rückgabe und Steuer müssen im ganzen Shop gleich sein. Der Warenkorb rechnet fest mit 4,90 € Versand und „ab 50 € versandkostenfrei“. Ändern Sie diesen Eintrag nur, wenn sich die Regel überall ändert.' });
+    var fehlerBox = el('div', { class: 'fehler-box', role: 'alert', tabindex: '-1' });
+    var meldung = el('p', { class: 'wk-status', role: 'status' });
+
+    var felder = {};
+    function feld(schluessel, label, hilfe, typ, attribute) {
+      var id = idTeil + '-' + schluessel;
+      var eingabe = el(typ === 'textarea' ? 'textarea' : 'input', Object.assign(typ === 'textarea' ? {} : { type: typ || 'text' },
+        { id: id, autocomplete: 'off', spellcheck: typ === 'textarea' || typ === 'text' ? 'true' : 'false',
+          'aria-describedby': (hilfe ? id + '-hilfe ' : '') + id + '-fehler' }, attribute || {}));
+      var fehlerText = el('p', { class: 'feld-fehler', id: id + '-fehler', hidden: '' });
+      var box = el('div', { class: 'kasse-feld' }, [
+        el('label', { for: id, text: label }),
+        hilfe ? el('p', { class: 'feld-hilfe', id: id + '-hilfe', text: hilfe }) : null,
+        eingabe, fehlerText]);
+      felder[schluessel] = { eingabe: eingabe, fehlerText: fehlerText, box: box, label: label };
+      return box;
+    }
+
+    var feldBereich;
+    if (art === 'faq') {
+      feldBereich = el('div', null, [
+        el('div', { class: 'cms-felder-zwei' }, [feld('position', 'Position', 'Kleinere Zahlen stehen weiter oben (1 bis 999).', 'text', { inputmode: 'numeric', maxlength: '3' })]),
+        feld('frage', 'Frage', '5 bis 200 Zeichen.', 'text', { maxlength: '200' }),
+        feld('antwort', 'Antwort', 'Bis 1.000 Zeichen. Wird nur als Text gezeigt (kein HTML).', 'textarea', { maxlength: '1000' }),
+        feld('frage_einfach', 'Frage in Einfacher Sprache (freiwillig)', '', 'text', { maxlength: '200' }),
+        feld('antwort_einfach', 'Antwort in Einfacher Sprache (freiwillig)', 'Kurze Sätze, ein Gedanke je Satz.', 'textarea', { maxlength: '1000' })
+      ]);
+    } else {
+      feldBereich = el('div', null, [
+        feld('text', 'Text des Hinweises', '5 bis 160 Zeichen. Nur wahre Aussagen, keine Rabatte (der Demo-Shop hat keine).', 'text', { maxlength: '160' }),
+        feld('text_einfach', 'Text in Einfacher Sprache (freiwillig)', '', 'text', { maxlength: '160' }),
+        el('div', { class: 'cms-felder-zwei' }, [
+          feld('link_ziel', 'Link-Ziel (freiwillig)', 'Seite des Shops, z. B. produkte/rollerball_flow.html', 'text', { maxlength: '80' }),
+          feld('link_text', 'Linktext (freiwillig)', '2 bis 40 Zeichen, z. B. Zum Rollerball', 'text', { maxlength: '40' })
+        ]),
+        el('div', { class: 'cms-felder-zwei' }, [
+          feld('start_am', 'Beginn', '', 'datetime-local'),
+          feld('ende_am', 'Ende', '', 'datetime-local')
+        ])
+      ]);
+    }
+
+    function eingaben() {
+      var e = {};
+      Object.keys(felder).forEach(function (k) { e[k] = felder[k].eingabe.value; });
+      return e;
+    }
+    function felderFuellen() {
+      if (!stand) {
+        if (art === 'faq') felder.position.eingabe.value = '100';
+        return;
+      }
+      Object.keys(felder).forEach(function (k) {
+        var v = stand[k];
+        felder[k].eingabe.value = CMS_ZEIT.indexOf(k) >= 0 ? lokalWert(v) : (v === null || v === undefined ? '' : String(v));
+      });
+    }
+    function anzeigen() {
+      titel.textContent = neu ? (art === 'faq' ? 'Neuer FAQ-Eintrag (Entwurf)' : 'Neuer Hinweis (Entwurf)') : (art === 'faq' ? stand.frage : stand.text);
+      if (neu) { meta.textContent = 'Noch nicht gespeichert.'; }
+      else {
+        var teile = [stand.status === 'veroeffentlicht' ? 'Veröffentlicht' : 'Entwurf (im Shop nicht sichtbar)'];
+        if (art === 'faq') teile.push('Position ' + stand.position);
+        else teile.push(zeitraumText(stand));
+        teile.push('zuletzt geändert ' + zeitText(stand.geaendert_am));
+        meta.textContent = teile.join(' · ');
+      }
+      if (statusKnopf) statusKnopf.textContent = stand && stand.status === 'veroeffentlicht' ? 'Zurückziehen' : 'Veröffentlichen';
+    }
+    function warnungPruefen() {
+      if (art !== 'faq') return;
+      warnung.hidden = !CMS_VERSAND.test((felder.frage.eingabe.value || '') + ' ' + (felder.antwort.eingabe.value || ''));
+    }
+
+    function feldFehler(k, satz) {
+      var f = felder[k];
+      f.eingabe.setAttribute('aria-invalid', satz ? 'true' : 'false');
+      f.box.classList.toggle('ungueltig', !!satz);
+      f.fehlerText.hidden = !satz;
+      f.fehlerText.textContent = satz ? 'Fehler: ' + satz : '';
+    }
+    function fehlerZeigen(liste) {
+      var erste = {};
+      Object.keys(felder).forEach(function (k) { feldFehler(k, ''); });
+      liste.forEach(function (x) { if (!erste[x.schluessel]) { erste[x.schluessel] = true; feldFehler(x.schluessel, x.satz); } });
+      fehlerBox.textContent = '';
+      if (!liste.length) return;
+      fehlerBox.appendChild(el('p', { class: 'fehler-titel', text: liste.length === 1 ? 'Bitte prüfen Sie 1 Angabe.' : 'Bitte prüfen Sie ' + liste.length + ' Angaben.' }));
+      var ul = el('ul');
+      liste.forEach(function (x) {
+        var link = el('a', { href: '#' + felder[x.schluessel].eingabe.id, text: felder[x.schluessel].label + ': ' + x.satz });
+        link.addEventListener('click', function (ev) { ev.preventDefault(); felder[x.schluessel].eingabe.focus(); });
+        ul.appendChild(el('li', null, [link]));
+      });
+      fehlerBox.appendChild(ul);
+      felder[liste[0].schluessel].eingabe.focus();
+    }
+    function nichtGespeichert(satz) {
+      meldung.textContent = '';
+      fehlerBox.textContent = '';
+      fehlerBox.appendChild(el('p', { class: 'fehler-titel', text: satz || TEXT.nichtGespeichert }));
+      fehlerBox.focus();
+    }
+
+    /* Schaltflächen */
+    var speichern = el('button', { class: 'knopf', type: 'submit', text: neu ? 'Als Entwurf anlegen' : 'Speichern' });
+    var vorschauKnopf = el('button', { class: 'knopf hell', type: 'button', 'aria-expanded': 'false', 'aria-controls': idTeil + '-vorschau', text: 'Vorschau' });
+    var statusKnopf = neu ? null : el('button', { class: 'knopf hell', type: 'button' });
+    var loeschKnopf = neu ? null : el('button', { class: 'knopf hell', type: 'button', text: 'Löschen' });
+    var verwerfen = neu ? el('button', { class: 'knopf hell', type: 'button', text: 'Verwerfen' }) : null;
+    var vorschau = el('div', { class: 'cms-vorschau', id: idTeil + '-vorschau', hidden: '' });
+
+    var frageId = idTeil + '-loeschen-frage';
+    var ja = el('button', { class: 'knopf', type: 'button', text: 'Ja, endgültig löschen' });
+    var abbrechen = el('button', { class: 'knopf hell', type: 'button', text: 'Abbrechen' });
+    var frage = el('p', { class: 'statistik-frage', id: frageId, tabindex: '-1',
+      text: 'Diesen Eintrag wirklich löschen? Er verschwindet sofort aus dem Shop. Das lässt sich nicht rückgängig machen; die alte Fassung bleibt nur im Protokoll.' });
+    var rueckfrage = el('div', { class: 'statistik-rueckfrage', role: 'group', 'aria-labelledby': frageId, hidden: '' }, [
+      frage, el('p', { class: 'statistik-knoepfe' }, [ja, abbrechen])]);
+
+    var verlaufListe = el('div');
+    var verlauf = neu ? null : el('details', { class: 'cms-verlauf' }, [el('summary', { text: 'Verlauf' }), verlaufListe]);
+    var verlaufGeladen = false;
+    function verlaufLaden() {
+      if (!verlauf) return;
+      verlaufListe.textContent = '';
+      verlaufListe.appendChild(el('p', { class: 'konto-text', text: 'Verlauf wird geladen …' }));
+      cmsVerlauf(art, stand.id).then(function (liste) {
+        verlaufListe.textContent = '';
+        if (!liste) { verlaufListe.appendChild(el('p', { class: 'konto-text', text: 'Der Verlauf konnte nicht geladen werden.' })); return; }
+        if (!liste.length) { verlaufListe.appendChild(el('p', { class: 'konto-text', text: 'Noch keine Einträge im Protokoll.' })); return; }
+        verlaufListe.appendChild(el('ol', null, liste.map(function (p) {
+          return el('li', { text: zeitText(p.geaendert_am) + ' – ' + (CMS_AKTION[p.aktion] || '–') });
+        })));
+        verlaufGeladen = true;
+      });
+    }
+    if (verlauf) verlauf.addEventListener('toggle', function () { if (verlauf.open) verlaufLaden(); });
+    function verlaufAuffrischen() { if (verlauf && (verlauf.open || verlaufGeladen)) verlaufLaden(); }
+
+    var form = el('form', { class: 'admin-form', novalidate: '', 'aria-labelledby': titel.id }, [
+      fehlerBox, warnung, feldBereich,
+      el('p', { class: 'cms-knoepfe' }, [speichern, vorschauKnopf, statusKnopf, loeschKnopf, verwerfen]),
+      rueckfrage, meldung, vorschau
+    ]);
+    karte.appendChild(titel);
+    karte.appendChild(meta);
+    karte.appendChild(form);
+    if (verlauf) karte.appendChild(verlauf);
+
+    felderFuellen();
+    anzeigen();
+    warnungPruefen();
+    if (art === 'faq') { felder.frage.eingabe.addEventListener('input', warnungPruefen); felder.antwort.eingabe.addEventListener('input', warnungPruefen); }
+    Object.keys(felder).forEach(function (k) {
+      felder[k].eingabe.addEventListener('blur', function () {
+        if (felder[k].eingabe.getAttribute('aria-invalid') !== 'true') return;
+        var noch = cmsPruefen(art, eingaben()).fehler.filter(function (x) { return x.schluessel === k; });
+        if (!noch.length) feldFehler(k, '');
+      });
+    });
+
+    var laeuft = false;
+    function sperren(an) {
+      laeuft = an;
+      [speichern, vorschauKnopf, statusKnopf, loeschKnopf, verwerfen].forEach(function (k) { if (k) k.disabled = an; });
+      if (an) form.setAttribute('aria-busy', 'true'); else form.removeAttribute('aria-busy');
+    }
+    function unveraendert(werte) { return !!stand && zeileStimmt(stand, werte); }
+
+    /* Speichern bzw. Anlegen */
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();   /* nie abschicken: nichts in die URL */
+      if (laeuft) return;
+      meldung.textContent = '';
+      var p = cmsPruefen(art, eingaben());
+      fehlerZeigen(p.fehler);
+      if (p.fehler.length) return;
+      if (unveraendert(p.werte)) { meldung.textContent = 'Keine Änderung – es wurde nichts gespeichert.'; return; }
+      sperren(true);
+      meldung.textContent = neu ? 'Wird angelegt …' : 'Wird gespeichert …';
+      var arbeit = neu ? cmsAnlegen(art, Object.assign({}, p.werte, { status: 'entwurf' })) : cmsAendern(art, stand.id, p.werte);
+      arbeit.then(function (z) {
+        sperren(false);
+        if (!z) { felderFuellen(); warnungPruefen(); nichtGespeichert(); return; }
+        if (neu) {   /* neue Karte mit allen Schaltflächen an derselben Stelle */
+          var ersatz = cmsKarte(art, z, abschnitt);
+          karte.parentNode.replaceChild(ersatz.element, karte);
+          ersatz.melden('Angelegt als Entwurf. Im Shop ist er erst nach „Veröffentlichen“ sichtbar.');
+          ersatz.titelFokus();
+          abschnitt.zaehlen();
+          return;
+        }
+        stand = z;
+        felderFuellen();
+        anzeigen();
+        meldung.textContent = 'Gespeichert' + (stand.status === 'veroeffentlicht' ? ' – die Änderung ist im Shop sichtbar.' : ' (Entwurf, im Shop nicht sichtbar).');
+        verlaufAuffrischen();
+      });
+    });
+
+    /* Veröffentlichen / Zurückziehen – nur den Status ändern */
+    if (statusKnopf) statusKnopf.addEventListener('click', function () {
+      if (laeuft) return;
+      meldung.textContent = '';
+      var p = cmsPruefen(art, eingaben());
+      if (p.fehler.length || !unveraendert(p.werte)) {
+        nichtGespeichert('Bitte speichern Sie zuerst Ihre Änderungen (oder laden Sie die Seite neu). Erst dann können Sie veröffentlichen oder zurückziehen.');
+        return;
+      }
+      var ziel = stand.status === 'veroeffentlicht' ? 'entwurf' : 'veroeffentlicht';
+      sperren(true);
+      meldung.textContent = ziel === 'veroeffentlicht' ? 'Wird veröffentlicht …' : 'Wird zurückgezogen …';
+      cmsAendern(art, stand.id, { status: ziel }).then(function (z) {
+        sperren(false);
+        if (!z) { nichtGespeichert(); return; }
+        stand = z;
+        anzeigen();
+        meldung.textContent = ziel === 'veroeffentlicht'
+          ? (art === 'banner' ? 'Veröffentlicht. Der Hinweis erscheint auf der Startseite, solange sein Zeitraum läuft.' : 'Veröffentlicht – der Eintrag ist jetzt auf „Fragen und Antworten“ sichtbar.')
+          : 'Zurückgezogen – der Eintrag ist wieder ein Entwurf und im Shop nicht mehr sichtbar.';
+        statusKnopf.focus();
+        verlaufAuffrischen();
+      });
+    });
+
+    /* Vorschau mit den aktuellen Eingaben (auch ungespeichert) */
+    vorschauKnopf.addEventListener('click', function () {
+      var offen = vorschau.hidden;
+      vorschau.hidden = !offen;
+      vorschauKnopf.setAttribute('aria-expanded', offen ? 'true' : 'false');
+      vorschauKnopf.textContent = offen ? 'Vorschau schließen' : 'Vorschau';
+      if (!offen) return;
+      var e = eingaben();
+      vorschau.textContent = '';
+      vorschau.appendChild(el('p', { class: 'cms-vorschau-titel', text: 'Vorschau (aktuelle Eingaben, so wie im Shop – Inhalte erscheinen nur als Text)' }));
+      if (art === 'faq') {
+        vorschau.appendChild(vorschauFaq(leerZuNull(e.frage), leerZuNull(e.antwort)));
+        if (leerZuNull(e.frage_einfach) || leerZuNull(e.antwort_einfach)) {
+          vorschau.appendChild(el('p', { class: 'cms-vorschau-titel cms-vorschau-einfach', text: 'Einfache Sprache' }));
+          vorschau.appendChild(vorschauFaq(leerZuNull(e.frage_einfach) || leerZuNull(e.frage), leerZuNull(e.antwort_einfach) || leerZuNull(e.antwort)));
+        }
+      } else {
+        vorschau.appendChild(vorschauBanner(leerZuNull(e.text), leerZuNull(e.link_ziel) ? leerZuNull(e.link_text) : null));
+        if (leerZuNull(e.text_einfach)) {
+          vorschau.appendChild(el('p', { class: 'cms-vorschau-titel cms-vorschau-einfach', text: 'Einfache Sprache' }));
+          vorschau.appendChild(vorschauBanner(leerZuNull(e.text_einfach), leerZuNull(e.link_ziel) ? leerZuNull(e.link_text) : null));
+        }
+      }
+    });
+
+    /* Löschen in zwei Schritten */
+    function rueckfrageZeigen(an) {
+      rueckfrage.hidden = !an;
+      if (loeschKnopf) loeschKnopf.hidden = an;
+    }
+    if (loeschKnopf) loeschKnopf.addEventListener('click', function () {
+      meldung.textContent = '';
+      rueckfrageZeigen(true);
+      frage.focus();
+    });
+    abbrechen.addEventListener('click', function () {
+      rueckfrageZeigen(false);
+      meldung.textContent = 'Abgebrochen – es wurde nichts gelöscht.';
+      loeschKnopf.focus();
+    });
+    ja.addEventListener('click', function () {
+      ja.disabled = true;
+      abbrechen.disabled = true;
+      meldung.textContent = 'Wird gelöscht …';
+      cmsLoeschen(art, stand.id).then(function (ok) {
+        ja.disabled = false;
+        abbrechen.disabled = false;
+        rueckfrageZeigen(false);
+        if (!ok) { nichtGespeichert('Der Eintrag wurde nicht gelöscht. Bitte laden Sie die Seite neu und versuchen Sie es noch einmal.'); return; }
+        karte.remove();
+        abschnitt.geloescht(art === 'faq' ? stand.frage : stand.text);
+      });
+    });
+
+    if (verwerfen) verwerfen.addEventListener('click', function () {
+      karte.remove();
+      abschnitt.geloescht(null);
+    });
+
+    return {
+      element: karte,
+      melden: function (t) { meldung.textContent = t; },
+      titelFokus: function () { titel.focus(); },
+      ersterFeldFokus: function () { felder[art === 'faq' ? 'frage' : 'text'].eingabe.focus(); }
+    };
+  }
+
+  function cmsAbschnitt(art) {
+    var titelId = 'admin-titel-' + art;
+    var ueberschrift = el('h2', { id: titelId, tabindex: '-1', text: art === 'faq' ? 'Fragen und Antworten' : 'Aktionsbanner (Startseite)' });
+    var ladeStatus = el('p', { class: 'wk-status', role: 'status' });
+    var liste = el('ul', { class: 'admin-liste' });
+    var neuKnopf = el('button', { class: 'knopf hell', type: 'button', text: art === 'faq' ? 'Neuer FAQ-Eintrag' : 'Neuer Hinweis' });
+    var abschnitt = {
+      zaehlen: function () {
+        var n = liste.querySelectorAll(':scope > li').length;
+        ueberschrift.textContent = (art === 'faq' ? 'Fragen und Antworten' : 'Aktionsbanner (Startseite)') + ' (' + n + ')';
+      },
+      geloescht: function (name) {
+        abschnitt.zaehlen();
+        ladeStatus.textContent = name ? 'Gelöscht: ' + name : 'Neuer Eintrag verworfen – es wurde nichts gespeichert.';
+        ueberschrift.focus();
+      }
+    };
+    neuKnopf.addEventListener('click', function () {
+      ladeStatus.textContent = '';
+      var k = cmsKarte(art, null, abschnitt);
+      liste.insertBefore(k.element, liste.firstChild);
+      k.ersterFeldFokus();
+    });
+    function laden() {
+      ladeStatus.textContent = 'Wird geladen …';
+      var abfrage = db.from(CMS_TABELLE[art]).select(CMS_FELDER[art]);
+      abfrage = art === 'faq' ? abfrage.order('position').order('id') : abfrage.order('start_am', { ascending: false }).order('id', { ascending: false });
+      mitWartezeit(abfrage.limit(200))
+        .then(function (r) { return !r.error && Array.isArray(r.data) ? r.data : null; }, function () { return null; })
+        .then(function (zeilen) {
+          liste.textContent = '';
+          if (!zeilen) { ladeStatus.textContent = 'Die Inhalte konnten nicht geladen werden. Wurde supabase/cms.sql schon ausgeführt?'; return; }
+          zeilen.filter(function (z) { return z && Number.isInteger(z.id) && (z.status === 'entwurf' || z.status === 'veroeffentlicht'); })
+            .forEach(function (z) { liste.appendChild(cmsKarte(art, z, abschnitt).element); });
+          abschnitt.zaehlen();
+          ladeStatus.textContent = liste.children.length ? '' : (art === 'faq' ? 'Noch keine Einträge – die Seite zeigt den Text aus dem HTML.' : 'Noch keine Hinweise.');
+        });
+    }
+    return {
+      element: el('section', { class: 'konto-abschnitt', 'aria-labelledby': titelId }, [
+        ueberschrift,
+        el('p', { class: 'konto-text', text: art === 'faq'
+          ? 'Einträge der Seite „Fragen und Antworten“. Sichtbar sind nur veröffentlichte, sortiert nach Position. Ohne Datenbank zeigt die Seite den Text aus dem HTML.'
+          : 'Ein Hinweis über dem Startbereich der Startseite, nur in seinem Zeitraum. Laufen mehrere, erscheint der mit dem spätesten Beginn.' }),
+        el('p', { class: 'cms-neu' }, [neuKnopf]),
+        ladeStatus,
+        liste
+      ]),
+      laden: laden
+    };
+  }
+
+  function inhalteBereich() {
+    var banner = cmsAbschnitt('banner');
+    var faq = cmsAbschnitt('faq');
+    return {
+      element: el('div', null, [
+        el('p', { class: 'konto-text', text: 'Neue Einträge sind Entwürfe. Kundinnen und Kunden sehen sie erst nach „Veröffentlichen“. Jede Änderung wird mit Zeitpunkt, alter Fassung und Ihrer Konto-ID protokolliert (Verlauf, 12 Monate).' }),
+        banner.element,
+        faq.element
+      ]),
+      laden: function () { banner.laden(); faq.laden(); }
+    };
+  }
+
+  /* ---------- Reiter: Produkte · Kundenkonten · Statistik · Chatbot · Inhalte ---------- */
   function reiterAufbauen(tafeln) {
     var liste = el('div', { class: 'admin-reiter', role: 'tablist', 'aria-label': 'Bereiche der Verwaltung' });
     var knoepfe = tafeln.map(function (t, i) {
@@ -1013,12 +1516,14 @@
         });
         var statistik = statistikBereich();
         var chatbot = chatbotBereich();
+        var inhalte = inhalteBereich();
         bereich.textContent = '';
         bereich.appendChild(reiterAufbauen([
           { id: 'produkte', titel: 'Produkte', inhalt: produkteZeigen(gueltig) },
           { id: 'kunden', titel: 'Kundenkonten', inhalt: kundenZeigen(kunden.data) },
           { id: 'statistik', titel: 'Statistik', inhalt: statistik.element, beimOeffnen: statistik.laden },
-          { id: 'chatbot', titel: 'Chatbot', inhalt: chatbot.element, beimOeffnen: chatbot.laden }
+          { id: 'chatbot', titel: 'Chatbot', inhalt: chatbot.element, beimOeffnen: chatbot.laden },
+          { id: 'inhalte', titel: 'Inhalte', inhalt: inhalte.element, beimOeffnen: inhalte.laden }
         ]));
         status.textContent = '';
       });

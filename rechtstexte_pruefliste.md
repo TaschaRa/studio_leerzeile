@@ -43,6 +43,15 @@ Jeweils am **Desktop** und bei **320 px** Breite. Ergebnis: ✅ bestanden · ❌
 | 4.4 | Registrieren mit Einfacher Sprache | Satz lautet „Was wir mit Ihren Daten machen, steht in der Datenschutzerklärung.“, Link bleibt | ✅ 12.12.2026, localhost, bestanden |
 | 4.5 | Konsole auf allen geprüften Seiten | keine Fehler | ✅ 12.12.2026, localhost, bestanden |
 
+## 5. Mini-CMS (Tag 56, Stand 14.12.2026)
+| Nr. | Prüfung | Erwartung | Ergebnis |
+|---|---|---|---|
+| 5.1 | `datenschutz.html`: „Stand“ | „Stand: 14. Dezember 2026“ | ✅ 14.12.2026, localhost, bestanden |
+| 5.2 | Abschnitt „Datenbank und Server (Supabase)“ | nennt die Inhalte der Seite „Fragen und Antworten“, die Hinweise der Startseite und ihr Änderungsprotokoll | ✅ 14.12.2026, localhost, bestanden |
+| 5.3 | Abschnitt „Kundenkonto und Anmeldung“, Punkt „Änderungen durch den Admin“ | Zeitpunkt, Art, vorherige Fassung, Konto-ID des Admins; Zweck, Art. 6 Abs. 1 lit. f DSGVO, nur der Admin liest, 12 Monate, automatisch gelöscht | ✅ 14.12.2026, localhost, bestanden |
+| 5.4 | Einfache Sprache an | „Änderungen durch den Admin“ wechselt in die einfache Fassung | ✅ 14.12.2026, localhost, bestanden |
+| 5.5 | Abgleich mit `supabase/cms.sql` | Zeitauftrag `cms_protokoll_nach_12_monaten_loeschen` löscht nach 12 Monaten; kein neuer Browser-Speicher, kein neuer Dienst | ✅ 14.12.2026, localhost, bestanden |
+
 ## Offene Punkte für einen echten Betrieb
 - Platzhalter in eckigen Klammern ausfüllen (Verantwortlicher, Datenschutzbeauftragter, Aufsichtsbehörde, Impressum).
 - Aufbewahrungsfrist des Anmeldeprotokolls (`auth.audit_log_entries`) festlegen und in `#konto` eintragen.

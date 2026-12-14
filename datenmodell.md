@@ -1,6 +1,6 @@
 # Datenmodell studio.leerzeile
 
-Stand: 02.12.2026 · Demo-Shop der KI-Manager-Weiterbildung: **alle Produkte, Preise, Personen und Adressen sind erfunden.**
+Stand: 02.12.2026, ergänzt 14.12.2026 (Mini-CMS, Tag 56) · Demo-Shop der KI-Manager-Weiterbildung: **alle Produkte, Preise, Personen und Adressen sind erfunden.**
 Grundlage: das vereinbarte Datenmodell und `daten/import/produkte.json` (gleiche Artikelnummern). Diese Datei ist der Bauplan für die Datenbank; Änderungen am Datenmodell kommen **zuerst hierher**.
 
 **Konventionen**
@@ -195,6 +195,61 @@ Festgelegt am 2026-12-10 (Tag 54). Eine Zeile = eine Anfrage aus dem Kontaktform
 - **Löschen:** Ein täglicher Zeitauftrag löscht erledigte Anfragen, deren `erledigt_am` älter als 30 Tage ist. Offene Anfragen bleiben, bis der Admin sie erledigt.
 - **Antwortvorschlag (Admin):** Für einen Vorschlag schickt die Funktion nur `anliegen` an Claude, E-Mail, Telefon und IBAN darin ersetzt; Name und E-Mail-Adresse gehen nicht mit. Gesendet wird nichts.
 
+### faq_eintraege – Fragen und Antworten (Mini-CMS)
+Festgelegt am 2026-12-14 (Tag 56). Eine Zeile = ein Eintrag der Seite „Fragen und Antworten“. Pflegt nur der Admin im Reiter „Inhalte“; die Seite `faq.html` zeigt die veröffentlichten Einträge (ohne Datenbank bleibt der Text im HTML).
+
+| Spalte | Datentyp | Regel | Beispielwert |
+|---|---|---|---|
+| id | bigint | Primärschlüssel; fortlaufend | 1 |
+| position | smallint | Pflicht; 1 bis 999, kleinere zuerst; Standard 100 | 10 |
+| frage | text | Pflicht; 5 bis 200 Zeichen | Was kostet der Versand? |
+| antwort | text | Pflicht; 1 bis 1.000 Zeichen | Der Versand kostet 4,90 €. … |
+| frage_einfach | text | optional; Einfache Sprache, 5 bis 200 Zeichen | Was kostet der Versand? |
+| antwort_einfach | text | optional; Einfache Sprache, 1 bis 1.000 Zeichen | Der Versand kostet 4,90 €. … |
+| status | text | Pflicht; `entwurf` oder `veroeffentlicht`; Standard `entwurf` | veroeffentlicht |
+| erstellt_am | timestamptz | Pflicht; setzt die Datenbank | 2026-12-14 10:00:00+01 |
+| geaendert_am | timestamptz | Pflicht; setzt die Datenbank bei jeder Änderung | 2026-12-14 10:05:00+01 |
+| veroeffentlicht_am | timestamptz | optional; setzt die Datenbank beim Veröffentlichen, leer im Entwurf | 2026-12-14 10:05:00+01 |
+
+- **Versand, Lieferzeit, Rückgabe, Steuer:** Diese Angaben müssen im ganzen Shop gleich sein (der Warenkorb rechnet fest mit 4,90 € und „ab 50 € versandkostenfrei“). Die Admin-Seite zeigt bei solchen Einträgen einen Warnhinweis; die Datenbank prüft den Inhalt nicht.
+- **Startdaten:** die 9 Einträge aus `faq.html` (wortgleich, mit Einfacher Sprache), nur wenn die Tabelle leer ist.
+
+### aktionsbanner – Hinweis mit Zeitraum auf der Startseite (Mini-CMS)
+Festgelegt am 2026-12-14 (Tag 56). Eine Zeile = ein Hinweis, der nur in seinem Zeitraum über dem Startbereich der Startseite erscheint. Gleichzeitig wird höchstens einer gezeigt (der mit dem spätesten Start). Nur wahre Aussagen, keine Rabatte (der Shop hat keine).
+
+| Spalte | Datentyp | Regel | Beispielwert |
+|---|---|---|---|
+| id | bigint | Primärschlüssel; fortlaufend | 1 |
+| text | text | Pflicht; 5 bis 160 Zeichen | Neu im Sortiment: Notizbuch A5 „Gedankenraum“ in Salbeigrün. |
+| text_einfach | text | optional; Einfache Sprache, 5 bis 160 Zeichen | Neu: ein grünes Notizbuch. |
+| link_ziel | text | optional; nur Seiten des Shops: `<name>.html`, `produkte/<name>.html` oder `kategorie.html?id=SCH|NP|OA|SG` | produkte/notizbuch_a5_gedankenraum.html |
+| link_text | text | optional; 2 bis 40 Zeichen; Pflicht, wenn `link_ziel` gesetzt ist (beide oder keines) | Zum Notizbuch |
+| start_am | timestamptz | Pflicht; Beginn | 2026-12-15 00:00:00+01 |
+| ende_am | timestamptz | Pflicht; nach `start_am` | 2026-12-31 23:59:00+01 |
+| status | text | Pflicht; `entwurf` oder `veroeffentlicht`; Standard `entwurf` | veroeffentlicht |
+| erstellt_am | timestamptz | Pflicht; setzt die Datenbank | 2026-12-14 10:00:00+01 |
+| geaendert_am | timestamptz | Pflicht; setzt die Datenbank bei jeder Änderung | 2026-12-14 10:05:00+01 |
+| veroeffentlicht_am | timestamptz | optional; setzt die Datenbank beim Veröffentlichen | 2026-12-14 10:05:00+01 |
+
+- Sichtbar für Besucher nur, wenn `status = 'veroeffentlicht'` **und** jetzt zwischen `start_am` und `ende_am` liegt (Regel in der Datenbank). Keine Startdaten.
+
+### cms_protokoll – Änderungsprotokoll des Mini-CMS
+Festgelegt am 2026-12-14 (Tag 56). Eine Zeile = eine Änderung an `faq_eintraege` oder `aktionsbanner`. Schreibt nur ein Trigger der Datenbank; der Admin liest es im Reiter „Inhalte“ („Verlauf“).
+
+| Spalte | Datentyp | Regel | Beispielwert |
+|---|---|---|---|
+| id | bigint | Primärschlüssel; fortlaufend | 1 |
+| inhaltsart | text | Pflicht; `faq` oder `banner` | faq |
+| eintrag_id | bigint | Pflicht; `id` des Eintrags (ohne Fremdschlüssel, damit das Protokoll gelöschte Einträge überdauert) | 2 |
+| aktion | text | Pflicht; `anlegen`, `aendern`, `veroeffentlichen`, `zurueckziehen` oder `loeschen` | veroeffentlichen |
+| alte_fassung | jsonb | optional; die ganze Zeile **vor** der Änderung (leer bei `anlegen`) | {"frage": "…", "status": "entwurf", …} |
+| geaendert_von | uuid | optional; Konto-ID der Person (`auth.uid()`), leer bei Änderungen im SQL Editor | 9f1c…-…-… |
+| geaendert_am | timestamptz | Pflicht; setzt die Datenbank | 2026-12-14 10:05:00+01 |
+
+- **Personenbezug:** `geaendert_von` ist die Konto-ID des Admins (steht in der Datenschutzerklärung). Keine Namen, keine E-Mail-Adressen.
+- **Aktion bestimmen:** neue Zeile = `anlegen`; gelöschte Zeile = `loeschen`; Status wechselt auf `veroeffentlicht` = `veroeffentlichen`, zurück auf `entwurf` = `zurueckziehen`; sonst `aendern`. Ein Speichern ohne inhaltliche Änderung wird nicht protokolliert.
+- **Löschen:** ein täglicher Zeitauftrag löscht Zeilen, die älter als 12 Monate sind.
+
 ## 2. Schlüssel
 
 ### Primärschlüssel
@@ -210,6 +265,9 @@ Festgelegt am 2026-12-10 (Tag 54). Eine Zeile = eine Anfrage aus dem Kontaktform
 | chat_protokoll | id | fortlaufende Zahl |
 | chatbot_einstellungen | id | feste Zahl 1 (nur eine Zeile) |
 | kontaktanfragen | id | fortlaufende Zahl |
+| faq_eintraege | id | fortlaufende Zahl |
+| aktionsbanner | id | fortlaufende Zahl |
+| cms_protokoll | id | fortlaufende Zahl |
 
 ### Fremdschlüssel und Verhalten beim Löschen
 | Fremdschlüssel | zeigt auf | beim Löschen | Begründung |
@@ -222,7 +280,7 @@ Festgelegt am 2026-12-10 (Tag 54). Eine Zeile = eine Anfrage aus dem Kontaktform
 | order_items.sku | product_variants.sku | **verhindern** (`restrict`) | Was einmal bestellt wurde, muss nachvollziehbar bleiben. |
 
 **Leeren** (`set null`) wird bewusst nirgends genutzt: Alle Fremdschlüssel sind Pflichtfelder. **Mitlöschen** gibt es nur zweimal: Positionen mit ihrer Bestellung und das Profil mit seinem Login-Konto.
-`events`, `chat_protokoll`, `chatbot_einstellungen` und `kontaktanfragen` haben **keine** Fremdschlüssel (siehe oben).
+`events`, `chat_protokoll`, `chatbot_einstellungen`, `kontaktanfragen`, `faq_eintraege`, `aktionsbanner` und `cms_protokoll` haben **keine** Fremdschlüssel (siehe oben).
 
 Weitere eindeutige Regeln: `categories.slug`, `products.slug`, `product_variants (product_id, color)`, `order_items (order_id, sku)`.
 
@@ -356,9 +414,43 @@ erDiagram
         text status
         timestamptz erledigt_am
     }
+    faq_eintraege {
+        bigint id PK
+        smallint position
+        text frage
+        text antwort
+        text frage_einfach
+        text antwort_einfach
+        text status
+        timestamptz erstellt_am
+        timestamptz geaendert_am
+        timestamptz veroeffentlicht_am
+    }
+    aktionsbanner {
+        bigint id PK
+        text text
+        text text_einfach
+        text link_ziel
+        text link_text
+        timestamptz start_am
+        timestamptz ende_am
+        text status
+        timestamptz erstellt_am
+        timestamptz geaendert_am
+        timestamptz veroeffentlicht_am
+    }
+    cms_protokoll {
+        bigint id PK
+        text inhaltsart
+        bigint eintrag_id
+        text aktion
+        jsonb alte_fassung
+        uuid geaendert_von
+        timestamptz geaendert_am
+    }
 ```
 
-`login_konto` steht für das Konto beim Login-Dienst (keine eigene Tabelle des Shops). `events`, `chat_protokoll`, `chatbot_einstellungen` und `kontaktanfragen` haben bewusst keine Linie.
+`login_konto` steht für das Konto beim Login-Dienst (keine eigene Tabelle des Shops). `events`, `chat_protokoll`, `chatbot_einstellungen`, `kontaktanfragen`, `faq_eintraege`, `aktionsbanner` und `cms_protokoll` haben bewusst keine Linie.
 
 **Lesung jeder Linie in beide Richtungen**
 - **categories – products:** Eine Kategorie enthält null bis viele Produkte. Ein Produkt gehört zu genau einer Kategorie.
@@ -385,6 +477,9 @@ Nach Folie 45 der Tag-47-Präsentation („Wer darf was“), ergänzt um `catego
 | chat_protokoll | – | – | nur die Zahlen-Spalten lesen (nicht `frage`, `antwort`); anlegen nur die Edge Function `chat` |
 | chatbot_einstellungen | – | – | lesen; ändern nur `modell` |
 | kontaktanfragen | – (anlegen nur über die Edge Function `chat`) | – (ebenso) | lesen; ändern nur `status` |
+| faq_eintraege | veröffentlichte lesen | veröffentlichte lesen | alle lesen, anlegen, ändern, veröffentlichen, zurückziehen, löschen |
+| aktionsbanner | veröffentlichte im Zeitraum lesen | veröffentlichte im Zeitraum lesen | alle lesen, anlegen, ändern, veröffentlichen, zurückziehen, löschen |
+| cms_protokoll | – | – | lesen; schreiben nur der Trigger, ändern und löschen niemand (nur der Zeitauftrag nach 12 Monaten) |
 
 > Versteckt ist nicht geschützt: Der Schlüssel zur Datenbank steht öffentlich im Code der Seite. Schützen können nur Regeln in der Datenbank; die werden ab morgen eingerichtet.
 
@@ -394,11 +489,13 @@ Nach Folie 45 der Tag-47-Präsentation („Wer darf was“), ergänzt um `catego
 
 Anmerkungen: `categories` hat keine Spalte `active`; Kategorien sind immer lesbar. Löschen ist für Shop-Daten in keiner Rolle vorgesehen: Niemand löscht Produkte oder Varianten, sie werden nur auf `active = false` gesetzt. Ist ein Produkt ausgeblendet, sind auch seine Varianten (SKU, Farbe, Bestand) für Besucher und Kunden nicht mehr sichtbar; der Admin sieht weiterhin alles.
 
-**Entscheidung (Statistik, `events`):** Besucher und Kunden dürfen nur anlegen, nie lesen, ändern oder löschen. Der Admin darf lesen und löschen (z. B. Testdaten), aber nicht anlegen: Wer als Admin angemeldet ist, sendet keine Ereignisse. Ändern darf niemand. Zusätzlich löscht ein täglicher Zeitauftrag alles, was älter als 30 Tage ist. `events` ist die einzige Tabelle, in der gelöscht wird.
+**Entscheidung (Statistik, `events`):** Besucher und Kunden dürfen nur anlegen, nie lesen, ändern oder löschen. Der Admin darf lesen und löschen (z. B. Testdaten), aber nicht anlegen: Wer als Admin angemeldet ist, sendet keine Ereignisse. Ändern darf niemand. Zusätzlich löscht ein täglicher Zeitauftrag alles, was älter als 30 Tage ist. `events` ist die einzige Tabelle, in der gelöscht wird (seit Tag 56 außerdem FAQ-Einträge und Aktionsbanner, siehe Entscheidung Mini-CMS).
 
 **Entscheidung (Chatbot, 2026-12-09):** `chat_protokoll` hat Zeilenrechte, aber **keine** Regeln: Besucher, Kunden und Admin können über die Website nichts lesen, anlegen, ändern oder löschen. Nur die Edge Function `chat` legt Zeilen an und zählt sie (Stundengrenze), mit ihrem eingebauten Dienstschlüssel, der in keiner Datei steht. Gelesen wird nur im Supabase-Dashboard. **Geändert am 2026-12-10 (Tag 54):** Der Admin darf jetzt die Zahlen-Spalten lesen (Regel mit `is_admin()`, Spaltenrecht ohne `frage` und `antwort`) – für das Kosten-Dashboard. `chatbot_einstellungen` lesen und ändern (nur `modell`) darf nur der Admin; die Funktion liest den Wert mit ihrem Dienstschlüssel. Niemand legt dort Zeilen an oder löscht sie.
 
 **Entscheidung (Kontaktformular, 2026-12-10):** `kontaktanfragen` legt nur die Edge Function `chat` an (mit ihrem Dienstschlüssel, nach Prüfung von Eingabe und Grenzen). Besucher und Kunden dürfen nichts, auch nicht die eigene Anfrage lesen. Der Admin liest alle und ändert nur `status`; `erledigt_am` setzt ein Trigger. Gelöscht wird nur durch den Zeitauftrag (erledigt und älter als 30 Tage).
+
+**Entscheidung (Mini-CMS, 2026-12-14, Tag 56):** FAQ und Aktionsbanner pflegt der Admin über die Website; Besucher und Kunden lesen nur Veröffentlichtes (der Banner nur in seinem Zeitraum). Versand, Lieferzeit und Rückgabe stehen bewusst **nicht** als eigene Inhalte im CMS, weil der Warenkorb fest damit rechnet. Jede Änderung schreibt ein Trigger mit alter Fassung und Konto-ID in `cms_protokoll`; das darf nur der Admin lesen, ändern und löschen darf es niemand über die Website. Die Edge Function `chat` liest die FAQ (noch) nicht – das wäre ein späterer Schritt mit neuer Anweisungsversion.
 
 ## 5. Beispieldaten
 
@@ -544,16 +641,19 @@ Das SQL liegt im Ordner `supabase/` und wird im SQL Editor von Supabase ausgefü
 
 6. `supabase/chat_protokoll_anonymisieren.sql` – einmalig für bestehende Projekte (Tag 55): Spalte `anonymisiert_am` anlegen und den Zeitauftrag in `chat_protokoll` auf „nach 30 Tagen vom Gespräch lösen“ umstellen; mehrfach ausführbar. Neue Projekte brauchen sie nicht (steht auch in `chatbot.sql`).
 
-Die Dateien 1, 2, 4 und 5 dürfen mehrfach laufen und löschen keine Tabellen; `statistik.sql` löscht nur Ereignisse, die älter als 30 Tage sind (über den Zeitauftrag). Der Seed legt nur fehlende Zeilen an; Änderungen des Admins bleiben erhalten. Er scheitert auch dann nicht, wenn der Admin vorher etwas von Hand angelegt hat (`on conflict do nothing` ohne Spaltenangabe). Im Seed stehen keine Kunden, Bestellungen oder Passwörter.
+7. `supabase/cms.sql` – Mini-CMS (Tag 56): Tabellen `faq_eintraege` (mit den 9 Startfragen, nur wenn leer), `aktionsbanner` und `cms_protokoll` mit Prüfregeln, Rechten, Zeilenregeln, Triggern (Zeitstempel, Protokoll) und einem Zeitauftrag (Protokoll nach 12 Monaten löschen); braucht `is_admin()` aus `schema.sql`; ändert keine bestehende Tabelle, Regel oder keinen bestehenden Zeitauftrag. Gegenprobe: `supabase/cms_gegenprobe.sql` (nur lesen bzw. in `begin … rollback`).
+
+Die Dateien 1, 2, 4, 5 und 7 dürfen mehrfach laufen und löschen keine Tabellen; `statistik.sql` löscht nur Ereignisse, die älter als 30 Tage sind (über den Zeitauftrag). Der Seed legt nur fehlende Zeilen an; Änderungen des Admins bleiben erhalten. Er scheitert auch dann nicht, wenn der Admin vorher etwas von Hand angelegt hat (`on conflict do nothing` ohne Spaltenangabe). Im Seed stehen keine Kunden, Bestellungen oder Passwörter.
 
 **Wichtig:** Spätere Änderungen in `daten/import/produkte.json` (z. B. neue Preise, Texte oder Bestände) kommen **nicht** über den Seed in die Datenbank, weil er vorhandene Zeilen nie überschreibt. Solche Änderungen pflegt der Admin direkt in der Datenbank.
 
 - **Profil beim Registrieren:** Ein Trigger auf dem Login-Konto (`auth.users`) legt automatisch eine Zeile in `profiles` an. Vor- und Nachname kommen aus den Registrierungsangaben (`raw_user_meta_data`) unter den Schlüsseln **`first_name`** und **`last_name`**; die Registrierung im Shop nutzt später genau diese Schlüssel. Zu lange Namen kürzt der Trigger auf 100 Zeichen. Fehlt ein Name, bleibt das Feld leer – keine Registrierung scheitert am Trigger. Die Rolle ist immer `kunde`.
 - **Admin-Prüfung:** Die Funktion `is_admin()` sieht in `profiles` nach, ob die angemeldete Person die Rolle `admin` hat. Nur angemeldete Personen (`authenticated`) dürfen sie ausführen; alle Admin-Regeln gelten nur für `authenticated`. Besucher bekommen so 0 Zeilen statt einer Fehlermeldung.
 - **Zeilenrechte (RLS):** auf allen Tabellen eingeschaltet. Was nicht ausdrücklich erlaubt ist, ist verboten.
-- **Rechte per `grant`:** Neue Tabellen sind nicht automatisch freigegeben. Das SQL nimmt zuerst alle Rechte zurück und vergibt dann nur die aus Abschnitt 4. Auch auf den Zählern der Bestell- und Positionsnummern werden alle Rechte für Besucher und Angemeldete ausdrücklich zurückgenommen. Beim eigenen Profil dürfen nur die Spalten `first_name`, `last_name`, `street`, `city` und `postal_code` geändert werden; Ändern ist nur erlaubt, wenn die Zeile vorher **und** nachher die eigene ist. Ein Recht zum Löschen gibt es für niemanden – einzige Ausnahme: der Admin bei `events`.
+- **Rechte per `grant`:** Neue Tabellen sind nicht automatisch freigegeben. Das SQL nimmt zuerst alle Rechte zurück und vergibt dann nur die aus Abschnitt 4. Auch auf den Zählern der Bestell- und Positionsnummern werden alle Rechte für Besucher und Angemeldete ausdrücklich zurückgenommen. Beim eigenen Profil dürfen nur die Spalten `first_name`, `last_name`, `street`, `city` und `postal_code` geändert werden; Ändern ist nur erlaubt, wenn die Zeile vorher **und** nachher die eigene ist. Ein Recht zum Löschen gibt es für niemanden – Ausnahmen: der Admin bei `events` und (seit Tag 56) bei `faq_eintraege` und `aktionsbanner`.
 - **Statistik (`events`):** Besucher und Angemeldete bekommen nur das Recht `insert` auf die Spalten `event`, `session_id`, `page`, `item_id`, `item_variant`, `quantity`, `value_cents`, `transaction_id` (nicht `id`, nicht `occurred_at`). Die Zeilenregel zum Anlegen prüft die Werte (Ereignisname, Pfad, Pflichtfelder je Ereignis) und lehnt angemeldete Admins ab. Lesen und Löschen nur mit `is_admin()`; kein Recht `update`. Die Auswertungen (Tageszahlen, Trichter, je Produkt, Ausstiegsseiten) sind Ansichten mit `security_invoker`, damit die Zeilenrechte auch dort gelten. Ein täglicher Zeitauftrag (`pg_cron`) löscht Ereignisse, die älter als 30 Tage sind.
 - **Chatbot (`chat_protokoll`, `chatbot_einstellungen`):** Beim Protokoll werden alle Rechte für Besucher und Angemeldete zurückgenommen, es gibt keine Regeln; nur die Rolle der Edge Function (`service_role`) darf anlegen und lesen. Bei der Einstellung bekommen Angemeldete `select` und `update` nur auf die Spalte `modell`, die Regeln lassen nur `is_admin()` durch; `geaendert_am` setzt ein Trigger. Ein täglicher Zeitauftrag (`pg_cron`) leert `frage` und `antwort` nach 30 Tagen. Seit Tag 54 bekommen Angemeldete `select` nur auf die Zahlen-Spalten des Protokolls, die Regel lässt nur `is_admin()` durch; die vier Auswertungs-Ansichten laufen mit `security_invoker`.
+- **Mini-CMS (`faq_eintraege`, `aktionsbanner`, `cms_protokoll`):** Besucher und Angemeldete bekommen `select` auf FAQ und Banner; die Regel für alle (`to anon, authenticated`) lässt nur Veröffentlichtes durch (Banner nur im Zeitraum). Angemeldete bekommen zusätzlich `insert`, `update` (nur die Inhaltsspalten und `status`) und `delete`; die Regeln dafür und eine zweite Leseregel für alles gelten nur `to authenticated` mit `is_admin()`. Zeitstempel setzen Trigger. Das Protokoll schreibt ein Trigger mit `security definer`; Angemeldete bekommen nur `select`, die Regel lässt nur `is_admin()` durch. Täglicher Zeitauftrag: Protokollzeilen nach 12 Monaten löschen.
 - **Kontaktanfragen:** Alle Rechte für Besucher und Angemeldete zurückgenommen; `service_role` darf anlegen und lesen (Grenzen zählen). Angemeldete bekommen `select` und `update (status)`, die Regeln lassen nur `is_admin()` durch. Ein Trigger setzt `erledigt_am`; ein täglicher Zeitauftrag löscht erledigte Anfragen nach 30 Tagen.
 
 ## 8. Offene Fragen

@@ -793,3 +793,51 @@ section{padding:clamp(60px,9vw,130px) 0;}
   .nachweisliste li{grid-template-columns:1fr;gap:10px;}
   .nachweisliste img{width:120px;height:90px;}
 }
+
+/* Mini-CMS (Tag 56): Aktionsbanner auf der Startseite (js/inhalte.js) – ruhiges Band, kein Terrakotta außer dem Link */
+.aktionsbanner{background:var(--flaeche);border-bottom:1px solid rgba(61,92,75,.2);}
+.aktionsbanner-innen{max-width:1200px;margin:0 auto;padding:14px clamp(16px,4vw,32px);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 18px;text-align:center;}
+.aktionsbanner-label{font-family:var(--sans);font-size:var(--t-label);font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--salbei);padding:3px 0 3px .18em;border-top:1px solid var(--salbei);border-bottom:1px solid var(--salbei);line-height:1.4;}
+.aktionsbanner-text{margin:0;font-family:var(--serif);font-size:19px;line-height:1.4;color:var(--anthrazit);overflow-wrap:anywhere;}
+.aktionsbanner .textlink{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:16px;color:var(--terrakotta);}
+.aktionsbanner .textlink:hover{color:var(--anthrazit);}
+.aktionsbanner-pfeil{display:inline-block;transition:transform .2s ease;}
+.aktionsbanner .textlink:hover .aktionsbanner-pfeil{transform:translateX(3px);}
+/* einmal einblenden, keine Dauerbewegung; bei „Bewegung reduzieren“ gar nicht */
+@media (prefers-reduced-motion: no-preference){
+  .aktionsbanner-innen{animation:aktionsbanner-ein .6s ease-out both;}
+}
+@media (prefers-reduced-motion: reduce){
+  .aktionsbanner-pfeil{transition:none;}
+  .aktionsbanner .textlink:hover .aktionsbanner-pfeil{transform:none;}
+}
+@keyframes aktionsbanner-ein{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
+@media (max-width:600px){.aktionsbanner-text{font-size:18px;}}
+
+/* Mini-CMS: Reiter „Inhalte“ der Admin-Seite */
+.kasse-feld textarea{
+  display:block;width:100%;min-height:110px;resize:vertical;padding:10px 12px;
+  border:1px solid var(--salbei);border-radius:4px;background:var(--weiss);color:var(--anthrazit);
+  font:inherit;font-size:16px;line-height:1.5;
+}
+.kasse-feld textarea:focus-visible{outline:2px solid var(--terrakotta);outline-offset:2px;}
+.kasse-feld.ungueltig textarea{border:2px solid var(--anthrazit);}
+.cms-felder-zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;}
+.cms-knoepfe{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 0;}
+.cms-knoepfe .knopf{min-height:44px;}
+.cms-knoepfe .knopf[hidden]{display:none;}
+.cms-warnung{margin:0 0 16px;padding:10px 14px;border-left:3px solid var(--anthrazit);background:var(--weiss);font-size:16px;}
+.cms-warnung[hidden]{display:none;}
+.cms-vorschau{margin:16px 0 0;padding:14px 16px;background:var(--weiss);border:1px dashed var(--salbei);}
+.cms-vorschau[hidden]{display:none;}
+.cms-vorschau-titel{margin:0 0 8px;font-size:16px;color:var(--salbei);}
+.cms-vorschau .faq{border-top:1px solid rgba(61,92,75,.25);}
+.cms-vorschau .aktionsbanner{border:1px solid rgba(61,92,75,.25);}
+.cms-vorschau-einfach{margin:12px 0 0;}
+.cms-verlauf{margin:16px 0 0;font-size:16px;}
+.cms-verlauf summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--salbei);}
+.cms-verlauf summary:focus-visible{outline:2px solid var(--terrakotta);outline-offset:2px;}
+.cms-verlauf ol{margin:0;padding-left:1.4em;}
+.cms-verlauf li{margin:0 0 4px;}
+.cms-neu{margin:0 0 20px;}
+@media (max-width:600px){ .cms-felder-zwei{grid-template-columns:minmax(0,1fr);} }

@@ -34,6 +34,7 @@ werden kann – datensparsam, barrierearm und mit klaren Regeln für die Arbeit 
 | KI-Produktberater | Chatfenster auf allen Kundenseiten; Claude beantwortet Fragen zu Produkten, Geschenken und Versand – mit **Kostenbremse**: höchstens 10 Fragen je Minute und Gespräch, 100 Antworten pro Stunde insgesamt, Standardmodell Haiku, Budget-Anzeige | `js/chatbot.js`, `supabase/functions/chat/index.ts` |
 | Kontaktformular | Erscheint im Chat, wenn ein Mensch gebraucht wird; mit Mengengrenzen, ohne E-Mail-Versand | `js/chatbot.js`, Edge Function |
 | Admin-Dashboard | Reiter „Statistik“ (Kennzahlen, Trichter, Produkte, Tage) und „Chatbot“ (Kosten, Hochrechnung, Tokens, Modellwahl, Kontaktanfragen mit Antwortvorschlag) | `js/admin.js` |
+| Mini-CMS im Admin-Bereich | FAQ und Aktionsbanner anlegen, als Entwurf speichern, veröffentlichen, zurückziehen; Änderungsprotokoll mit Verlauf | `js/admin.js`, `js/inhalte.js`, `supabase/cms.sql` |
 | Rechtstexte | Datenschutzerklärung nach Art. 13 DSGVO (mit Einfacher Sprache), Impressum nach § 5 DDG, Bildnachweis | `datenschutz.html`, `impressum.html`, `bildnachweis.html` |
 
 | | |
@@ -48,6 +49,8 @@ werden kann – datensparsam, barrierearm und mit klaren Regeln für die Arbeit 
 | Admin-Reiter „Produkte“ | Admin-Reiter „Statistik“ |
 | ![Admin: Wahl des Modells für den Chatbot](doku/screenshots/admin_chatbot.png) | ![Admin: Kosten und Budget des Chatbots](doku/screenshots/admin_chatbot_kosten.png) |
 | Wahl des Modells | Kosten und Budget des Chatbots (Hochrechnung bis Monatsende) |
+| ![Startseite mit Aktionsbanner](doku/screenshots/startseite_banner.png) | ![Admin: FAQ-Eintrag mit Verlauf](doku/screenshots/admin_inhalte.png) |
+| Startseite mit Aktionsbanner | Admin-Reiter „Inhalte“: FAQ-Eintrag mit Verlauf |
 
 ## Technik
 
@@ -88,6 +91,9 @@ Beispielwerten, Rechten und Entscheidungen beschrieben in [`datenmodell.md`](dat
 - **Schlüssel:** Im Code steht nur der öffentliche Publishable Key. Der Claude-Schlüssel und der
   Service-Role-Schlüssel stehen nur als Secret bei der Edge Function, nie im Repository.
 - **Mengengrenzen** gegen Missbrauch und Kosten (Statistik, Chat, Kontaktformular).
+- **Mini-CMS:** Zeilenregeln in der Datenbank – Besucher sehen nur veröffentlichte Inhalte, nur der Admin legt an,
+  ändert und löscht. Inhalte erscheinen nur als Text (Schutz vor XSS, mit Script-Code getestet). Das
+  Änderungsprotokoll schreibt nur ein Trigger; über die Website kann es niemand ändern oder löschen.
 - Texte aus der Datenbank und vom Modell werden nur als Text eingefügt, nie als HTML.
 - **Regeln für Claude Code:** [`CLAUDE.md`](CLAUDE.md) legt fest, was der KI-Assistent darf und wie er
   arbeitet – z. B. keine Schlüssel in Dateien, keine echten Personendaten, Plan vor jeder Änderung,
@@ -100,6 +106,7 @@ Beispielwerten, Rechten und Entscheidungen beschrieben in [`datenmodell.md`](dat
 - Chat: persönliche Daten (E-Mail, Telefon, IBAN) werden erkannt und nicht an die KI gesendet; das Protokoll
   wird nach 30 Tagen vom Gespräch gelöst, übrig bleiben nur Zahlen.
 - Warenkorb und Kasse speichern keine Personendaten; die einzige Ausnahme im Browser ist die Anmeldung.
+- Mini-CMS: Änderungen werden mit der Konto-ID des Admins protokolliert und nach 12 Monaten automatisch gelöscht.
 - Ausführlich in der [Datenschutzerklärung](website/datenschutz.html).
 
 | | |
@@ -128,6 +135,8 @@ KI), danach von der Betreiberin mit echten Konten und Fragen:
 
 - [`chatbot_pruefliste.md`](chatbot_pruefliste.md) – Chatbot, Testfragen, Kontaktformular, Dashboard, Variantenbilder
 - [`rechtstexte_pruefliste.md`](rechtstexte_pruefliste.md) – Datenschutzerklärung, Impressum, Fußzeile, Registrierung
+- [`cms_pruefliste.md`](cms_pruefliste.md) – Mini-CMS (SQL, Shop, Admin-Reiter „Inhalte“) und
+  [`supabase/cms_gegenprobe.sql`](supabase/cms_gegenprobe.sql) – Gegenprobe der Rechte als Besucher, Kunde und Admin
 - [`implementierungsplan.md`](implementierungsplan.md) – Messplan und Tests der Statistik
 
 ## Arbeitsweise
