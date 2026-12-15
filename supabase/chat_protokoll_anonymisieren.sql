@@ -1,5 +1,5 @@
 -- =====================================================================
--- studio.leerzeile – Chat-Protokoll nach 30 Tagen vom Gespräch lösen (Tag 55, 2026-12-11)
+-- studio.leerzeile – Chat-Protokoll nach 30 Tagen vom Gespräch lösen (2026-12-11)
 -- Für das BESTEHENDE Projekt einmal im SQL Editor ausführen (nach supabase/chatbot.sql).
 -- Neue Projekte brauchen diese Datei nicht: Dasselbe steht inzwischen in supabase/chatbot.sql.
 -- Quelle: datenmodell.md (Tabelle chat_protokoll, „30 Tage“). Darf mehrfach laufen.

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- studio.leerzeile – Mini-CMS (Tabellen faq_eintraege, aktionsbanner, cms_protokoll) für Supabase
--- Stand Tag 56 (2026-12-14). Quelle: datenmodell.md (Tabellen faq_eintraege, aktionsbanner,
+-- Stand 2026-12-14. Quelle: datenmodell.md (Tabellen faq_eintraege, aktionsbanner,
 -- cms_protokoll, Abschnitte 4 und 7). Änderungen zuerst dort.
 --
 -- Ausführen im SQL Editor von Supabase, NACH supabase/schema.sql (braucht public.is_admin()).

@@ -1,4 +1,4 @@
-// studio.leerzeile · Kurs-Demodaten · offline per <script src='data/shopdaten.js'></script> nutzbar
+// studio.leerzeile · Demodaten · offline per <script src='data/shopdaten.js'></script> nutzbar
 window.STUDIO_CATALOG = {
   "demo": true,
   "brand": "studio.leerzeile",

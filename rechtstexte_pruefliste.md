@@ -1,4 +1,4 @@
-# Prüfliste Rechtstexte (Tag 55, Stand 12.12.2026)
+# Prüfliste Rechtstexte (Stand 12.12.2026)
 
 Prüfen in der Vorschau `http://localhost:8080/website/…` und nach dem Veröffentlichen auf GitHub Pages.
 Jeweils am **Desktop** und bei **320 px** Breite. Ergebnis: ✅ bestanden · ❌ Fehler (mit Notiz) · ⏳ offen.
@@ -43,7 +43,7 @@ Jeweils am **Desktop** und bei **320 px** Breite. Ergebnis: ✅ bestanden · ❌
 | 4.4 | Registrieren mit Einfacher Sprache | Satz lautet „Was wir mit Ihren Daten machen, steht in der Datenschutzerklärung.“, Link bleibt | ✅ 12.12.2026, localhost, bestanden |
 | 4.5 | Konsole auf allen geprüften Seiten | keine Fehler | ✅ 12.12.2026, localhost, bestanden |
 
-## 5. Mini-CMS (Tag 56, Stand 14.12.2026)
+## 5. Mini-CMS (Stand 14.12.2026)
 | Nr. | Prüfung | Erwartung | Ergebnis |
 |---|---|---|---|
 | 5.1 | `datenschutz.html`: „Stand“ | „Stand: 14. Dezember 2026“ | ✅ 14.12.2026, localhost, bestanden |

@@ -13,10 +13,10 @@
    - Antworten nur als Text (textContent), nie innerHTML. Einzige Ausnahme: Kommt einer der 12 festen
      Produktpfade aus PFADE wörtlich vor, wird genau diese Stelle ein Link. Den href baut dieses Skript
      aus der Liste und data-basis – die Antwort liefert ihn nie.
-   - Das Fenster duzt (Vorgabe des Aufgabenblatts) und hat keine Einfache Sprache (wie der Statistik-Banner):
+   - Das Fenster duzt (Vorgabe) und hat keine Einfache Sprache (wie der Statistik-Banner):
      Hinweis und Begrüßung sind wörtlich vorgegeben, die Antworten kommen vom Modell.
    - Am Desktop rückt der Knopf über den Statistik-Banner, solange er unten steht.
-   - Kontaktformular (seit Tag 54): erscheint unter der Antwort, wenn die Funktion aktion = "kontaktformular"
+   - Kontaktformular (seit 10.12.2026): erscheint unter der Antwort, wenn die Funktion aktion = "kontaktformular"
      liefert. Name, E-Mail, Anliegen (höchstens 1.000 Zeichen) gehen per fetch an dieselbe Funktion
      (art "kontakt") und werden dort in kontaktanfragen gespeichert – sonst nirgends, nichts im Browser-Speicher.
      Kein <form>, Felder ohne name-Attribut, autocomplete="off". Im Chat selbst bleiben persönliche Daten gesperrt. */

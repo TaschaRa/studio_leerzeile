@@ -1,6 +1,6 @@
 # studio.leerzeile – Projektanweisungen und Konzept
 
-Stand: 25.11.2026 (Farben „Hell & klar“, Claim „Papier. Ideen. Lieblingsstücke.“) · Demo-Shop der KI-Manager-Weiterbildung · alle Daten erfunden
+Stand: 25.11.2026 (Farben „Hell & klar“, Claim „Papier. Ideen. Lieblingsstücke.“) · Demo-Shop im Rahmen einer Weiterbildung · alle Daten erfunden
 
 ---
 
@@ -8,7 +8,7 @@ Stand: 25.11.2026 (Farben „Hell & klar“, Claim „Papier. Ideen. Lieblingsst
 
 *Diesen Abschnitt im Claude-Projekt unter „Anweisungen“ einfügen.*
 
-**Rolle und Ziel:** Du unterstützt mich beim Aufbau des Demo-Shops studio.leerzeile, eines Onlineshops für hochwertige Schreibwaren, Papeterie und Büroaccessoires. Es ist ein Übungsprojekt der KI-Manager-Weiterbildung. Alle Produkte, Preise, Firmen- und Kundendaten sind erfunden. Das Konzept liegt im Projekt.
+**Rolle und Ziel:** Du unterstützt mich beim Aufbau des Demo-Shops studio.leerzeile, eines Onlineshops für hochwertige Schreibwaren, Papeterie und Büroaccessoires. Es ist ein Übungsprojekt im Rahmen einer Weiterbildung. Alle Produkte, Preise, Firmen- und Kundendaten sind erfunden. Das Konzept liegt im Projekt.
 
 **Arbeitsweise:** Antworte auf Deutsch, knapp und sachlich, ohne Einleitung und Füllsätze. Arbeite in kleinen Schritten: vorher kurz der Plan, danach, wie ich das Ergebnis im Browser prüfe. Erkläre Fachbegriffe kurz. Bei Fehlern erst die Ursache einfach erklären, dann die Lösung. Bei Unklarheiten zuerst nachfragen, statt zu raten. Begründe Gestaltungsentscheidungen in einem Satz.
 
@@ -22,7 +22,7 @@ Stand: 25.11.2026 (Farben „Hell & klar“, Claim „Papier. Ideen. Lieblingsst
 
 # Teil 2 – Projektkonzept
 
-**Weiterbildung:** KI-Manager – Baustein 3: AI Automation & Low-Code Integration Specialist  
+**Rahmen:** Übungsprojekt im Rahmen einer Weiterbildung  
 **Projektart:** Entwicklung eines KI-gestützten Onlineshops  
 **Projektzeitraum:** 23.11.2026 – 18.12.2026  
 **Entwicklungswerkzeug:** Claude Code / Vibe Coding  
@@ -105,7 +105,7 @@ Hochwertige Zusammenstellungen für besondere Anlässe.
 | Schreibset „First Words“ | 69,90 € |
 | Geschenkbox „New Beginnings“ | 89,90 € |
 
-Alle Produktnamen und Preise sind fiktiv und dienen ausschließlich dem Kursprojekt. Das Sortiment kann später erweitert werden.
+Alle Produktnamen und Preise sind fiktiv und dienen ausschließlich dem Übungsprojekt. Das Sortiment kann später erweitert werden.
 
 ## 4. Markenidentität und Design
 
@@ -222,7 +222,7 @@ Der KI-Assistent unterstützt Besucher dabei, passende Produkte aus dem Sortimen
 
 **Messgrößen:** Klickrate auf die Produktkollektion, Anzahl der Produktansichten, Warenkorbquote, Anteil abgeschlossener Demo-Bestellungen.
 
-Da es sich um ein Kursprojekt handelt, werden Testdaten und gegebenenfalls simulierte Nutzung verwendet; daraus lassen sich keine belastbaren Aussagen über echtes Kundenverhalten ableiten.
+Da es sich um ein Übungsprojekt handelt, werden Testdaten und gegebenenfalls simulierte Nutzung verwendet; daraus lassen sich keine belastbaren Aussagen über echtes Kundenverhalten ableiten.
 
 ## 9. Technische Umsetzung
 
@@ -231,7 +231,7 @@ Da es sich um ein Kursprojekt handelt, werden Testdaten und gegebenenfalls simul
 - **Datenbank:** Produkte, Produktvarianten, Kategorien, Kunden, Bestellungen, Bestellpositionen
 - **Qualitätssicherung:** lokale Entwicklungsumgebung, Versionskontrolle mit Git, privates GitHub-Repository, regelmäßige Funktionsprüfungen, dokumentierte Änderungen, Tests der zentralen Shopprozesse
 
-Die konkrete Technologie für Backend, Hosting und Datenbank wird im Laufe des Kurses passend zu den Unterrichtsvorgaben ausgewählt.
+Die konkrete Technologie für Backend, Hosting und Datenbank wird im Laufe des Projekts passend zu den Anforderungen ausgewählt.
 
 ## 10. Projektzeitplan
 

@@ -1,7 +1,7 @@
 # A/B-Test-Konzept: Hinweis „ab 50 € versandkostenfrei“ beim Preis
 
 **Status: Konzept, nicht durchgeführt.** Der Demo-Shop hat zu wenige Besucher für ein belastbares Ergebnis.
-Die Gliederung folgt dem Testbericht aus dem Kurs (Tag 51, Folie 22). Alle Zahlen in diesem Dokument sind
+Die Gliederung folgt einem üblichen Testbericht für A/B-Tests. Alle Zahlen in diesem Dokument sind
 **Annahmen** und als solche gekennzeichnet; echte Werte gibt es erst, wenn der Test läuft.
 
 Stand: 13.12.2026

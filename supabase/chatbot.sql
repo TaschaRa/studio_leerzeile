@@ -1,8 +1,8 @@
 -- =====================================================================
 -- studio.leerzeile – Chatbot (Tabellen chat_protokoll, chatbot_einstellungen, kontaktanfragen) für Supabase
--- Stand Tag 54 (2026-12-10): Cache-Tokens, Art und Aktion im Protokoll, Admin liest die Zahlen,
+-- Stand 2026-12-10: Cache-Tokens, Art und Aktion im Protokoll, Admin liest die Zahlen,
 -- Auswertungs-Ansichten fürs Dashboard, Kontaktanfragen mit Zeitauftrag.
--- Tag 55 (2026-12-11): Protokollzeilen nach 30 Tagen vom Gespräch lösen (Spalte anonymisiert_am).
+-- 11.12.2026 (2026-12-11): Protokollzeilen nach 30 Tagen vom Gespräch lösen (Spalte anonymisiert_am).
 -- Quelle: datenmodell.md (Tabellen chat_protokoll, chatbot_einstellungen, kontaktanfragen, Abschnitte 4 und 7)
 -- und chatbot_regeln.md. Änderungen zuerst dort.
 --
@@ -84,7 +84,7 @@ create table if not exists public.chat_protokoll (
   antwort           text
 );
 
--- Neu an Tag 54 (fehlen sie, werden sie angelegt; vorhandene Zeilen bekommen die Standardwerte)
+-- Neu am 10.12.2026 (fehlen sie, werden sie angelegt; vorhandene Zeilen bekommen die Standardwerte)
 alter table public.chat_protokoll add column if not exists tokens_cache_schreiben integer not null default 0;
 alter table public.chat_protokoll add column if not exists tokens_cache_lesen     integer not null default 0;
 alter table public.chat_protokoll add column if not exists art                    text    not null default 'chat';
@@ -151,7 +151,7 @@ create index if not exists chat_protokoll_gespraech_idx on public.chat_protokoll
 
 
 -- ---------------------------------------------------------------------
--- 2a. Kontaktanfragen aus dem Chatfenster (Tag 54)
+-- 2a. Kontaktanfragen aus dem Chatfenster (seit 10.12.2026)
 --    Anlegen nur die Edge Function (service_role) nach Prüfung von Eingabe und Grenzen
 --    (3 je Gespräch und Stunde, 30 je Stunde insgesamt). Bewusst ohne Fremdschlüssel und Kunden-ID.
 -- ---------------------------------------------------------------------
@@ -225,7 +225,7 @@ create trigger kontaktanfragen_status_zeit
 -- ---------------------------------------------------------------------
 -- 3. Zeilenrechte (RLS) und Rechte
 --    chat_protokoll: Nur die Edge Function (Rolle service_role, umgeht RLS) legt Zeilen an und zählt sie.
---      Seit Tag 54 liest der Admin über die Website die ZAHLEN-Spalten (Spaltenrecht ohne frage und
+--      Seit 10.12.2026 liest der Admin über die Website die ZAHLEN-Spalten (Spaltenrecht ohne frage und
 --      antwort, Regel mit is_admin()) – für das Kosten-Dashboard. Die Texte bleiben nur im
 --      Supabase-Dashboard lesbar. Besucher und Kunden: nichts.
 --    kontaktanfragen: anlegen nur die Edge Function; der Admin liest alle und ändert nur status.
@@ -390,7 +390,7 @@ create extension if not exists pg_cron with schema pg_catalog;
 
 
 -- ---------------------------------------------------------------------
--- 5. Täglich um 03:27 Uhr (UTC) Zeilen, die älter als 30 Tage sind, vom Gespräch lösen (seit Tag 55):
+-- 5. Täglich um 03:27 Uhr (UTC) Zeilen, die älter als 30 Tage sind, vom Gespräch lösen (seit 11.12.2026):
 --    Frage, Antwort, Seite und Gerät leeren, gespraech_id je Gespräch durch eine neue Zufallskennung
 --    ersetzen (Pflichtfeld; die Zeilen eines alten Gesprächs bleiben zusammen), anonymisiert_am setzen.
 --    Die Zahlen (Modell, Version, Tokens, Kosten, Status, Zeit) bleiben für die Kostenübersicht.

@@ -1,4 +1,4 @@
-/* studio.leerzeile – Mini-CMS im Shop: veröffentlichte Inhalte aus der Datenbank zeigen (Tag 56)
+/* studio.leerzeile – Mini-CMS im Shop: veröffentlichte Inhalte aus der Datenbank zeigen (seit 14.12.2026)
    Braucht vorher: js/lib/supabase.js, js/supabase_config.js, js/datenbank.js (studioDatenbank.faqEintraege,
    studioDatenbank.aktionsbanner). Geladen nur auf faq.html und index.html (nach shop.js, vor chatbot.js).
 

@@ -343,7 +343,7 @@ section{padding:clamp(60px,9vw,130px) 0;}
 .textspalte h2{font-family:var(--serif);font-weight:normal;font-size:clamp(22px,2.4vw,28px);margin:2em 0 .6em;}
 .textliste{margin:0 0 1.2em;padding-left:1.2em;}
 .textliste li{margin-bottom:.6em;}
-/* Rechtstexte (Datenschutz, Impressum) – Tag 55 */
+/* Rechtstexte (Datenschutz, Impressum) – 11.12.2026 */
 .ds-demo{margin:0 0 1.2em;}
 .ds-stand{color:var(--salbei);font-size:16px;}
 .ds-inhalt{border-top:1px solid var(--salbei);border-bottom:1px solid var(--salbei);padding:8px 0 4px;margin:0 0 1.6em;}
@@ -794,7 +794,7 @@ section{padding:clamp(60px,9vw,130px) 0;}
   .nachweisliste img{width:120px;height:90px;}
 }
 
-/* Mini-CMS (Tag 56): Aktionsbanner auf der Startseite (js/inhalte.js) – ruhiges Band, kein Terrakotta außer dem Link */
+/* Mini-CMS (seit 14.12.2026): Aktionsbanner auf der Startseite (js/inhalte.js) – ruhiges Band, kein Terrakotta außer dem Link */
 .aktionsbanner{background:var(--flaeche);border-bottom:1px solid rgba(61,92,75,.2);}
 /* Startseite: als Ebene oben auf dem Startbereich, volle Breite, deckend – verschiebt nichts (CLS) */
 .start > .aktionsbanner{position:absolute;top:0;left:0;right:0;z-index:1;}

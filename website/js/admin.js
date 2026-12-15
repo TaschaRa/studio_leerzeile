@@ -12,13 +12,13 @@
      Zeile neu gelesen (select) und mit der Eingabe verglichen. Nur dann "Gespeichert", sonst Fehlermeldung.
    - Kundenkonten: Name, Ort, Rolle – nur ansehen. Die Rolle ist über die Website nicht änderbar.
    - Reiter Produkte · Kundenkonten · Statistik · Chatbot · Inhalte (Tastatur: Pfeiltasten, Pos1, Ende).
-   - Inhalte (Mini-CMS, Tag 56): FAQ-Einträge und Aktionsbanner anlegen, ändern, Vorschau, veröffentlichen,
+   - Inhalte (Mini-CMS, 14.12.2026): FAQ-Einträge und Aktionsbanner anlegen, ändern, Vorschau, veröffentlichen,
      zurückziehen, löschen; Verlauf aus cms_protokoll. Speichern wie bei den Produkten (genau eine Zeile,
      neu lesen, vergleichen), Löschen mit Rückfrage und Nachzählen.
    - Chatbot: Modell Haiku oder Sonnet (Tabelle chatbot_einstellungen, eine Zeile, id = 1), beim ersten Öffnen
      des Reiters geladen. Speichern wie bei den Produkten: update(...).eq('id', 1).select('id') muss genau eine
      Zeile liefern, danach neu lesen und vergleichen. Das Chatfenster selbst gibt es auf admin.html nicht.
-   - Chatbot-Dashboard (Tag 54): liest die Ansichten chatbot_ueberblick, _tage, _seiten_geraete, _modelle_versionen
+   - Chatbot-Dashboard (seit 10.12.2026): liest die Ansichten chatbot_ueberblick, _tage, _seiten_geraete, _modelle_versionen
      (nur Zahlen, keine Fragen und Antworten). Kosten heute und im Monat, Hochrechnung, Budget (BUDGET_USD),
      Kosten je Gespräch, Tokens, Fragen je Tag, Seiten, Geräte, Quoten, Kosten je Modell und Anweisungsversion.
    - Kontaktanfragen: lesen und nur den Status ändern (neu/erledigt); Speichern wie bei den Produkten (genau eine
@@ -622,7 +622,7 @@
 
     var bereichEl = el('section', { class: 'konto-abschnitt', 'aria-labelledby': 'admin-titel-chatbot' }, [
       el('h2', { id: 'admin-titel-chatbot', text: 'Chatbot' }),
-      el('p', { class: 'konto-text', text: 'Sonnet ist je Frage etwa 20-mal teurer als Haiku. Beide nutzen das gemeinsame Kurs-Guthaben. Standard: Haiku.' }),
+      el('p', { class: 'konto-text', text: 'Sonnet ist je Frage etwa 20-mal teurer als Haiku. Beide nutzen das gemeinsame Guthaben. Standard: Haiku.' }),
       el('p', { class: 'konto-text', text: 'Die Änderung gilt ab der nächsten Frage im Chatfenster. Scheitert Sonnet, antwortet Haiku. Unten sehen Sie nur Zahlen; Fragen und Antworten stehen nur im Supabase-Dashboard (Tabelle chat_protokoll).' }),
       ladeStatus,
       form

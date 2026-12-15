@@ -1,6 +1,6 @@
 # Datenmodell studio.leerzeile
 
-Stand: 02.12.2026, ergänzt 14.12.2026 (Mini-CMS, Tag 56) · Demo-Shop der KI-Manager-Weiterbildung: **alle Produkte, Preise, Personen und Adressen sind erfunden.**
+Stand: 02.12.2026, ergänzt 14.12.2026 (Mini-CMS, 14.12.2026) · Demo-Shop im Rahmen einer Weiterbildung: **alle Produkte, Preise, Personen und Adressen sind erfunden.**
 Grundlage: das vereinbarte Datenmodell und `daten/import/produkte.json` (gleiche Artikelnummern). Diese Datei ist der Bauplan für die Datenbank; Änderungen am Datenmodell kommen **zuerst hierher**.
 
 **Konventionen**
@@ -131,7 +131,7 @@ Festgelegt am 2026-12-04, Einzelheiten in `implementierungsplan.md`. Eine Zeile 
 - **Ab Montag** kommt eine Spalte für die A/B-Variante hinzu (Name und Werte dann hier eintragen).
 
 ### chat_protokoll – Protokoll des Chatbots
-Festgelegt am 2026-12-09 (Tag 53, KI-Produktberater), erweitert am 2026-12-10 (Tag 54: Cache-Tokens, Art, Aktion, Admin-Dashboard) und am 2026-12-11 (Tag 55: nach 30 Tagen ohne Bezug zu einem Gespräch). Eine Zeile = eine Anfrage an die Edge Function `chat`, die Claude fragt oder fragen wollte (Chat-Frage oder Antwortvorschlag; Kontaktanfragen stehen in `kontaktanfragen`). Schreibt nur die Funktion (mit ihrem eingebauten Dienstschlüssel). Der Admin liest über die Website **nur die Zahlen-Spalten** (nicht `frage` und `antwort`); die Texte sind nur im Supabase-Dashboard lesbar.
+Festgelegt am 2026-12-09 (KI-Produktberater), erweitert am 2026-12-10 (Cache-Tokens, Art, Aktion, Admin-Dashboard) und am 2026-12-11 (nach 30 Tagen ohne Bezug zu einem Gespräch). Eine Zeile = eine Anfrage an die Edge Function `chat`, die Claude fragt oder fragen wollte (Chat-Frage oder Antwortvorschlag; Kontaktanfragen stehen in `kontaktanfragen`). Schreibt nur die Funktion (mit ihrem eingebauten Dienstschlüssel). Der Admin liest über die Website **nur die Zahlen-Spalten** (nicht `frage` und `antwort`); die Texte sind nur im Supabase-Dashboard lesbar.
 
 | Spalte | Datentyp | Regel | Beispielwert |
 |---|---|---|---|
@@ -176,7 +176,7 @@ Festgelegt am 2026-12-09. Genau eine Zeile: Welches Modell beantwortet die Frage
 - **Unbekannter oder nicht lesbarer Wert:** Die Funktion nimmt Haiku.
 
 ### kontaktanfragen – Kontaktformular im Chatfenster
-Festgelegt am 2026-12-10 (Tag 54). Eine Zeile = eine Anfrage aus dem Kontaktformular des Chatfensters. Das Formular erscheint, wenn der Chatbot es vorschlägt (jemand möchte einen Menschen, ist unzufrieden, hat eine Reklamation, oder der Bot weiß nicht weiter). Schreibt nur die Edge Function `chat` (Art `kontakt`); lesen und den Status ändern darf nur der Admin.
+Festgelegt am 2026-12-10. Eine Zeile = eine Anfrage aus dem Kontaktformular des Chatfensters. Das Formular erscheint, wenn der Chatbot es vorschlägt (jemand möchte einen Menschen, ist unzufrieden, hat eine Reklamation, oder der Bot weiß nicht weiter). Schreibt nur die Edge Function `chat` (Art `kontakt`); lesen und den Status ändern darf nur der Admin.
 
 | Spalte | Datentyp | Regel | Beispielwert |
 |---|---|---|---|
@@ -196,7 +196,7 @@ Festgelegt am 2026-12-10 (Tag 54). Eine Zeile = eine Anfrage aus dem Kontaktform
 - **Antwortvorschlag (Admin):** Für einen Vorschlag schickt die Funktion nur `anliegen` an Claude, E-Mail, Telefon und IBAN darin ersetzt; Name und E-Mail-Adresse gehen nicht mit. Gesendet wird nichts.
 
 ### faq_eintraege – Fragen und Antworten (Mini-CMS)
-Festgelegt am 2026-12-14 (Tag 56). Eine Zeile = ein Eintrag der Seite „Fragen und Antworten“. Pflegt nur der Admin im Reiter „Inhalte“; die Seite `faq.html` zeigt die veröffentlichten Einträge (ohne Datenbank bleibt der Text im HTML).
+Festgelegt am 2026-12-14. Eine Zeile = ein Eintrag der Seite „Fragen und Antworten“. Pflegt nur der Admin im Reiter „Inhalte“; die Seite `faq.html` zeigt die veröffentlichten Einträge (ohne Datenbank bleibt der Text im HTML).
 
 | Spalte | Datentyp | Regel | Beispielwert |
 |---|---|---|---|
@@ -215,7 +215,7 @@ Festgelegt am 2026-12-14 (Tag 56). Eine Zeile = ein Eintrag der Seite „Fragen 
 - **Startdaten:** die 9 Einträge aus `faq.html` (wortgleich, mit Einfacher Sprache), nur wenn die Tabelle leer ist.
 
 ### aktionsbanner – Hinweis mit Zeitraum auf der Startseite (Mini-CMS)
-Festgelegt am 2026-12-14 (Tag 56). Eine Zeile = ein Hinweis, der nur in seinem Zeitraum über dem Startbereich der Startseite erscheint. Gleichzeitig wird höchstens einer gezeigt (der mit dem spätesten Start). Nur wahre Aussagen, keine Rabatte (der Shop hat keine).
+Festgelegt am 2026-12-14. Eine Zeile = ein Hinweis, der nur in seinem Zeitraum über dem Startbereich der Startseite erscheint. Gleichzeitig wird höchstens einer gezeigt (der mit dem spätesten Start). Nur wahre Aussagen, keine Rabatte (der Shop hat keine).
 
 | Spalte | Datentyp | Regel | Beispielwert |
 |---|---|---|---|
@@ -234,7 +234,7 @@ Festgelegt am 2026-12-14 (Tag 56). Eine Zeile = ein Hinweis, der nur in seinem Z
 - Sichtbar für Besucher nur, wenn `status = 'veroeffentlicht'` **und** jetzt zwischen `start_am` und `ende_am` liegt (Regel in der Datenbank). Keine Startdaten.
 
 ### cms_protokoll – Änderungsprotokoll des Mini-CMS
-Festgelegt am 2026-12-14 (Tag 56). Eine Zeile = eine Änderung an `faq_eintraege` oder `aktionsbanner`. Schreibt nur ein Trigger der Datenbank; der Admin liest es im Reiter „Inhalte“ („Verlauf“).
+Festgelegt am 2026-12-14. Eine Zeile = eine Änderung an `faq_eintraege` oder `aktionsbanner`. Schreibt nur ein Trigger der Datenbank; der Admin liest es im Reiter „Inhalte“ („Verlauf“).
 
 | Spalte | Datentyp | Regel | Beispielwert |
 |---|---|---|---|
@@ -463,7 +463,7 @@ erDiagram
 
 ## 4. Rollen: Wer darf was
 
-Nach Folie 45 der Tag-47-Präsentation („Wer darf was“), ergänzt um `categories` und `product_variants` und angepasst an die Umsetzung in Supabase (Stand heute). Besucher = Rolle `anon`, Kunde und Admin = angemeldet (`authenticated`).
+Nach der Rechtematrix „Wer darf was“ (Stand 01.12.2026), ergänzt um `categories` und `product_variants` und angepasst an die Umsetzung in Supabase (Stand heute). Besucher = Rolle `anon`, Kunde und Admin = angemeldet (`authenticated`).
 
 | Tabelle | Besucher ohne Login | Kunde | Admin |
 |---|---|---|---|
@@ -489,13 +489,13 @@ Nach Folie 45 der Tag-47-Präsentation („Wer darf was“), ergänzt um `catego
 
 Anmerkungen: `categories` hat keine Spalte `active`; Kategorien sind immer lesbar. Löschen ist für Shop-Daten in keiner Rolle vorgesehen: Niemand löscht Produkte oder Varianten, sie werden nur auf `active = false` gesetzt. Ist ein Produkt ausgeblendet, sind auch seine Varianten (SKU, Farbe, Bestand) für Besucher und Kunden nicht mehr sichtbar; der Admin sieht weiterhin alles.
 
-**Entscheidung (Statistik, `events`):** Besucher und Kunden dürfen nur anlegen, nie lesen, ändern oder löschen. Der Admin darf lesen und löschen (z. B. Testdaten), aber nicht anlegen: Wer als Admin angemeldet ist, sendet keine Ereignisse. Ändern darf niemand. Zusätzlich löscht ein täglicher Zeitauftrag alles, was älter als 30 Tage ist. `events` ist die einzige Tabelle, in der gelöscht wird (seit Tag 56 außerdem FAQ-Einträge und Aktionsbanner, siehe Entscheidung Mini-CMS).
+**Entscheidung (Statistik, `events`):** Besucher und Kunden dürfen nur anlegen, nie lesen, ändern oder löschen. Der Admin darf lesen und löschen (z. B. Testdaten), aber nicht anlegen: Wer als Admin angemeldet ist, sendet keine Ereignisse. Ändern darf niemand. Zusätzlich löscht ein täglicher Zeitauftrag alles, was älter als 30 Tage ist. `events` ist die einzige Tabelle, in der gelöscht wird (seit 14.12.2026 außerdem FAQ-Einträge und Aktionsbanner, siehe Entscheidung Mini-CMS).
 
-**Entscheidung (Chatbot, 2026-12-09):** `chat_protokoll` hat Zeilenrechte, aber **keine** Regeln: Besucher, Kunden und Admin können über die Website nichts lesen, anlegen, ändern oder löschen. Nur die Edge Function `chat` legt Zeilen an und zählt sie (Stundengrenze), mit ihrem eingebauten Dienstschlüssel, der in keiner Datei steht. Gelesen wird nur im Supabase-Dashboard. **Geändert am 2026-12-10 (Tag 54):** Der Admin darf jetzt die Zahlen-Spalten lesen (Regel mit `is_admin()`, Spaltenrecht ohne `frage` und `antwort`) – für das Kosten-Dashboard. `chatbot_einstellungen` lesen und ändern (nur `modell`) darf nur der Admin; die Funktion liest den Wert mit ihrem Dienstschlüssel. Niemand legt dort Zeilen an oder löscht sie.
+**Entscheidung (Chatbot, 2026-12-09):** `chat_protokoll` hat Zeilenrechte, aber **keine** Regeln: Besucher, Kunden und Admin können über die Website nichts lesen, anlegen, ändern oder löschen. Nur die Edge Function `chat` legt Zeilen an und zählt sie (Stundengrenze), mit ihrem eingebauten Dienstschlüssel, der in keiner Datei steht. Gelesen wird nur im Supabase-Dashboard. **Geändert am 2026-12-10:** Der Admin darf jetzt die Zahlen-Spalten lesen (Regel mit `is_admin()`, Spaltenrecht ohne `frage` und `antwort`) – für das Kosten-Dashboard. `chatbot_einstellungen` lesen und ändern (nur `modell`) darf nur der Admin; die Funktion liest den Wert mit ihrem Dienstschlüssel. Niemand legt dort Zeilen an oder löscht sie.
 
 **Entscheidung (Kontaktformular, 2026-12-10):** `kontaktanfragen` legt nur die Edge Function `chat` an (mit ihrem Dienstschlüssel, nach Prüfung von Eingabe und Grenzen). Besucher und Kunden dürfen nichts, auch nicht die eigene Anfrage lesen. Der Admin liest alle und ändert nur `status`; `erledigt_am` setzt ein Trigger. Gelöscht wird nur durch den Zeitauftrag (erledigt und älter als 30 Tage).
 
-**Entscheidung (Mini-CMS, 2026-12-14, Tag 56):** FAQ und Aktionsbanner pflegt der Admin über die Website; Besucher und Kunden lesen nur Veröffentlichtes (der Banner nur in seinem Zeitraum). Versand, Lieferzeit und Rückgabe stehen bewusst **nicht** als eigene Inhalte im CMS, weil der Warenkorb fest damit rechnet. Jede Änderung schreibt ein Trigger mit alter Fassung und Konto-ID in `cms_protokoll`; das darf nur der Admin lesen, ändern und löschen darf es niemand über die Website. Die Edge Function `chat` liest die FAQ (noch) nicht – das wäre ein späterer Schritt mit neuer Anweisungsversion.
+**Entscheidung (Mini-CMS, 2026-12-14, 14.12.2026):** FAQ und Aktionsbanner pflegt der Admin über die Website; Besucher und Kunden lesen nur Veröffentlichtes (der Banner nur in seinem Zeitraum). Versand, Lieferzeit und Rückgabe stehen bewusst **nicht** als eigene Inhalte im CMS, weil der Warenkorb fest damit rechnet. Jede Änderung schreibt ein Trigger mit alter Fassung und Konto-ID in `cms_protokoll`; das darf nur der Admin lesen, ändern und löschen darf es niemand über die Website. Die Edge Function `chat` liest die FAQ (noch) nicht – das wäre ein späterer Schritt mit neuer Anweisungsversion.
 
 ## 5. Beispieldaten
 
@@ -639,9 +639,9 @@ Das SQL liegt im Ordner `supabase/` und wird im SQL Editor von Supabase ausgefü
 
 5. `supabase/chatbot.sql` – Tabellen `chat_protokoll`, `chatbot_einstellungen` (Startzeile `haiku`) und `kontaktanfragen` mit Prüfregeln, Rechten, Zeilenregeln, vier Auswertungs-Ansichten und zwei Zeitaufträgen (Protokollzeilen nach 30 Tagen vom Gespräch lösen, erledigte Kontaktanfragen nach 30 Tagen löschen); braucht `is_admin()` aus `schema.sql`
 
-6. `supabase/chat_protokoll_anonymisieren.sql` – einmalig für bestehende Projekte (Tag 55): Spalte `anonymisiert_am` anlegen und den Zeitauftrag in `chat_protokoll` auf „nach 30 Tagen vom Gespräch lösen“ umstellen; mehrfach ausführbar. Neue Projekte brauchen sie nicht (steht auch in `chatbot.sql`).
+6. `supabase/chat_protokoll_anonymisieren.sql` – einmalig für bestehende Projekte (seit 11.12.2026): Spalte `anonymisiert_am` anlegen und den Zeitauftrag in `chat_protokoll` auf „nach 30 Tagen vom Gespräch lösen“ umstellen; mehrfach ausführbar. Neue Projekte brauchen sie nicht (steht auch in `chatbot.sql`).
 
-7. `supabase/cms.sql` – Mini-CMS (Tag 56): Tabellen `faq_eintraege` (mit den 9 Startfragen, nur wenn leer), `aktionsbanner` und `cms_protokoll` mit Prüfregeln, Rechten, Zeilenregeln, Triggern (Zeitstempel, Protokoll) und einem Zeitauftrag (Protokoll nach 12 Monaten löschen); braucht `is_admin()` aus `schema.sql`; ändert keine bestehende Tabelle, Regel oder keinen bestehenden Zeitauftrag. Gegenprobe: `supabase/cms_gegenprobe.sql` (nur lesen bzw. in `begin … rollback`).
+7. `supabase/cms.sql` – Mini-CMS (seit 14.12.2026): Tabellen `faq_eintraege` (mit den 9 Startfragen, nur wenn leer), `aktionsbanner` und `cms_protokoll` mit Prüfregeln, Rechten, Zeilenregeln, Triggern (Zeitstempel, Protokoll) und einem Zeitauftrag (Protokoll nach 12 Monaten löschen); braucht `is_admin()` aus `schema.sql`; ändert keine bestehende Tabelle, Regel oder keinen bestehenden Zeitauftrag. Gegenprobe: `supabase/cms_gegenprobe.sql` (nur lesen bzw. in `begin … rollback`).
 
 Die Dateien 1, 2, 4, 5 und 7 dürfen mehrfach laufen und löschen keine Tabellen; `statistik.sql` löscht nur Ereignisse, die älter als 30 Tage sind (über den Zeitauftrag). Der Seed legt nur fehlende Zeilen an; Änderungen des Admins bleiben erhalten. Er scheitert auch dann nicht, wenn der Admin vorher etwas von Hand angelegt hat (`on conflict do nothing` ohne Spaltenangabe). Im Seed stehen keine Kunden, Bestellungen oder Passwörter.
 
@@ -650,9 +650,9 @@ Die Dateien 1, 2, 4, 5 und 7 dürfen mehrfach laufen und löschen keine Tabellen
 - **Profil beim Registrieren:** Ein Trigger auf dem Login-Konto (`auth.users`) legt automatisch eine Zeile in `profiles` an. Vor- und Nachname kommen aus den Registrierungsangaben (`raw_user_meta_data`) unter den Schlüsseln **`first_name`** und **`last_name`**; die Registrierung im Shop nutzt später genau diese Schlüssel. Zu lange Namen kürzt der Trigger auf 100 Zeichen. Fehlt ein Name, bleibt das Feld leer – keine Registrierung scheitert am Trigger. Die Rolle ist immer `kunde`.
 - **Admin-Prüfung:** Die Funktion `is_admin()` sieht in `profiles` nach, ob die angemeldete Person die Rolle `admin` hat. Nur angemeldete Personen (`authenticated`) dürfen sie ausführen; alle Admin-Regeln gelten nur für `authenticated`. Besucher bekommen so 0 Zeilen statt einer Fehlermeldung.
 - **Zeilenrechte (RLS):** auf allen Tabellen eingeschaltet. Was nicht ausdrücklich erlaubt ist, ist verboten.
-- **Rechte per `grant`:** Neue Tabellen sind nicht automatisch freigegeben. Das SQL nimmt zuerst alle Rechte zurück und vergibt dann nur die aus Abschnitt 4. Auch auf den Zählern der Bestell- und Positionsnummern werden alle Rechte für Besucher und Angemeldete ausdrücklich zurückgenommen. Beim eigenen Profil dürfen nur die Spalten `first_name`, `last_name`, `street`, `city` und `postal_code` geändert werden; Ändern ist nur erlaubt, wenn die Zeile vorher **und** nachher die eigene ist. Ein Recht zum Löschen gibt es für niemanden – Ausnahmen: der Admin bei `events` und (seit Tag 56) bei `faq_eintraege` und `aktionsbanner`.
+- **Rechte per `grant`:** Neue Tabellen sind nicht automatisch freigegeben. Das SQL nimmt zuerst alle Rechte zurück und vergibt dann nur die aus Abschnitt 4. Auch auf den Zählern der Bestell- und Positionsnummern werden alle Rechte für Besucher und Angemeldete ausdrücklich zurückgenommen. Beim eigenen Profil dürfen nur die Spalten `first_name`, `last_name`, `street`, `city` und `postal_code` geändert werden; Ändern ist nur erlaubt, wenn die Zeile vorher **und** nachher die eigene ist. Ein Recht zum Löschen gibt es für niemanden – Ausnahmen: der Admin bei `events` und (seit 14.12.2026) bei `faq_eintraege` und `aktionsbanner`.
 - **Statistik (`events`):** Besucher und Angemeldete bekommen nur das Recht `insert` auf die Spalten `event`, `session_id`, `page`, `item_id`, `item_variant`, `quantity`, `value_cents`, `transaction_id` (nicht `id`, nicht `occurred_at`). Die Zeilenregel zum Anlegen prüft die Werte (Ereignisname, Pfad, Pflichtfelder je Ereignis) und lehnt angemeldete Admins ab. Lesen und Löschen nur mit `is_admin()`; kein Recht `update`. Die Auswertungen (Tageszahlen, Trichter, je Produkt, Ausstiegsseiten) sind Ansichten mit `security_invoker`, damit die Zeilenrechte auch dort gelten. Ein täglicher Zeitauftrag (`pg_cron`) löscht Ereignisse, die älter als 30 Tage sind.
-- **Chatbot (`chat_protokoll`, `chatbot_einstellungen`):** Beim Protokoll werden alle Rechte für Besucher und Angemeldete zurückgenommen, es gibt keine Regeln; nur die Rolle der Edge Function (`service_role`) darf anlegen und lesen. Bei der Einstellung bekommen Angemeldete `select` und `update` nur auf die Spalte `modell`, die Regeln lassen nur `is_admin()` durch; `geaendert_am` setzt ein Trigger. Ein täglicher Zeitauftrag (`pg_cron`) leert `frage` und `antwort` nach 30 Tagen. Seit Tag 54 bekommen Angemeldete `select` nur auf die Zahlen-Spalten des Protokolls, die Regel lässt nur `is_admin()` durch; die vier Auswertungs-Ansichten laufen mit `security_invoker`.
+- **Chatbot (`chat_protokoll`, `chatbot_einstellungen`):** Beim Protokoll werden alle Rechte für Besucher und Angemeldete zurückgenommen, es gibt keine Regeln; nur die Rolle der Edge Function (`service_role`) darf anlegen und lesen. Bei der Einstellung bekommen Angemeldete `select` und `update` nur auf die Spalte `modell`, die Regeln lassen nur `is_admin()` durch; `geaendert_am` setzt ein Trigger. Ein täglicher Zeitauftrag (`pg_cron`) leert `frage` und `antwort` nach 30 Tagen. Seit 10.12.2026 bekommen Angemeldete `select` nur auf die Zahlen-Spalten des Protokolls, die Regel lässt nur `is_admin()` durch; die vier Auswertungs-Ansichten laufen mit `security_invoker`.
 - **Mini-CMS (`faq_eintraege`, `aktionsbanner`, `cms_protokoll`):** Besucher und Angemeldete bekommen `select` auf FAQ und Banner; die Regel für alle (`to anon, authenticated`) lässt nur Veröffentlichtes durch (Banner nur im Zeitraum). Angemeldete bekommen zusätzlich `insert`, `update` (nur die Inhaltsspalten und `status`) und `delete`; die Regeln dafür und eine zweite Leseregel für alles gelten nur `to authenticated` mit `is_admin()`. Zeitstempel setzen Trigger. Das Protokoll schreibt ein Trigger mit `security definer`; Angemeldete bekommen nur `select`, die Regel lässt nur `is_admin()` durch. Täglicher Zeitauftrag: Protokollzeilen nach 12 Monaten löschen.
 - **Kontaktanfragen:** Alle Rechte für Besucher und Angemeldete zurückgenommen; `service_role` darf anlegen und lesen (Grenzen zählen). Angemeldete bekommen `select` und `update (status)`, die Regeln lassen nur `is_admin()` durch. Ein Trigger setzt `erledigt_am`; ein täglicher Zeitauftrag löscht erledigte Anfragen nach 30 Tagen.
 

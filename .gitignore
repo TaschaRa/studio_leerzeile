@@ -22,5 +22,10 @@ node_modules/
 *.log
 ~$*
 
-# Originalbilder und Nachweise (Tag 46): nur die fertigen Bilder in website/bilder/ kommen ins Repository
+# Originalbilder und Nachweise (seit 30.11.2026): nur die fertigen Bilder in website/bilder/ kommen ins Repository
 bilder-original/
+
+# Ausgelagertes Ausgangsmaterial (liegt außerhalb des Repositorys)
+daten/docs/
+daten/*.png
+daten/import/*.csv

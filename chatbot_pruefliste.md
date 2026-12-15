@@ -1,6 +1,6 @@
 # Prüfliste KI-Produktberater (Chatbot) und Variantenbilder
 
-Stand: 10.12.2026 · Systemanweisung `regeln-v3` · Tag 54 „Chatbot schärfen“ und Variantenbilder (Commit `a923d34`) – von der Betreiberin am 10.12.2026 auf `http://localhost:8080` getestet: alle Punkte bestanden.
+Stand: 10.12.2026 · Systemanweisung `regeln-v3` · 10.12.2026 „Chatbot schärfen“ und Variantenbilder (Commit `a923d34`) – von der Betreiberin am 10.12.2026 auf `http://localhost:8080` getestet: alle Punkte bestanden.
 
 Zeichen: ✅ bestanden (Test der Betreiberin) · ⬜ noch offen · 🔧 von Claude in der Vorschau geprüft (Attrappe, keine echte Anfrage an Claude, nichts in echte Tabellen geschrieben)
 

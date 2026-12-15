@@ -1,4 +1,4 @@
-# Prüfliste Mini-CMS (Tag 56, Stand 14.12.2026)
+# Prüfliste Mini-CMS (Stand 14.12.2026)
 
 Grundlage: `datenmodell.md` (Tabellen `faq_eintraege`, `aktionsbanner`, `cms_protokoll`), `supabase/cms.sql`,
 `supabase/cms_gegenprobe.sql`, `website/js/inhalte.js`, Reiter „Inhalte“ in `website/js/admin.js`.

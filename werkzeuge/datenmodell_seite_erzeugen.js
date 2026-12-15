@@ -294,9 +294,9 @@ const tabellenHtml = tabellen.map(t => `
     ${beziehungenVon(t.name)}
   </section>`).join('\n');
 
-const rollenZusatz = rollenText.filter(z => !/^Nach Folie/.test(z)).map(z =>
+const rollenZusatz = rollenText.filter(z => !/^Nach der Rechtematrix/.test(z)).map(z =>
   z.startsWith('>') ? `<blockquote><p>${inline(z.replace(/^>\s*/, ''))}</p></blockquote>` : `<p>${inline(z)}</p>`).join('\n');
-const rollenQuelle = rollenText.find(z => /^Nach Folie/.test(z)) || '';
+const rollenQuelle = rollenText.find(z => /^Nach der Rechtematrix/.test(z)) || '';
 
 const html = `<!DOCTYPE html>
 <html lang="de">
@@ -420,7 +420,7 @@ ${tabellenHtml}
   </ol>
 
   <footer>
-    <p>Demo-Shop der KI-Manager-Weiterbildung – alle Produkte, Preise, Personen und Firmendaten sind erfunden. Erzeugt aus <code>datenmodell.md</code> (Stand ${esc(stand)}).</p>
+    <p>Demo-Shop im Rahmen einer Weiterbildung – alle Produkte, Preise, Personen und Firmendaten sind erfunden. Erzeugt aus <code>datenmodell.md</code> (Stand ${esc(stand)}).</p>
   </footer>
 </main>
 </body>

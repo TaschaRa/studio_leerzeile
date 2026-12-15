@@ -7,7 +7,7 @@
      nie angezeigt, nie in die Konsole geschrieben. Das Feld wird nach dem Absenden und beim Verlassen geleert.
    - Felder ohne name-Attribut; das Formular wird nie abgeschickt (preventDefault, CSP form-action 'none').
    - Anmelden: eine einzige Fehlermeldung für falsche E-Mail ODER falsches Passwort.
-   - Registrieren: "Confirm email" ist in Supabase aus (Kursvorgabe) → nach Erfolg direkt angemeldet.
+   - Registrieren: "Confirm email" ist in Supabase aus (Projektvorgabe wegen Mail-Limit) → nach Erfolg direkt angemeldet.
      Ist die Adresse vergeben, nur eine neutrale Meldung. (Bekannte Einschränkung: Ohne Bestätigungs-Mail
      ist trotzdem erkennbar, ob eine Adresse existiert.)
    - Texte aus der Datenbank (Name, E-Mail) nur mit textContent. */
